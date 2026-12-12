@@ -1,0 +1,4 @@
+- insert:
+    - id: local-ssh-console
+      name: '@local/dsh-ssh'
+      config: {}

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# Dependency verification compares original bytes, including any line endings.
+vendor/** -text
+terminal/** -text
+*.zip binary
+*.tgz binary

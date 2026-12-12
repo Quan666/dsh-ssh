@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "SSH remote control",
+    "detail": "docs/DETAIL.md",
+    "description": "Manage hosts and proxies in SSH sessions. Click SSH beside the composer to connect. Use SSH terminal in the right sidebar to split panes or forward ports. System protection is the default. Full access lets the AI run commands directly on terminals you connect to this chat. Other modes require approval. AI commands and results enter the chat. Locking or disabling closes all connections."
+  }
+}

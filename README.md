@@ -1,0 +1,83 @@
+<p align="center"><img src="icon.svg" width="64" height="64" alt=""></p>
+
+<h1 align="center">DSH SSH</h1>
+
+<p align="center">在 <strong>DeepSeek Harness</strong> 里连接服务器。你可以自己操作终端，也可以让 AI 在指定的连接上执行命令。</p>
+
+<p align="center">
+  <a href="https://github.com/Quan666/dsh-ssh/releases/latest/download/dsh-ssh.zip"><img src="https://img.shields.io/badge/下载最新版-ZIP-16866d?style=flat-square" alt="下载最新稳定版 ZIP"></a>
+  <a href="https://github.com/Quan666/dsh-ssh/releases/latest"><img src="https://img.shields.io/github/v/release/Quan666/dsh-ssh?display_name=tag&amp;label=Release&amp;color=366cc9&amp;style=flat-square" alt="最新稳定版"></a>
+  <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/DeepSeek_Harness-Plugin-43516b?style=flat-square" alt="DeepSeek Harness 插件"></a>
+</p>
+
+<p align="center">简体中文 · <a href="README.en.md">English</a>　│　<a href="#安装与更新">安装</a> · <a href="#第一次连接">快速开始</a> · <a href="#ai-能做什么">对话权限</a> · <a href="docs/guide.md">使用指南</a></p>
+
+<p align="center"><img src="docs/preview.svg" width="640" alt="功能示意：从 SSH 会话列表选择一台服务器，在当前对话的右侧并排打开两个终端。"></p>
+
+<p align="center"><sub>功能示意图 · 会话列表与分屏终端 · 不含真实连接信息</sub></p>
+
+## 安装与更新
+
+请在本机使用 DSH 桌面版，或以所有者身份打开本机回环地址上的 DSH Web。插件不接受远程浏览器发起的管理请求。
+
+1. [下载最新稳定版 ZIP](https://github.com/Quan666/dsh-ssh/releases/latest/download/dsh-ssh.zip)。若还没有正式发行版，可从[仓库首页](https://github.com/Quan666/dsh-ssh)选择 **Code → Download ZIP**。解压到准备长期保留的位置。
+2. 打开 **插件 → 添加插件**，在 **包名或地址** 粘贴解压后包含 `package.json` 的文件夹的绝对路径。发行包中它叫 `dsh-ssh`，源码包的目录名可能带分支名。不要填 ZIP 文件路径。
+3. 点 **安装 → 立即启用**，回到对话即可看到输入框旁的 **SSH** 按钮。无需手动安装 npm 依赖，也不用在服务器上安装 Agent。
+
+**更新时**，先结束远端任务、断开连接并导出加密备份，再退出 DSH，把新版文件放回原安装路径。不要多套一层目录。重新打开 DSH 后即可使用。兼容范围见 [插件清单](package.json) 的 `engines.dsh`。
+
+## 第一次连接
+
+> [!IMPORTANT]
+> **「完全权限」下，AI 可以直接在你为当前对话连接的终端上执行命令，包括写入和删除。** 需要逐条确认时，请在连接前选择允许人工审批的对话模式。建议使用权限受限的 SSH 账号。
+
+1. 在左侧 **SSH 会话 → 新建会话**，填写会话名称、主机、端口和用户名，选择密码或私钥。默认加密记住凭据；不想保存时，将 **登录凭据** 改为 **连接时输入**。点 **保存**。密码和私钥只在插件表单里填写，不要发给 AI。
+2. 在目标对话点击 **SSH**，选择刚保存的会话。首次连接时，先通过可信控制台或管理员核对主机指纹，再确认登录。
+3. 在右侧 **SSH 终端** 查看连接编号。选择 **交互终端** 自己操作，或把下例中的 `#2` 换成实际编号，告诉 AI 目标和范围：
+
+> 只检查 #2 测试机的磁盘使用率，按占用从高到低列出挂载点。不要修改文件，也不要操作 #1。
+
+## 常用操作
+
+| 想做什么 | 去哪里操作 |
+| --- | --- |
+| 整理会话 | 拖到目标文件夹或 **未分组**。也可用行尾的复制按钮，再点 **粘贴会话** 选择目标目录。支持 `Ctrl+C` / `Ctrl+V`，macOS 用 `⌘`。 |
+| 按标签查找 | 新建或编辑会话时添加多个标签，使用 10 种预设色或自选色。管理页可筛选，快速连接也能搜标签名。 |
+| 在同一台机器上并行工作 | 在已连接终端点 **向右拆分** 或 **向下拆分**，新窗格会连接同一台服务器。未保存可复用凭据时按提示登录。换服务器可用 **＋** 或切换标签。 |
+| 编辑和执行命令 | 拖动命令框上沿向上拉高。**SSH 会话 → SSH 设置** 可修改默认超时（60 秒）。需要保留当前目录或连续操作时，用 **交互终端**。 |
+| 访问远端本机服务 | 打开 **端口 → 转发端口**。例如把远端回环端口 `8080` 转到本机 `18080`，再访问 `http://127.0.0.1:18080`。 |
+| 经过代理连接 | 在 **网络与重连** 选择系统代理、HTTP(S) CONNECT 或 SOCKS5。断线重连不会重放命令，也不会恢复原 Shell。 |
+| 结束会话 | 点终端的电源按钮。**收起右栏不会断开连接**；**立即锁定** 会断开所有对话的 SSH 连接和转发。 |
+
+## AI 能做什么
+
+| 当前对话模式 | 在已连接的终端上执行命令 |
+| --- | --- |
+| 完全权限 | 可直接执行，权限以远端登录账号为限。 |
+| 自动审查 | 交给 DSH 审查，本次批准后才执行。 |
+| 工作区内修改 / 仅可查看 | 每次请求审批。本机的「仅可查看」并不限制远端命令只能读取。 |
+| 自定义或无法确认 | 不直接执行；无法取得审批时，命令不会发送到服务器。 |
+
+连接按对话隔离。AI 无需审批即可查看本对话的终端编号、会话名称、`用户@主机:端口` 和连接状态。AI 自己执行的命令和结果会进入对话。`ssh_remote` 不提供读取已存密码、私钥或手动终端记录的接口，但 AI 与你使用同一远端账号，命令输出仍可能含有敏感信息。管理已存资料和断开连接仍需单独审批。
+
+<details>
+<summary><strong>凭据保存在哪里？换电脑怎么办？</strong></summary>
+
+会话资料默认由本机系统账号保护：Windows 使用 DPAPI，macOS 使用登录钥匙串，Linux 使用 Secret Service 和 `secret-tool`。也可在 **保护设置** 中使用独立主密码。系统保护不可用时不会改为明文保存。
+
+迁移前请导出加密备份，备份密码单独保管。导入不会覆盖相同 ID 的资料，也不会自动信任主机指纹。忘记主密码或备份密码无法恢复对应密文。参阅[加密备份](docs/guide.md#加密备份和权限)。
+
+</details>
+
+<details>
+<summary><strong>连接在线，为什么 AI 仍不能执行？</strong></summary>
+
+让 AI 先调用 `ssh_remote` 的 `status`，查看目标终端的 `exec`。`blocked` 表示本地授权受限；`busy` 表示该终端正在执行命令。审批未通过时无需重置服务器密码。若断线前命令已发出、结果未知，先核对远端实际状态，不要直接重试。详见[权限与错误说明](docs/guide.md#ai-命令与当前对话权限)。
+
+</details>
+
+## 项目资料
+
+[完整使用指南](docs/guide.md) · [安全与依赖复核](audit/REVIEW.md) · [构建与发布](docs/releasing.md) · [所有版本](https://github.com/Quan666/dsh-ssh/releases) · [反馈问题](https://github.com/Quan666/dsh-ssh/issues/new)
+
+反馈时请附操作系统、DSH 和插件版本、复现步骤及错误码。请遮盖主机、用户名、会话名和终端内容，不要上传密钥、密码、备份或完整日志。

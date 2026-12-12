@@ -1,0 +1,82 @@
+/* DSH owns the pane, title, fullscreen and floating chrome. */
+.ss.ss-workbench {display:flex; flex-direction:column; height:100%; width:100%; flex:1; min-height:0; overflow:hidden; background:var(--ss-bg); color:var(--ss-text); container:ss-workbench / inline-size; padding:0 7px 5px; user-select:none}
+.ss-workbench :is(.ss-consoleBar,.ss-paneHead,.ss-modeBar,.ss-tabs,.ss-target,.ss-command,.ss-statusLine,.ss-blankBar) {display:flex; align-items:center; gap:5px; flex:none}
+.ss-workbench .ss-consoleBar {min-height:35px; border-block-end:1px solid var(--ss-edge); padding-inline:2px}
+.ss-workbench .ss-tabs {flex:1; overflow-x:auto; gap:2px; scrollbar-width:thin; overscroll-behavior-x:contain}
+.ss-workbench .ss-tabsLabel {color:var(--ss-muted); font-size:12px; font-weight:550; padding:0 7px}
+.ss-workbench .ss-tab {font-size:12px; border-radius:5px 5px 0 0; border:0; border-bottom:2px solid transparent; line-height:1.3; padding-inline:8px; max-width:162px; min-height:30px; color:var(--ss-muted)}
+.ss-workbench .ss-tab[aria-pressed=true] {color:var(--ss-ink); font-weight:570; border-bottom-color:var(--ss-ok)}
+.ss-workbench .ss-icon {height:26px; min-height:26px; width:26px; padding:0; border:none; border-radius:5px}
+.ss-workbench .ss-tools {gap:0; flex:none}
+.ss-workbench .ss-tools>.ss-icon:first-child {color:var(--ss-ink)}
+.ss-workbench .ss-panes {display:grid; flex:1; min-height:0; grid-template: minmax(0,1fr) / minmax(0,1fr); overflow:auto; scrollbar-width:thin}
+.ss-workbench .ss-panes.ss-rows {--ss-min-pane:216px;
+  grid-template-rows:clamp(var(--ss-min-pane),calc(var(--ss-ratio) - 3px),calc(100% - var(--ss-min-pane) - 6px)) 6px minmax(var(--ss-min-pane),1fr)}
+.ss-workbench .ss-panes.ss-columns {grid-template-columns:clamp(200px,calc(var(--ss-ratio) - 3px),calc(100% - 206px)) 6px minmax(200px,1fr)}
+.ss-workbench .ss-sash {display:grid; place-items:center; touch-action:none; position:relative; outline:none; z-index:1}
+.ss-workbench .ss-sash::before {content:''; background:var(--ss-edge2); width:100%; height:1px}
+.ss-workbench .ss-rows>.ss-sash {cursor:row-resize}
+.ss-workbench .ss-columns>.ss-sash {cursor:col-resize}
+.ss-workbench .ss-columns>.ss-sash::before {width:1px; height:100%}
+.ss-workbench .ss-sash:is(:hover,:active,:focus-visible)::before {background:var(--ss-ok); min-height:3px; min-width:3px}
+.ss-workbench .ss-pane {display:flex; flex-direction:column; min-height:0; overflow:auto; scrollbar-width:thin; padding:0 3px; container:ss-pane / inline-size; position:relative}
+.ss-workbench .ss-paneHead {min-height:32px; gap:1px; flex-wrap:wrap; padding-inline:3px 0; border-top:2px solid transparent}
+.ss-workbench .ss-split .ss-currentPane .ss-paneHead {border-top-color:var(--ss-ok)}
+.ss-workbench .ss-target {flex:1; padding:0 3px; gap:6px; overflow:hidden; min-width:70px; font:12px/1.45 var(--ss-mono)}
+.ss-workbench .ss-target>span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap; user-select:text}
+.ss-workbench .ss-target b {color:var(--ss-ink); font-weight:550; flex:none}
+.ss-workbench .ss-tabBody {display:flex; flex-direction:column; height:100%; min-height:175px; gap:3px}
+.ss-workbench .ss-tabBody>.ss-progress,.ss-workbench>.ss-progress {flex:none; min-height:22px}
+.ss-workbench .ss-modeBar {gap:2px; padding-block-end:3px; border-bottom:1px solid var(--ss-edge); flex-wrap:wrap}
+.ss-workbench .ss-modeBar .ss-filter {padding:0 7px; min-height:25px; border-radius:4px}
+.ss-workbench .ss-modeBar .ss-filter[aria-pressed=true] {color:var(--ss-ink)}
+.ss-workbench .ss-modeBar .ss-icon {margin-inline-start:auto}
+.ss-workbench .ss-confirm {display:flex; flex:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px; padding:6px; border-bottom:1px solid var(--ss-edge)}
+.ss-workbench .ss-confirm>.ss-row {margin-inline-start:auto}
+.ss-workbench :is(.ss-portView,.ss-logbox,.lssh-pty) {position:relative; flex:1; width:100%; min-height:62px; overflow:hidden; background:var(--ss-bg); color:var(--ss-text); user-select:text}
+.ss-workbench .ss-portView {padding:4px 2px 8px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}
+.ss-workbench .ss-recovery {padding:5px 4px; gap:5px; max-height:52%; overflow:auto; scrollbar-width:thin}
+.ss-workbench .ss-recovery>* {flex:none}
+.ss-workbench .ss-logArea {display:flex; flex-direction:column; flex:1; min-height:62px}
+.ss-workbench .ss-logArea.ss-withCommand {min-height:calc(62px + 22px + 32px)}
+.ss-workbench .ss-logbox>.ss-icon {position:absolute; right:6px; top:4px; background:var(--ss-bg); z-index:1}
+.ss-workbench .ss-log {height:100%; width:100%; overflow:auto; padding:6px 32px 6px 6px; overscroll-behavior:contain; scrollbar-width:thin; user-select:text; font-size:13px; line-height:1.5}
+.ss-workbench .ss-commandGrip {display:flex; flex:none; height:22px; align-items:center; gap:6px; cursor:ns-resize; touch-action:none; outline:none}
+.ss-workbench .ss-commandGrip::before,.ss-workbench .ss-commandGrip::after {content:''; flex:1; height:1px; background:var(--ss-edge)}
+.ss-workbench .ss-commandGrip>span {display:grid; place-content:center; pointer-events:none; width:44px; height:14px; border-radius:8px; color:var(--ss-ink);
+  background:var(--ss-tint); border:1px solid var(--ss-edge2); transition:background-color .12s,border-color .12s}
+.ss-workbench .ss-commandGrip svg {transform:rotate(90deg); stroke-width:3}
+.ss-workbench .ss-commandGrip:is(:hover,:active,:focus-visible)>span {border-color:var(--ss-ok); background:var(--ss-active)}
+.ss-workbench .ss-commandGrip:focus-visible>span {outline:2px solid var(--ss-accent); outline-offset:1px}
+/* Let flex shrink the row even before ResizeObserver reports a smaller pane. */
+.ss-workbench .ss-command {flex:0 1 auto; min-height:32px; gap:6px; align-items:flex-end}
+.ss-workbench .ss-command textarea {flex:1; height:100%; min-height:32px; resize:none; overflow:auto; scrollbar-width:thin; padding:6px 8px}
+.ss-workbench .ss-command button {font-size:12px; padding-inline:8px; height:32px}
+.ss-workbench .ss-command button:disabled {color:var(--ss-ink); border-color:var(--ss-edge2); background:transparent; opacity:.8}
+.ss-workbench .ss-statusLine {flex-wrap:wrap; justify-content:space-between; border-top:1px solid var(--ss-edge); padding:4px; color:var(--ss-muted); font-size:11px; font-variant-numeric:tabular-nums}
+.ss-workbench .ss-statusLine>span:first-child {font-family:var(--ss-mono); user-select:text}
+.ss-workbench .ss-blankBar {justify-content:flex-end; height:26px}
+.ss .ss-picker {display:flex; flex-direction:column; gap:8px; padding:6px 3px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}
+.ss-dialog .ss-picker {max-height:min(65dvh,530px)}
+.ss .ss-picker>* {flex:none}
+.ss .ss-picker .ss-library {--ss-indent:10px}
+.ss .ss-picker .ss-search {flex:none}
+@container ss-workbench (max-width:352px) {
+  .ss-workbench .ss-panes.ss-rows {--ss-min-pane:240px}
+}
+@container ss-pane (max-width:345px) {
+  .ss-workbench .ss-modeBar .ss-filter {padding-inline:5px; font-size:11.5px}
+  .ss-workbench .ss-command button svg,.ss-workbench .ss-filters button svg {display:none}
+  .ss-workbench .ss-statusLine>span:nth-child(2) {display:none}
+  .ss-workbench .ss-target {min-width:100%; min-height:24px}
+  .ss-workbench .ss-paneHead {justify-content:flex-end}
+  .ss-workbench .ss-picker .ss-filter {padding-inline:4px}
+}
+@container ss-pane (max-width:245px) {
+  .ss-workbench .ss-modeBar .ss-filter {padding-inline:3px; font-size:11px}
+  .ss-workbench .ss-statusLine>span:last-child {display:none}
+  .ss-workbench .ss-paneHead {gap:0}
+  .ss-workbench .ss-command button {padding-inline:6px}
+  .ss-workbench .ss-picker .ss-library {--ss-indent:6px}
+  .ss-workbench .ss-picker :is(.ss-entry,.ss-alias) {gap:4px}
+}

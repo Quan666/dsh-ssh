@@ -1,0 +1,5 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M18 5.5 28 9.3v7.6c0 6.6-4.6 11.1-10 13.6-5.4-2.5-10-7-10-13.6V9.3Z" fill="url(#ssh-shield)"/>
+  <path d="m13 13.6 3.9 3.9-3.9 3.9m5.9 0h4.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs><linearGradient id="ssh-shield" x1="11" y1="6" x2="25" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#49B7BD"/><stop offset="1" stop-color="#346DC7"/></linearGradient></defs>
+</svg>

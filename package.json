@@ -1,0 +1,32 @@
+{
+  "name": "@local/dsh-ssh",
+  "version": "0.2.0",
+  "description": "Connect to SSH servers from DeepSeek Harness, use split terminals and run commands with your chat's permissions.",
+  "repository": { "type": "git", "url": "git+https://github.com/Quan666/dsh-ssh.git" },
+  "homepage": "https://github.com/Quan666/dsh-ssh#readme",
+  "bugs": { "url": "https://github.com/Quan666/dsh-ssh/issues" },
+  "private": true,
+  "type": "module",
+  "engines": { "dsh": "^0.3.0-alpha.1" },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js", "client.js", "lib/*.js", "lib/*.cjs", "vendor", "terminal",
+    "ui/*.js", "ui/*.css", "ui/build.mjs", "test/*.js", "audit/*.md", "audit/*.cjs", "audit/vendor.sha512.json",
+    "locale/en.json", "locale/zh.json", "icon.svg", "cordis.patch.yml",
+    "README.md", "README.en.md", "docs/guide.md", "docs/preview.svg", "docs/releasing.md",
+    "docs/DETAIL.md", "docs/DETAIL.zh.md"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-conversation", "@deepseek-ai/dsh-client-ui-sidebar", "@deepseek-ai/dsh-client-ui-sidebar-right"]
+    }
+  }
+}

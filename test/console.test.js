@@ -1,0 +1,1581 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { once } from 'node:events'
+import { createServer } from 'node:http'
+import { connect as tcpConnect, createServer as tcpServer } from 'node:net'
+import { fixture } from './fixture.js'
+import { SshConsole } from '../lib/console.js'
+import { Vault } from '../lib/vault.js'
+import { sshTool } from '../lib/tool.js'
+import { route } from '../lib/route.js'
+import { compatibleHost, RPC_PATH, UI_PROTOCOL } from '../lib/protocol.js'
+import manifest from '../package.json' with { type: 'json' }
+import { folderPath, validateCatalog } from '../lib/catalog.js'
+import { command, credentials, domainSpec, pinKey, profile, target } from '../lib/validation.js'
+
+// Real Vault, Link, SSH packets, tool and HTTP handlers; only the DSH services
+// are stand-ins. All secrets and all persisted records are synthetic in-memory
+// data. No SSH files, DSH profile, command interpreter or remote host is used.
+const master = 'test-only: 本机 vault 🔐'
+const otherMaster = 'test-only: 第二个 master'
+const recordKey = 'local-ssh-console/vault'
+const basic = { name: 'demo', host: 'demo.example', port: 22, username: 'tester', auth: 'key' }
+const ref = ({ id, revision }) => ({ id, revision })
+const login = p => ({ ...ref(p), pin: p.pin })
+const byId = (view, id) => view.profiles.find(p => p.id === id)
+const missingTerminal = /SSH: terminalId required/
+const timeout = { timeout: 25000 }
+
+class MemoryCredentials {
+  record
+  commits = []
+  tail = Promise.resolve()
+  reads = 0
+  async describeRecord(key) {
+    assert.equal(key, recordKey)
+    return { configured: this.record !== undefined, writable: true }
+  }
+  async readRecord(key) {
+    assert.equal(key, recordKey)
+    ++this.reads
+    return structuredClone(this.record)
+  }
+  async modifyRecord(key, mutate) {
+    assert.equal(key, recordKey)
+    const write = this.tail.then(async () => {
+      const next = await mutate(structuredClone(this.record))
+      if (next !== undefined) {
+        await this.beforeCommit?.()
+        this.record = JSON.parse(JSON.stringify(next))
+        this.commits.push(this.record)
+      }
+      return structuredClone(this.record)
+    })
+    this.tail = write.catch(() => {})
+    return write
+  }
+}
+
+function v1Domain(legacy) {
+  const tables = {}
+  for (const [name, { valueSchema }] of Object.entries(domainSpec.tables)) {
+    const rows = legacy[name]
+    const map = new Map(Object.entries(rows).map(([id, raw]) => [id, valueSchema.parse(raw)]))
+    map.deleteMany = async ids => {
+      let removed = 0
+      for (const id of ids) {
+        if (map.delete(id)) ++removed
+        delete rows[id]
+      }
+      return removed
+    }
+    tables[name] = map
+  }
+  return { table: name => tables[name], closed: false, async close() { this.closed = true } }
+}
+
+async function setup(t, { legacy = { profiles: {}, pins: {} }, store = new MemoryCredentials(), create = true, options } = {}) {
+  const domain = v1Domain(legacy)
+  const life = new AbortController()
+  const scope = { session: randomUUID(), peer: randomUUID(), life: life.signal }
+  const agent = { id: scope.session, session: { id: scope.session, header: { id: scope.session } } }
+  const agents = new Map([[agent.id, agent]])
+  const requests = []
+  const approval = {
+    answer: 'allowed-once', config: { policy: 'ask' }, overrideOf: () => undefined,
+    async request(req) { requests.push(req); return this.answer },
+  }
+  const service = new SshConsole(domain, agents, store, options)
+  const policies = {
+    permissionPresets: { current: session => session.preset ?? 'workspace-write' },
+    sandboxPolicy: { resolve: ({ session }) => ({ mode: session.mode ?? 'workspace-write', workspaceRoot: 'sensitive diagnostic' }) },
+  }
+  const tool = sshTool(service, approval, { get: name => policies[name],
+    sessionProjections: { onChanged(fn) { policies.notify = fn } } })
+  const ui = (action, payload, opts = {}) => service.dispatch(opts.scope ?? scope,
+    { action, ...payload }, opts.signal ?? t.signal)
+  const invoke = (args, who = agent, signal = t.signal) => tool.execute(args,
+    { agent: who, signal, callId: randomUUID() })
+  const save = async (profile, options) => {
+    const view = await ui('save', { profile, ...options })
+    return byId(view, view.selected)
+  }
+  const trust = async p => {
+    const proof = await ui('probe', ref(p))
+    return byId(await ui('trust', { ...ref(p), ...proof }), p.id)
+  }
+  const prepare = async (f, custom) => {
+    const p = await save({ ...f.profile, ...custom }, { mode: 'replace', secret: { password: f.password } })
+    return p.pin ? p : trust(p)
+  }
+  const connect = async (p, options) => (await ui('connect', { ...login(p), ...options })).terminalId
+  let stopping
+  const stop = () => (stopping ??= service.dispose())
+  t.after(stop)
+  await service.init()
+  if (create) await ui('create', { master })
+  return { service, legacy, store, domain, scope, life, agent, agents, approval, requests, policies, tool, ui, invoke,
+    save, trust, prepare, connect, stop }
+}
+
+function publicOnly(...values) {
+  assert.doesNotMatch(JSON.stringify(values), /test-only|BEGIN [A-Z ]*PRIVATE KEY|"(?:secret|password|passphrase|privateKey|master)":|sensitive diagnostic/)
+}
+function sealed(store) {
+  assert.ok(store.commits.length > 0)
+  for (const record of store.commits) {
+    assert.deepEqual(Object.keys(record).sort(), ['kind', 'payload'])
+    assert.equal(record.kind, 'grant')
+    assert.deepEqual(Object.keys(record.payload).sort(), ['cipher', 'ciphertext', 'format', 'iv', 'kdf', 'salt', 'tag', 'version'])
+    assert.equal(record.payload.format, recordKey)
+    assert.equal(record.payload.cipher, 'aes-256-gcm')
+    assert.ok(record.payload.ciphertext.length > 0)
+    publicOnly(record)
+    assert.doesNotMatch(JSON.stringify(record), /127\.0\.0\.1|demo\.example|本机测试|SHA256:|"(?:profiles|pins|folders)":/)
+  }
+  assert.equal(new Set(store.commits.map(r => r.payload.iv)).size, store.commits.length)
+}
+
+// Do not use timers to guess whether the tool is already in an approval call.
+function pauseApproval(s, args) {
+  const gate = Promise.withResolvers()
+  const before = s.requests.length
+  s.approval.answer = gate.promise
+  const pending = s.invoke(args)
+  assert.equal(s.requests.length, before + 1)
+  s.approval.answer = 'allowed-once'
+  return { pending, allow: () => gate.resolve('allowed-once') }
+}
+
+test('strict profile, address, folder, credential, command and timeout validation', () => {
+  assert.equal(target(profile({ ...basic, host: '[::1]' })), 'tester@[::1]:22')
+  assert.equal(profile({ ...basic, host: 'Example.Org.' }).host, 'example.org.')
+  for (const host of ['a b', '-oProxyCommand', 'http://site', 'a\nb', '127.1', 'test:22', 'foo@bar', 'fe80::1%en0']) {
+    assert.throws(() => profile({ ...basic, host }))
+  }
+  for (const port of [0, 65536, 2.3, '22']) assert.throws(() => profile({ ...basic, port }))
+  for (const prop of ['password', 'privateKey', 'secret', 'passphrase']) assert.throws(() => profile({ ...basic, [prop]: 'no' }))
+  assert.throws(() => credentials('key', { privateKey: 'C:\\fake-key' }))
+  assert.throws(() => credentials('key', { privateKey: '-----BEGIN OPENSSH PRIVATE KEY-----' + 'a'.repeat(66000) }))
+  assert.throws(() => credentials('password', { password: 'x', passphrase: 'unexpected' }))
+  for (const path of ['../vpn', '/root', 'a//b', 'a/.', 'a\\b', 'a/b/c/d/e/f/g', 'a\u202eb']) {
+    assert.throws(() => folderPath(path), { code: 'badFolder' })
+  }
+  for (const cmd of [' ', '\0', 'cmd\u202etest', 'cmd\rhidden', 'a'.repeat(16385)]) assert.throws(() => command({ command: cmd }))
+  assert.throws(() => command({ command: 'ls', timeoutSec: 301 }))
+  assert.equal(command({ command: 'pwd\nls' }).timeoutSec, 60)
+})
+
+test('v1 migration follows the encrypted commit, survives interrupted cleanup and retries only on authenticated unlock', timeout, async t => {
+  const p = profile({ ...basic, id: randomUUID(), revision: randomUUID(), favorite: true }, true)
+  const pin = 'SHA256:' + 'z'.repeat(43)
+  const legacy = { profiles: { [p.id]: p }, pins: { [pinKey(p)]: pin } }
+  const original = structuredClone(legacy)
+  const s = await setup(t, { legacy, create: false })
+  const initial = await s.ui('list')
+  assert.equal(initial.configured, false)
+  assert.equal(initial.unlocked, false)
+  assert.equal(initial.legacy, true)
+  assert.ok(!('profiles' in initial))
+  assert.equal(s.store.reads, 0)
+  s.store.beforeCommit = () => { throw new Error('sensitive diagnostic') }
+  await assert.rejects(s.ui('create', { master }), { code: 'vaultStorage' })
+  assert.equal(s.store.record, undefined)
+  assert.deepEqual(legacy, original)
+  s.store.beforeCommit = undefined
+  s.domain.table('pins').deleteMany = async () => { throw new Error('sensitive diagnostic') }
+  const created = await s.ui('create', { master })
+  assert.equal(created.migrationWarning, true)
+  assert.deepEqual(created.profiles, [{ ...p, folder: '', lastUsed: 0, saved: false, hasPassphrase: false, pin }])
+  assert.deepEqual(legacy, { profiles: {}, pins: original.pins })
+  sealed(s.store)
+  await s.stop()
+  assert.equal(s.domain.closed, true)
+  const restored = await setup(t, { legacy, store: s.store, create: false })
+  assert.equal((await restored.ui('status')).configured, true)
+  assert.equal((await restored.ui('list')).unlocked, false)
+  await assert.rejects(restored.ui('unlock', { master: otherMaster }), { code: 'vaultAuth' })
+  assert.deepEqual(legacy.pins, original.pins)
+  const unlocked = await restored.ui('unlock', { master })
+  assert.deepEqual(unlocked.profiles, created.profiles)
+  assert.equal(unlocked.migrationWarning, false)
+  assert.deepEqual(legacy, { profiles: {}, pins: {} })
+  assert.equal(s.store.commits.length, 1)
+})
+
+test('profile projections, nested folders, tags, revisions and non-destructive ungrouping agree across callers', timeout, async t => {
+  const s = await setup(t)
+  const { saved } = await s.invoke({ action: 'save', profile: { ...basic, folder: ' 西区 / 项目 / 测试 ' } })
+  const first = await s.ui('list')
+  assert.deepEqual(first.folders, ['西区', '西区/项目', '西区/项目/测试'])
+  assert.deepEqual(first.profiles[0], { ...saved, pin: null, lastUsed: 0, saved: false, hasPassphrase: false })
+  const neighbor = await s.save({ ...basic, name: 'neighbor', folder: '西区/项目二' })
+  const tags = [{ name: '测试', color: '#3175df' }]
+  const renamed = await s.save({ ...saved, tags, name: 'Z-last' })
+  await assert.rejects(s.invoke({ action: 'remove', ...ref(saved) }), /stale/)
+  const view = await s.ui('folder', { from: '西区/项目', to: '云/预发' })
+  const moved = byId(view, renamed.id)
+  assert.equal(moved.folder, '云/预发/测试')
+  assert.notEqual(moved.revision, renamed.revision)
+  assert.deepEqual(byId(view, neighbor.id), neighbor)
+  assert.deepEqual(new Set(view.folders), new Set(['云', '云/预发', '云/预发/测试', '西区', '西区/项目二']))
+  const list = await s.invoke({ action: 'list' })
+  const item = byId(list, saved.id)
+  // The UI searches its projection locally; verify every search field is present.
+  assert.deepEqual([item.name, item.folder, item.host, item.username, item.port], ['Z-last', '云/预发/测试', 'demo.example', 'tester', 22])
+  assert.deepEqual(item, { ...saved, name: 'Z-last', folder: '云/预发/测试', tags, revision: moved.revision })
+  await assert.rejects(s.ui('folder', { from: '云', to: '云/子级' }), { code: 'badFolder' })
+  await assert.rejects(s.ui('folder', { from: '', to: '云' }), { code: 'duplicate' })
+  await s.invoke({ action: 'folder', from: '云', to: '' })
+  const after = await s.ui('list')
+  assert.equal(after.profiles.length, 2)
+  assert.equal(byId(after, saved.id).folder, '')
+  assert.deepEqual(byId(after, neighbor.id), neighbor)
+  await s.ui('remove', ref(neighbor))
+  assert.deepEqual(await s.invoke({ action: 'remove', ...ref(byId(after, saved.id)) }), { removed: saved.id })
+  assert.deepEqual((await s.invoke({ action: 'list' })).profiles, [])
+  sealed(s.store)
+})
+
+test('legacy favorites disappear without losing logins; labels accept only bounded names and RGB hex colors', () => {
+  const legacy = { version: 2, profiles: [{ ...basic, auth: 'password', favorite: true, id: randomUUID(),
+    revision: randomUUID(), secret: { password: 'test-only' } }], folders: [], pins: {} }
+  const migrated = validateCatalog(legacy)
+  assert.equal(migrated.version, 3)
+  assert.equal(migrated.timeoutSec, 60)
+  assert.equal(migrated.profiles[0].secret.password, 'test-only')
+  assert.deepEqual(migrated.profiles[0].tags, [])
+  assert.ok(!Object.hasOwn(migrated.profiles[0], 'favorite'))
+  assert.throws(() => profile({ ...basic, favorite: true }))
+  const good = { name: ' Test ', color: '#00F7Aa' }
+  assert.deepEqual(profile({ ...basic, tags: [good] }).tags, [{ name: 'Test', color: '#00f7aa' }])
+  const many = Array.from({ length: 16 }, (_, i) => ({ ...good, name: String(i) }))
+  assert.equal(profile({ ...basic, tags: many }).tags.length, 16)
+  for (const tags of [null, {}, ['test'], [null], [good, { ...good, name: 'test' }],
+    [{ ...good, name: ' ' }], [{ ...good, name: 'a\u202eb' }], [{ ...good, name: 'a'.repeat(25) }],
+    [{ ...good, extra: true }], [{ ...good, color: 'url(https://example.invalid)' }],
+    [{ ...good, color: '#abc' }], [...many, good]]) {
+    assert.throws(() => profile({ ...basic, tags }), { code: 'badTags' })
+    assert.throws(() => validateCatalog({ ...legacy, profiles: [{ ...legacy.profiles[0], tags }] }))
+  }
+  assert.throws(() => validateCatalog({ ...legacy, timeoutSec: 0 }), { code: 'badTime' })
+})
+
+test('opening an encrypted older catalog is read-only; first edit upgrades it and preserves pin, credential and backup', timeout, async t => {
+  const store = new MemoryCredentials(), f = await fixture(t)
+  const p = { ...f.profile, id: randomUUID(), revision: randomUUID(), favorite: true, lastUsed: 7,
+    secret: { password: f.password }, folder: 'legacy' }
+  const old = new Vault(store, catalog => catalog)
+  await old.create(master, { version: 2, profiles: [p], folders: ['legacy'], pins: { [pinKey(p)]: f.pin } })
+  const snapshot = await old.export()
+  old.dispose()
+  const s = await setup(t, { store, create: false })
+  const view = await s.ui('unlock', { master })
+  assert.equal(store.commits.length, 1)
+  assert.equal(view.timeoutSec, 60)
+  assert.ok(view.profiles[0].saved && !('favorite' in view.profiles[0]))
+  assert.deepEqual(view.profiles[0].tags, [])
+  const changed = await s.ui('settings', { timeoutSec: 88, version: view.catalogVersion })
+  assert.equal(store.commits.length, 2)
+  assert.equal(s.service.vault.read().version, 3)
+  const imported = await s.ui('import', { backup: snapshot, master })
+  assert.equal(imported.skipped, 1)
+  assert.equal(imported.timeoutSec, 88)
+  assert.deepEqual(imported.profiles, changed.profiles)
+  assert.equal(imported.profiles[0].pin, f.pin)
+  assert.ok(await s.connect(imported.profiles[0]))
+  assert.deepEqual(f.attempts, ['password'])
+  publicOnly(view, changed, imported)
+  sealed(store)
+})
+
+test('move keeps the current connection and reconnect binding, copy never overwrites a login or replays commands', timeout, async t => {
+  const s = await setup(t, { options: { retries: [12] } })
+  const f = await fixture(t)
+  const tags = [{ name: 'QA', color: '#aabbcc' }]
+  const p = await s.prepare(f, { folder: 'old', tags })
+  const terminalId = await s.connect(p)
+  const before = await s.ui('folder', { from: '', to: 'new/nested' })
+  const move = { ...ref(p), to: 'new/nested', version: before.catalogVersion }
+  await assert.rejects(s.ui('move', { ...move, to: 'missing' }), { code: 'badFolder' })
+  await assert.rejects(s.ui('move', { ...move, to: 'old' }), { code: 'sameFolder' })
+  await assert.rejects(s.ui('move', { ...move, host: 'elsewhere.invalid' }), { code: 'invalid' })
+  s.store.beforeCommit = () => { throw Error('storage failure') }
+  await assert.rejects(s.ui('move', move), { code: 'vaultStorage' })
+  assert.equal(s.service.links.get(terminalId).profile.revision, p.revision)
+  s.store.beforeCommit = undefined
+  const view = await s.ui('move', move)
+  const moved = byId(view, p.id)
+  assert.equal(moved.folder, move.to)
+  assert.equal(moved.saved, true)
+  assert.notEqual(moved.revision, p.revision)
+  assert.equal(s.service.links.get(terminalId).profile.revision, moved.revision)
+  assert.equal(view.terminals[0].terminalId, terminalId)
+  await assert.rejects(s.ui('move', move), { code: 'stale' })
+  const paste = { ...ref(moved), to: '', version: view.catalogVersion, name: 'copy' }
+  await assert.rejects(s.ui('copy', { ...paste, secret: {} }), { code: 'invalid' })
+  await assert.rejects(s.ui('copy', { ...paste, host: 'another.invalid' }), { code: 'invalid' })
+  await assert.rejects(s.ui('copy', paste, { scope: { ...s.scope, peer: randomUUID() } }), { code: 'vaultLocked' })
+  const pasted = await s.ui('copy', paste)
+  const copy = byId(pasted, pasted.selected)
+  assert.notEqual(copy.id, p.id)
+  assert.notEqual(copy.revision, moved.revision)
+  assert.equal(copy.folder, '')
+  assert.ok(!copy.saved && !copy.lastUsed)
+  assert.deepEqual(copy.tags, tags)
+  await assert.rejects(s.ui('copy', paste), { code: 'stale' })
+  const kept = await s.ui('copy', { ...paste, name: 'copy2', includeCredentials: true, version: pasted.catalogVersion })
+  const saved = byId(kept, kept.selected)
+  assert.ok(saved.saved)
+  assert.equal(kept.terminals.length, 1)
+  assert.deepEqual(f.attempts, ['password'])
+  f.drop()
+  await waitFor(s, terminalId, e => e?.generation === 2 && e.state === 'online')
+  assert.ok(await s.connect(saved))
+  assert.deepEqual(f.commands, [])
+  await s.ui('lock')
+  await assert.rejects(s.ui('copy', paste), { code: 'vaultLocked' })
+  const restored = await s.ui('unlock', { master })
+  assert.deepEqual(byId(restored, moved.id).tags, tags)
+  assert.equal(byId(restored, moved.id).folder, move.to)
+  assert.ok(byId(restored, saved.id).saved)
+  publicOnly(view, pasted, kept, restored)
+  sealed(s.store)
+})
+
+test('copying profiles never exposes proxy credentials or grants automatic port listeners; tags survive backup', timeout, async t => {
+  const s = await setup(t)
+  const tags = [{ name: 'R&D', color: '#38a051' }]
+  const original = await s.save({ ...basic, tags }, { network: {
+    proxy: { type: 'https', host: 'proxy.example', port: 443, username: 'test-only', password: 'test-only' },
+    forwards: [{ auto: true, localPort: 0, remotePort: 8080 }] } })
+  for (const includeCredentials of [true, false]) {
+    const version = (await s.ui('list')).catalogVersion
+    const args = { ...ref(original), name: 'clone', to: '', includeCredentials, version }
+    const view = await s.ui('copy', args)
+    const copy = byId(view, view.selected)
+    assert.equal(copy.network.proxyAuth, includeCredentials)
+    assert.equal(copy.network.forwards[0].auto, false)
+    assert.equal(byId(view, original.id).network.forwards[0].auto, true)
+    publicOnly(view)
+  }
+  const { backup } = await s.ui('export')
+  const other = await setup(t)
+  const restored = await other.ui('import', { backup, master })
+  assert.equal(restored.profiles.length, 3)
+  for (const p of restored.profiles) assert.deepEqual(p.tags, tags)
+  publicOnly(restored, backup)
+})
+
+test('approved metadata operations share UI constraints and cannot copy credentials or stale records', timeout, async t => {
+  const s = await setup(t)
+  const tags = [{ name: 'read', color: '#aaffcc' }]
+  const { saved } = await s.invoke({ action: 'save', profile: { ...basic, tags } })
+  const secure = await s.save({ ...basic, auth: 'password', folder: 'a' }, { mode: 'replace', secret: { password: 'test-only' } })
+  const paste = { action: 'copy', ...ref(saved), name: 'copy', to: 'a' }
+  const move = { action: 'move', ...ref(saved), to: 'a' }
+  await assert.rejects(s.invoke({ ...paste, includeCredentials: true }), /invalid/)
+  for (const request of [paste, move]) await assert.rejects(s.invoke({ ...request, ...ref(secure) }), /userOnly/)
+  s.approval.answer = 'rejected'
+  for (const request of [paste, move, { action: 'settings', timeoutSec: 90 }]) {
+    await assert.rejects(s.invoke(request), /DSH_APPROVAL_REJECTED/)
+  }
+  assert.equal((await s.ui('list')).profiles.length, 2)
+  const wait = pauseApproval(s, paste)
+  await s.ui('folder', { from: '', to: 'b' })
+  wait.allow()
+  await assert.rejects(wait.pending, /stale/)
+  const moved = (await s.invoke(move)).saved
+  const copy = (await s.invoke({ ...paste, ...ref(moved) })).saved
+  assert.deepEqual(copy.tags, tags)
+  assert.notEqual(copy.id, moved.id)
+  const ui = await s.ui('list')
+  assert.equal(byId(ui, moved.id).folder, 'a')
+  assert.equal(byId(ui, copy.id).name, 'copy')
+  const { saved: renamed } = await s.invoke({ action: 'save', profile: { ...basic, ...ref(copy), name: 'renamed' } })
+  assert.deepEqual(renamed.tags, tags)
+  assert.equal(renamed.folder, 'a')
+  const noFolderChange = await s.save({ ...basic, ...ref(renamed), tags: [] })
+  assert.equal(noFolderChange.folder, 'a')
+  assert.deepEqual(noFolderChange.tags, [])
+  assert.equal((await s.save({ ...basic, ...ref(noFolderChange), folder: '' })).folder, '')
+  publicOnly(s.requests, ui)
+})
+
+test('queued catalog changes recheck caller, cancellation and permission before unlocking the write slot', timeout, async t => {
+  const s = await setup(t)
+  const p = await s.save(basic)
+  const version = (await s.ui('list')).catalogVersion
+  const initial = s.store.commits.length
+  for (const reason of ['cancel', 'agent', 'permission', 'ui']) {
+    const gate = Promise.withResolvers(), queued = Promise.withResolvers()
+    s.service.tail = gate.promise
+    const before = s.service.update
+    s.service.update = function (...args) {
+      const job = before.apply(this, args)
+      queued.resolve()
+      return job
+    }
+    const c = new AbortController()
+    const pending = reason === 'ui' ? s.ui('copy', { ...ref(p), version, to: '', name: 'never' }, { signal: c.signal }) :
+      s.invoke({ action: 'settings', timeoutSec: 97 }, s.agent, c.signal)
+    await queued.promise
+    s.service.update = before
+    if (reason === 'agent') s.agents.delete(s.agent.id)
+    else if (reason === 'permission') s.policies.notify(s.agent.session, 'permissions', {}, 11)
+    else c.abort()
+    gate.resolve()
+    await assert.rejects(pending, reason === 'agent' ? /DSH_STALE_SESSION/ : reason === 'permission' ? /DSH_PERMISSION_CHANGED/ : /cancelled/)
+    s.agents.set(s.agent.id, s.agent)
+  }
+  const after = await s.ui('list')
+  assert.equal(after.timeoutSec, 60)
+  assert.deepEqual(after.profiles, [p])
+  assert.equal(s.store.commits.length, initial)
+})
+
+test('one persistent default timeout applies to manual and AI commands, explicit overrides stay per-call', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const terminalId = await s.connect(await s.prepare(f))
+  const view = await s.ui('list')
+  assert.equal(view.timeoutSec, 60)
+  const settings = { version: view.catalogVersion, timeoutSec: 73 }
+  for (const timeoutSec of [undefined, null, 0, 1.5, 301, '20']) {
+    await assert.rejects(s.ui('settings', { ...settings, timeoutSec }), { code: 'badTime' })
+  }
+  const transport = s.service.links.get(terminalId).link
+  const run = transport.run.bind(transport), observed = []
+  transport.run = (task, ...args) => { observed.push(task.timeoutSec); return run(task, ...args) }
+  const cmd = { terminalId, command: 'ok' }
+  await s.ui('exec', cmd)
+  assert.equal((await s.ui('settings', settings)).timeoutSec, 73)
+  await assert.rejects(s.ui('settings', settings), { code: 'stale' })
+  await s.ui('exec', cmd)
+  await s.invoke({ action: 'exec', ...cmd })
+  assert.match(s.requests.at(-1).reason, /73s/)
+  await s.invoke({ action: 'exec', ...cmd, timeoutSec: 4 })
+  assert.equal((await s.invoke({ action: 'settings', timeoutSec: 88 })).timeoutSec, 88)
+  await s.ui('exec', cmd)
+  assert.deepEqual(observed, [60, 73, 73, 4, 88])
+  await s.ui('lock')
+  assert.ok(!('timeoutSec' in await s.ui('list')))
+  assert.equal((await s.ui('unlock', { master })).timeoutSec, 88)
+  const first = await setup(t, { create: false, options: { device: mockDevice() } })
+  assert.equal((await first.ui('settings', { expectedProtection: 'none', version: null, timeoutSec: 12 })).timeoutSec, 12)
+})
+
+test('no tool path can authorize connections, read secrets or bypass approval; storage failures preserve the last commit', timeout, async t => {
+  const s = await setup(t)
+  const p = await s.save(basic)
+  const previous = structuredClone(s.store.record)
+  for (const action of ['probe', 'trust', 'forget', 'connect', 'share', 'events', 'shellInput', 'readKey', 'create', 'unlock', 'export', 'import', 'change']) {
+    await assert.rejects(s.invoke({ action }), /SSH: invalid/)
+  }
+  await assert.rejects(s.invoke({ action: 'save', profile: basic, secret: { password: 'no' } }), /invalid/)
+  await assert.rejects(s.invoke({ action: 'save', profile: { ...basic, privateKey: 'no' } }), /invalid/)
+  assert.equal(s.requests.length, 0)
+  for (const answer of ['unavailable', 'rejected', 'cancelled', 'yes', undefined]) {
+    s.approval.answer = answer
+    await assert.rejects(s.invoke({ action: 'save', profile: basic }), /denied/)
+    await assert.rejects(s.invoke({ action: 'list' }), /denied/)
+    await assert.rejects(s.invoke({ action: 'remove', ...ref(p) }), /denied/)
+  }
+  s.approval.answer = 'allowed-once'
+  s.store.beforeCommit = async () => { throw new Error('sensitive diagnostic') }
+  await assert.rejects(s.invoke({ action: 'remove', ...ref(p) }), { message: 'SSH: vaultStorage' })
+  assert.deepEqual((await s.ui('list')).profiles, [p])
+  assert.deepEqual(s.store.record, previous)
+  await s.ui('lock')
+  await assert.rejects(s.invoke({ action: 'list' }), /vaultLocked/)
+  assert.deepEqual((await s.invoke({ action: 'status' })).terminals, [])
+})
+
+test('encrypted password persists across restart, remains bound to the login and is never projected to the assistant', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const p = await s.prepare(f, { folder: '研发/临时' })
+  assert.ok(p.saved && !p.hasPassphrase)
+  assert.equal(p.lastUsed, 0)
+  for (const changed of [{ host: 'localhost' }, { port: p.port === 22 ? 23 : 22 }, { username: 'someone' }, { auth: 'key' }]) {
+    await assert.rejects(s.save({ ...f.profile, ...ref(p), ...changed }), { code: 'credentialBound' })
+  }
+  await assert.rejects(s.invoke({ action: 'save', profile: { ...f.profile, ...ref(p), name: 'override' } }), /userOnly/)
+  await assert.rejects(s.invoke({ action: 'remove', ...ref(p) }), /userOnly/)
+  const renamed = await s.save({ ...f.profile, ...ref(p), name: '本机测试改名', folder: '研发' })
+  assert.equal(renamed.saved, true)
+  const listed = await s.invoke({ action: 'list' })
+  assert.deepEqual(listed.profiles[0], { ...f.profile, ...ref(renamed), name: renamed.name, tags: [], folder: '研发' })
+  publicOnly(renamed, listed, s.requests)
+  sealed(s.store)
+  assert.deepEqual(s.legacy, { profiles: {}, pins: {} })
+  await s.stop()
+  const restored = await setup(t, { store: s.store, create: false })
+  assert.equal((await restored.ui('list')).profiles, undefined)
+  const opened = await restored.ui('unlock', { master })
+  assert.deepEqual(opened.profiles, [renamed])
+  const before = Date.now()
+  const tid = await restored.connect(renamed)
+  const used = (await restored.ui('list')).profiles[0]
+  assert.ok(used.lastUsed >= before && used.lastUsed <= Date.now())
+  assert.equal(used.revision, renamed.revision)
+  assert.deepEqual(f.attempts, ['password'])
+  assert.deepEqual(f.commands, [])
+  await restored.ui('disconnect', { terminalId: tid })
+  const changed = await restored.save({ ...f.profile, ...ref(used), username: 'someone' }, { mode: 'clear' })
+  assert.equal(changed.saved, false)
+  assert.equal(changed.lastUsed, 0)
+  await assert.rejects(restored.connect(changed), { code: 'needSecret' })
+  assert.deepEqual(f.attempts, ['password'])
+  sealed(restored.store)
+})
+
+test('encrypted OpenSSH private key supports key-only, one-off passphrase, remembered passphrase and deletion', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const key = { ...f.profile, auth: 'key' }
+  const { privateKey, passphrase } = f.secret
+  const p = await s.trust(await s.save(key, { mode: 'replace', secret: { privateKey } }))
+  assert.equal(p.saved, true)
+  assert.equal(p.hasPassphrase, false)
+  await assert.rejects(s.connect(p), { code: 'badKey' })
+  await assert.rejects(s.connect(p, { passphrase: 'wrong', remember: true }), { code: 'badKey' })
+  assert.deepEqual(f.attempts, [])
+  assert.deepEqual((await s.ui('list')).profiles, [p])
+  const first = await s.connect(p, { passphrase })
+  await s.ui('disconnect', { terminalId: first })
+  const oneOff = (await s.ui('list')).profiles[0]
+  assert.equal(oneOff.hasPassphrase, false)
+  assert.ok(oneOff.lastUsed > 0)
+  await assert.rejects(s.save({ ...key, ...ref(p), username: 'changed' }, { mode: 'passphrase', secret: { passphrase } }), { code: 'credentialBound' })
+  const remembered = await s.ui('connect', { ...login(p), passphrase, remember: true })
+  const saved = remembered.profiles[0]
+  assert.ok(saved.saved && saved.hasPassphrase)
+  assert.notEqual(saved.revision, p.revision)
+  await s.ui('lock')
+  const reopened = await s.ui('unlock', { master })
+  assert.deepEqual(reopened.profiles, [saved])
+  await assert.rejects(s.connect(p), { code: 'stale' })
+  const second = await s.connect(saved)
+  await s.ui('disconnect', { terminalId: second })
+  const noPass = await s.save({ ...key, ...ref(saved) }, { mode: 'passphrase', secret: { passphrase: '' } })
+  assert.ok(noPass.saved && !noPass.hasPassphrase)
+  await assert.rejects(s.connect(noPass), { code: 'badKey' })
+  const both = await s.save({ ...key, ...ref(noPass) }, { mode: 'replace', secret: f.secret })
+  assert.ok(both.saved && both.hasPassphrase)
+  const third = await s.connect(both)
+  assert.ok(f.signatures.length >= 4)
+  publicOnly(reopened, remembered, noPass, both, await s.invoke({ action: 'list' }), await s.invoke({ action: 'status' }), s.requests)
+  await s.ui('disconnect', { terminalId: third })
+  await s.ui('remove', ref(both))
+  assert.deepEqual((await s.ui('list')).profiles, [])
+  sealed(s.store)
+})
+
+test('trust challenge is scoped and one-shot; changed host keys block even saved credentials before authentication', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const p = await s.save(f.profile, { mode: 'replace', secret: { password: f.password } })
+  const request = { ...ref(p), pin: f.pin }
+  await assert.rejects(s.ui('connect', request), { code: 'stale' })
+  const proof = await s.ui('probe', ref(p))
+  assert.equal(proof.pin, f.pin)
+  assert.deepEqual(f.attempts, [])
+  const trust = { ...ref(p), ...proof }
+  await assert.rejects(s.ui('trust', { ...trust, token: 'other' }), { code: 'expired' })
+  await assert.rejects(s.ui('trust', trust, { scope: { ...s.scope, peer: randomUUID() } }), { code: 'vaultLocked' })
+  await assert.rejects(s.ui('trust', trust, { scope: { ...s.scope, session: randomUUID() } }), { code: 'expired' })
+  await s.ui('trust', trust)
+  await assert.rejects(s.ui('trust', trust), { code: 'expired' })
+  const alias = await s.save({ ...f.profile, name: '别名', username: 'other' })
+  assert.equal(alias.pin, f.pin)
+  await f.close()
+  const rotated = await fixture(t, p.port)
+  await assert.rejects(s.ui('connect', request), { code: 'changed' })
+  await assert.rejects(s.ui('connect', { ...request, pin: rotated.pin }), { code: 'stale' })
+  assert.deepEqual(rotated.attempts, [])
+  await assert.rejects(s.ui('forget', { ...request, confirmHost: 'incorrect' }), { code: 'stale' })
+  const forgotten = await s.ui('forget', { ...request, confirmHost: p.host })
+  assert.ok(forgotten.profiles.every(x => !x.pin))
+  const verified = await s.trust(p)
+  assert.equal(verified.pin, rotated.pin)
+  const tid = await s.connect(verified)
+  await assert.rejects(s.ui('forget', { ...ref(alias), pin: rotated.pin, confirmHost: p.host }), { code: 'inUse' })
+  await assert.rejects(s.ui('remove', ref(p)), { code: 'inUse' })
+  await assert.rejects(s.save({ ...f.profile, ...ref(p) }), { code: 'inUse' })
+  assert.deepEqual(rotated.commands, [])
+  await s.ui('disconnect', { terminalId: tid })
+  await s.ui('remove', ref(p))
+  assert.equal((await s.ui('list')).profiles[0].pin, rotated.pin)
+})
+
+test('multiple sessions on one and two SSH servers use exact live terminal IDs, focused hints and per-command approvals', timeout, async t => {
+  const s = await setup(t)
+  const a = await fixture(t), b = await fixture(t)
+  const p = await s.prepare(a, { name: '同名', folder: '站点/甲' })
+  const q = await s.prepare(b, { name: '同名', folder: '站点/乙' })
+  const first = await s.connect(p)
+  const task = { action: 'exec', command: 'pwd' }
+  await assert.rejects(s.invoke(task), missingTerminal)
+  await assert.rejects(s.invoke({ action: 'disconnect' }), missingTerminal)
+  await assert.rejects(s.ui('exec', { command: 'pwd' }), { code: 'notConnected' })
+  const second = await s.connect(p), third = await s.connect(q)
+  const expected = [first, second, third]
+  assert.equal(new Set(expected).size, 3)
+  const status = await s.ui('status')
+  assert.equal(status.connected, 3)
+  assert.ok(status.catalogVersion)
+  assert.deepEqual(status.terminals.map(t => t.terminalId), expected)
+  assert.deepEqual(status.terminals.map(t => t.profileId), [p.id, p.id, q.id])
+  assert.deepEqual(status.terminals.map(t => t.target), [target(p), target(p), target(q)])
+  const state = await s.invoke({ action: 'status' })
+  assert.equal(state.version, manifest.version)
+  assert.equal(state.version, status.version)
+  assert.ok(compatibleHost(status))
+  assert.ok(compatibleHost({ ...status, version: 'next-release' }))
+  assert.equal(compatibleHost({ version: manifest.version }), false)
+  assert.equal(compatibleHost({ ...status, uiProtocol: UI_PROTOCOL + 1 }), false)
+  assert.deepEqual(state.terminals.map(t => t.terminalId), expected)
+  assert.equal(state.focused, third)
+  const watching = s.ui('watch', { revision: status.revision }, { signal: AbortSignal.timeout(2000) })
+  await s.ui('select', { terminalId: second })
+  const updated = await watching
+  assert.notEqual(updated.revision, status.revision)
+  assert.equal(updated.catalogVersion, status.catalogVersion)
+  assert.deepEqual(updated.terminals.filter(t => t.focused).map(t => t.terminalId), [second])
+  assert.equal((await s.invoke({ action: 'status' })).focused, second)
+  await assert.rejects(s.ui('folder', { from: '站点', to: '新站点' }), { code: 'inUse' })
+  for (const terminalId of [p.id, p.name, target(q), second.slice(0, -1)]) {
+    await assert.rejects(s.invoke({ ...task, terminalId }), missingTerminal)
+    await assert.rejects(s.ui('exec', { command: 'bad', terminalId }), { code: 'notConnected' })
+  }
+  assert.equal(s.requests.length, 0)
+  s.approval.answer = 'rejected'
+  await assert.rejects(s.invoke({ ...task, terminalId: third }), /denied/)
+  assert.deepEqual(b.commands, [])
+  s.approval.answer = 'allowed-once'
+  const approved = pauseApproval(s, { ...task, terminalId: third, timeoutSec: 14 })
+  const approval = s.requests.at(-1)
+  for (const prompt of [approval.reason, approval.displayReason.zh]) {
+    assert.ok(prompt.includes(third) && prompt.includes(target(q)) && prompt.includes('14s') && prompt.includes('"pwd"'))
+  }
+  await s.ui('select', { terminalId: first })
+  approved.allow()
+  const result = await approved.pending
+  assert.equal(result.target, target(q))
+  assert.equal(result.terminalId, third)
+  assert.equal(result.stdout, '回显：pwd')
+  assert.deepEqual(b.commands, ['pwd'])
+  assert.deepEqual(a.commands, [])
+  await s.ui('exec', { terminalId: second, command: 'user message' })
+  assert.equal((await s.ui('events', { terminalId: first })).events.length, 1)
+  assert.deepEqual(a.commands, ['user message'])
+  const removed = await s.invoke({ action: 'disconnect', terminalId: first })
+  assert.deepEqual(removed, { terminalId: first, disconnected: true, target: target(p) })
+  assert.equal(s.requests.length, 3)
+  const remaining = await s.invoke({ action: 'status' })
+  assert.equal(remaining.focused, second)
+  assert.deepEqual(remaining.terminals.map(t => t.terminalId), [second, third])
+  publicOnly(status, state, updated, s.requests, remaining, result)
+})
+
+test('Agent identity, session and owner fences cover status, events, commands, focus and disconnect; release is session-local', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const p = await s.prepare(f)
+  const other = { ...s.scope, session: randomUUID() }
+  const stranger = { ...s.scope, peer: randomUUID() }
+  const otherAgent = { id: other.session, session: { id: other.session, header: { id: other.session } } }
+  const terminalId = await s.connect(p)
+  const second = (await s.ui('connect', login(p), { scope: other })).terminalId
+  const task = { action: 'exec', terminalId, command: 'bad' }
+  assert.equal((await s.ui('list', {}, { scope: stranger })).elsewhere, true)
+  assert.equal((await s.ui('list', {}, { scope: stranger })).profiles, undefined)
+  await assert.rejects(s.ui('lock', {}, { scope: stranger }), { code: 'vaultLocked' })
+  await assert.rejects(s.ui('connect', login(p), { scope: { ...s.scope, session: 'manager' } }), { code: 'missingAgent' })
+  for (const action of ['events', 'disconnect', 'exec', 'select']) {
+    const body = action === 'exec' ? { terminalId, command: 'bad' } : { terminalId }
+    await assert.rejects(s.ui(action, body, { scope: stranger }), { code: 'vaultLocked' })
+    await assert.rejects(s.ui(action, body, { scope: other }), { code: 'notConnected' })
+  }
+  for (const who of [{ ...s.agent }, otherAgent]) {
+    assert.deepEqual((await s.invoke({ action: 'status' }, who)).terminals, [])
+    await assert.rejects(s.invoke(task, who), missingTerminal)
+  }
+  assert.equal(s.requests.length, 0)
+  s.agents.set(otherAgent.id, otherAgent)
+  s.service.attach(otherAgent)
+  assert.equal((await s.invoke({ action: 'status' }, otherAgent)).focused, second)
+  await assert.rejects(s.invoke(task, otherAgent), missingTerminal)
+  assert.deepEqual(f.commands, [])
+  s.service.release(other.session)
+  await assert.rejects(s.ui('events', { terminalId: second }, { scope: other }), { code: 'notConnected' })
+  assert.deepEqual((await s.ui('status')).terminals.map(t => t.terminalId), [terminalId])
+  assert.equal('approvalsOff' in await s.ui('status'), false)
+  s.approval.request = async req => req.agent.session === s.agent.session ? 'rejected' : 'allowed-once'
+  await assert.rejects(s.invoke(task), /denied/)
+  assert.deepEqual(f.commands, [])
+  s.life.abort()
+  assert.equal(s.service.unlocked, false)
+  assert.equal(s.service.links.size, 0)
+  assert.equal(s.service.recent.size, 0)
+  assert.equal(s.service.focus.size, 0)
+  await assert.rejects(s.ui('list'), { code: 'cancelled' })
+})
+
+function useFullAccess(s) {
+  Object.assign(s.agent.session, { preset: 'danger-full-access', mode: 'danger-full-access', policy: 'never' })
+  s.approval.overrideOf = session => session.policy
+}
+
+test('full access is scoped to user-connected execution, never credentials, management, other agents or arbitrary targets', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  useFullAccess(s)
+  const state = () => s.invoke({ action: 'status' })
+  const first = await state()
+  assert.equal(first.terminals.length, 0)
+  assert.deepEqual(first.permissions, { preset: 'danger-full-access', localSandbox: 'danger-full-access',
+    approvalPolicy: 'never', canRequestApproval: false, remoteExec: 'direct', management: 'blocked' })
+  publicOnly(first)
+  const p = await s.prepare(f)
+  const terminalId = await s.connect(p)
+  const args = { action: 'exec', terminalId, generation: 1, command: 'cpu-sample' }
+  const online = await state()
+  assert.equal(online.terminals[0].exec, 'direct')
+  assert.equal((await s.invoke(args)).authorization, 'full_access')
+  assert.deepEqual(f.commands, ['cpu-sample'])
+  const log = await s.ui('events', { terminalId })
+  assert.equal(log.events.find(e => e.kind === 'command').authorization, 'full_access')
+  for (const request of [{ action: 'list' }, { action: 'disconnect', terminalId }, { action: 'save', profile: basic },
+    { action: 'remove', ...ref(p) }, { action: 'folder', from: '', to: 'example' }]) {
+    await assert.rejects(s.invoke(request), /DSH_APPROVAL_DISABLED.*本次操作未执行/)
+  }
+  for (const op of ['connect', 'trust', 'unlock', 'shellInput', 'forwardAdd', 'reconnect']) {
+    await assert.rejects(s.invoke({ action: op }), /invalid/)
+  }
+  await assert.rejects(s.invoke({ ...args, terminalId: 'T-unknown' }), missingTerminal)
+  await assert.rejects(s.invoke({ ...args, generation: 2 }), /staleGeneration/)
+  const other = { id: randomUUID() }
+  other.session = { ...s.agent.session, id: other.id, header: { id: other.id } }
+  s.agents.set(other.id, other)
+  assert.deepEqual((await s.invoke({ action: 'status' }, other)).terminals, [])
+  await assert.rejects(s.invoke(args, other), missingTerminal)
+  const e = s.service.links.get(terminalId)
+  e.ownerInitiated = false
+  assert.equal((await state()).terminals[0].exec, 'blocked')
+  await assert.rejects(s.invoke(args), /DSH_TERMINAL_NOT_AUTHORIZED.*命令未发送/)
+  e.ownerInitiated = true
+  await s.ui('lock')
+  await assert.rejects(s.invoke(args), /vaultLocked/)
+  assert.equal(s.requests.length, 0)
+  assert.deepEqual(f.commands, ['cpu-sample'])
+})
+
+test('auto, workspace, read-only and switched permissions apply per call, not per SSH login', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const terminalId = await s.connect(await s.prepare(f))
+  const exec = { action: 'exec', terminalId, command: 'test-session' }
+  useFullAccess(s)
+  s.approval.config.policy = 'never'
+  for (const [preset, mode] of [['auto', 'danger-full-access'], ['workspace-write', 'workspace-write'], ['read-only', 'read-only']]) {
+    Object.assign(s.agent.session, { preset, mode, policy: 'ask' })
+    const status = await s.invoke({ action: 'status' })
+    assert.equal(status.permissions.preset, preset)
+    assert.equal(status.permissions.localSandbox, mode)
+    assert.equal(status.permissions.approvalPolicy, 'ask')
+    assert.equal(status.permissions.canRequestApproval, true)
+    assert.equal(status.terminals[0].exec, 'approval_required')
+    s.approval.answer = 'rejected'
+    await assert.rejects(s.invoke(exec), /DSH_APPROVAL_REJECTED.*未发送到服务器/)
+    s.approval.answer = 'allowed-once'
+    assert.equal((await s.invoke(exec)).authorization, 'approved_once')
+  }
+  assert.equal(s.requests.length, 6)
+  const pending = pauseApproval(s, exec)
+  useFullAccess(s)
+  pending.allow()
+  await assert.rejects(pending.pending, /DSH_PERMISSION_CHANGED.*未发送到服务器/)
+  assert.equal(f.commands.length, 3)
+  assert.equal((await s.invoke(exec)).authorization, 'full_access')
+  assert.equal(s.requests.length, 7)
+  assert.equal(f.commands.length, 4)
+  s.agent.session.preset = 'auto'
+  await assert.rejects(s.invoke(exec), /DSH_APPROVAL_DISABLED/)
+  assert.equal(f.commands.length, 4)
+})
+
+test('never, delegated or missing permission facts cannot confer full access; tool arguments cannot select the permission', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const terminalId = await s.connect(await s.prepare(f))
+  const args = { action: 'exec', terminalId, command: 'not-sent' }
+  useFullAccess(s)
+  const session = s.agent.session
+  const header = session.header
+  for (const patch of [{ preset: 'custom' }, { preset: 'auto' }, { mode: 'read-only' }, { mode: 'invalid' },
+    { header: { ...header, origin: 'subagent' } }, { header: { ...header, delegationDepth: 1 } }, { header: undefined }]) {
+    useFullAccess(s)
+    Object.assign(session, { header }, patch)
+    const status = await s.invoke({ action: 'status' })
+    assert.equal(status.permissions.remoteExec, 'blocked')
+    const reason = 'header' in patch ? 'DSH_SESSION_RESTRICTED' : 'DSH_APPROVAL_DISABLED'
+    assert.equal(status.permissions.reason, reason)
+    assert.equal(status.terminals[0].state, 'online')
+    assert.equal(status.terminals[0].exec, 'blocked')
+    await assert.rejects(s.invoke(args), new RegExp(reason + '.*命令未发送到服务器'))
+  }
+  session.header = header
+  s.policies.permissionPresets.current = () => { throw Error('sensitive diagnostic') }
+  s.policies.sandboxPolicy = undefined
+  const unavailable = await s.invoke({ action: 'status' })
+  assert.equal(unavailable.permissions.preset, 'unknown')
+  assert.equal(unavailable.permissions.localSandbox, 'unknown')
+  publicOnly(unavailable)
+  await assert.rejects(s.invoke(args), /DSH_APPROVAL_DISABLED/)
+  s.approval.overrideOf = () => { throw Error('sensitive diagnostic') }
+  await assert.rejects(s.invoke(args), /DSH_APPROVAL_UNAVAILABLE/)
+  for (const key of ['mode', 'preset', 'permissions', 'authorization', 'ownerInitiated', 'session']) {
+    await assert.rejects(s.invoke({ ...args, [key]: 'danger-full-access' }), /SSH: invalid/)
+  }
+  assert.equal(s.requests.length, 0)
+  assert.deepEqual(f.commands, [])
+})
+
+test('switching away and back cancels an old grant without invalidating other chats or routine updates', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const terminalId = await s.connect(await s.prepare(f))
+  const args = { action: 'exec', terminalId, command: 'verify' }
+  const old = pauseApproval(s, args)
+  s.policies.notify(s.agent.session, 'permissions', { currentValue: 'danger-full-access' }, 7)
+  s.policies.notify(s.agent.session, 'permissions', { currentValue: 'workspace-write' }, 10)
+  old.allow()
+  await assert.rejects(old.pending, /DSH_PERMISSION_CHANGED.*命令未发送到服务器/)
+  assert.deepEqual(f.commands, [])
+  const fresh = pauseApproval(s, args)
+  s.policies.notify({ id: randomUUID() }, 'permissions', { currentValue: 'danger-full-access' }, 12)
+  s.policies.notify(s.agent.session, 'tokenUsage', {}, 15)
+  fresh.allow()
+  assert.equal((await fresh.pending).authorization, 'approved_once')
+  assert.deepEqual(f.commands, ['verify'])
+})
+
+test('approval diagnostics identify local non-dispatch without exposing command text, provider errors or SSH credentials', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const terminalId = await s.connect(await s.prepare(f))
+  const args = { action: 'exec', terminalId, command: 'not-sent' }
+  const failure = code => error => {
+    assert.ok(error.message.includes(`[${code}]`), error.message)
+    assert.match(error.message, /命令未发送到服务器/)
+    assert.doesNotMatch(error.message, /test-only|not-sent|sensitive diagnostic|127\.0\.0\.1/)
+    return true
+  }
+  for (const [answer, reason] of [['rejected', 'DSH_APPROVAL_REJECTED'], ['cancelled', 'DSH_APPROVAL_CANCELLED'],
+    ['unavailable', 'DSH_APPROVAL_UNAVAILABLE'], ['yes', 'DSH_APPROVAL_UNAVAILABLE']]) {
+    s.approval.answer = answer
+    await assert.rejects(s.invoke(args), failure(reason))
+  }
+  s.approval.request = async () => { throw Error('sensitive diagnostic') }
+  await assert.rejects(s.invoke(args), failure('DSH_APPROVAL_UNAVAILABLE'))
+  s.approval.config.policy = 'never'
+  await assert.rejects(s.invoke(args), failure('DSH_APPROVAL_DISABLED'))
+  assert.deepEqual(f.commands, [])
+  assert.deepEqual((await s.ui('events', { terminalId })).events.map(e => e.kind), ['connected'])
+  s.approval.config.policy = 'ask'
+  s.approval.request = async () => 'allowed-once'
+  await assert.rejects(s.invoke({ ...args, command: 'deny' }), /execRejected.*已通过本地授权/)
+  assert.deepEqual(f.commands, ['deny'])
+  assert.equal((await s.invoke({ ...args, command: 'fail' })).exitCode, 7)
+})
+
+test('direct execution after reconnect requires a fresh generation and never replays an interrupted command', timeout, async t => {
+  const s = await setup(t, { options: { retries: [15] } })
+  const f = await fixture(t)
+  const terminalId = await s.connect(await s.prepare(f))
+  useFullAccess(s)
+  const exec = { action: 'exec', terminalId, command: 'wait', generation: 1 }
+  const started = once(f.pty, 'exec', { signal: AbortSignal.timeout(4000) })
+  const check = assert.rejects(s.invoke(exec), /outcome UNKNOWN/)
+  await started
+  f.drop()
+  await check
+  await waitFor(s, terminalId, e => e?.generation === 2)
+  await assert.rejects(s.invoke(exec), /staleGeneration/)
+  await assert.rejects(s.invoke({ ...exec, generation: undefined }), /staleGeneration/)
+  assert.equal((await s.invoke({ ...exec, generation: 2, command: 'verify' })).authorization, 'full_access')
+  assert.deepEqual(f.commands, ['wait', 'verify'])
+  assert.equal(s.requests.length, 0)
+})
+
+test('late approvals cannot run on replacements, across agent changes, or after lock and re-unlock', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const p = await s.prepare(f)
+  const first = await s.connect(p)
+  const task = terminalId => ({ action: 'exec', command: 'never run', terminalId })
+  const replacing = pauseApproval(s, task(first))
+  await s.ui('disconnect', { terminalId: first })
+  const second = await s.connect(p)
+  assert.notEqual(second, first)
+  replacing.allow()
+  await assert.rejects(replacing.pending, /DSH_STALE_TERMINAL.*命令未发送到服务器/)
+  const changing = pauseApproval(s, task(second))
+  s.agents.set(s.agent.id, { ...s.agent })
+  changing.allow()
+  await assert.rejects(changing.pending, /DSH_STALE_SESSION.*命令未发送到服务器/)
+  s.agents.set(s.agent.id, s.agent)
+  const locking = pauseApproval(s, task(second))
+  const saving = pauseApproval(s, { action: 'save', profile: basic })
+  const locked = await s.ui('lock')
+  assert.equal(locked.unlocked, false)
+  assert.equal(locked.terminals, undefined)
+  assert.equal(s.service.links.size, 0)
+  assert.equal(s.service.recent.size, 0)
+  await assert.rejects(s.ui('events', { terminalId: first }), { code: 'vaultLocked' })
+  await s.ui('unlock', { master })
+  await s.connect(p)
+  locking.allow(); saving.allow()
+  await assert.rejects(locking.pending, /DSH_STALE_VAULT.*命令未发送到服务器/)
+  await assert.rejects(saving.pending, /DSH_STALE_VAULT.*本次操作未执行/)
+  assert.deepEqual(f.commands, [])
+  assert.equal((await s.ui('list')).profiles.length, 1)
+  await s.stop()
+  assert.equal(s.domain.closed, true)
+  assert.equal(s.service.links.size, 0)
+  assert.equal(s.service.recent.size, 0)
+  assert.equal(s.service.closing.size, 0)
+  assert.equal(s.service.vault.unlocked, false)
+  await assert.rejects(s.ui('unlock', { master }), { code: 'cancelled' })
+})
+
+test('events stream user and AI commands and output before exit; the tool sees only its own bounded result', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const terminalId = await s.connect(await s.prepare(f))
+  const read = (after = 0) => s.ui('events', { terminalId, after }, { signal: AbortSignal.timeout(3000) })
+  const opening = await read()
+  assert.deepEqual(opening.events.map(e => e.kind), ['connected'])
+  let cursor = opening.cursor
+  for (const source of ['user', 'ai']) {
+    const manual = source === 'user'
+    const args = { terminalId, command: `${source}-command` }
+    const server = once(f.pty, 'execStream', { signal: AbortSignal.timeout(3000) })
+    const waiting = read(cursor)
+    const job = manual ? s.ui('exec', args) : s.invoke({ action: 'exec', ...args })
+    const observe = async () => {
+      const [received, stream] = await server
+      try {
+        assert.equal(received, args.command)
+        const start = await waiting
+        const command = start.events.find(e => e.kind === 'command')
+        assert.equal(command.source, source)
+        assert.equal(command.text, args.command)
+        assert.ok(command.runId)
+        assert.equal((await s.ui('status')).terminals[0].busy, true)
+        const chunk = read(start.cursor)
+        stream.write(`${source}-out`)
+        stream.stderr.write(`${source}-err`)
+        const progress = await chunk
+        assert.ok(progress.events.some(e => e.kind === 'stdout' && e.text === `${source}-out`))
+        assert.equal(progress.events.some(e => e.kind === 'exit'), false)
+      } finally { stream.exit(0); stream.end() }
+    }
+    const [result] = await Promise.all([job, observe()])
+    const page = await read(cursor)
+    assert.equal(page.lost, false)
+    assert.deepEqual(page.events.map(e => e.kind), ['command', 'stdout', 'stderr', 'exit'])
+    assert.deepEqual(page.events.map(e => e.seq), [1, 2, 3, 4].map(n => cursor + n))
+    assert.equal(page.events[2].text, `${source}-err`)
+    assert.equal(page.events[3].exitCode, 0)
+    assert.equal(result.exitCode, 0)
+    if (manual) {
+      assert.ok(!('stdout' in result) && !('stderr' in result))
+      assert.equal(s.requests.length, 0)
+    } else {
+      assert.equal(result.stdout, 'ai-out')
+      assert.equal(result.stderr, 'ai-err')
+      assert.doesNotMatch(JSON.stringify([result, await s.invoke({ action: 'status' }), s.requests]), /user-command|user-out|user-err/)
+    }
+    cursor = page.cursor
+  }
+  const long = await s.invoke({ action: 'exec', terminalId, command: 'long' })
+  assert.equal(long.truncated, true)
+  assert.equal(Buffer.byteLength(long.stdout), 24576)
+  await s.ui('exec', { terminalId, command: 'long' })
+  await s.ui('exec', { terminalId, command: 'long' })
+  const bounded = await read()
+  assert.ok(bounded.lost && bounded.events[0].seq > 1)
+  assert.ok(bounded.events.reduce((size, row) => size + row.text.length, 0) <= 256 * 1024)
+  await assert.rejects(s.ui('events', { terminalId, after: -1 }), { code: 'invalid' })
+  assert.doesNotMatch(JSON.stringify(s.store.commits), /user-command|user-out|ai-command|ai-out/)
+})
+
+test('AI stdout and stderr share a 24 KiB budget and never split a multibyte UTF-8 character', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const terminalId = await s.connect(await s.prepare(f))
+  const budget = 24576
+  // A 3-byte Chinese character would straddle the stdout or remaining stderr
+  // boundary. A U+FFFD substitution would be both corrupt and over budget.
+  for (const [stdout, stderr, expectedOut, expectedErr] of [
+    ['甲'.repeat(8191) + 'ab汉', '', '甲'.repeat(8191) + 'ab', ''],
+    ['甲'.repeat(8191) + 'a', '字', '甲'.repeat(8191) + 'a', ''],
+    ['甲'.repeat(8190), '中文词', '甲'.repeat(8190), '中文'],
+  ]) {
+    f.pty.once('execStream', (_, stream) => {
+      stream.write(stdout)
+      if (stderr) stream.stderr.write(stderr)
+      stream.exit(0); stream.end()
+    })
+    const result = await s.invoke({ action: 'exec', terminalId, command: 'utf8' })
+    assert.equal(result.truncated, true)
+    assert.ok(Buffer.byteLength(result.stdout) + Buffer.byteLength(result.stderr) <= budget)
+    assert.ok(!result.stdout.includes('\ufffd') && !result.stderr.includes('\ufffd'))
+    assert.equal(result.stdout, expectedOut)
+    assert.equal(result.stderr, expectedErr)
+  }
+})
+
+test('literal remote password echoes and private key blocks cannot escape through AI results, even with an unsaved override', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  for (const saved of [false, true]) {
+    const cfg = { mode: 'replace', secret: { password: saved ? f.password : 'test-only: old credential' } }
+    const profile = await s.save(f.profile, cfg)
+    const p = profile.pin ? profile : await s.trust(profile)
+    const terminalId = await s.connect(p, saved ? {} : { secret: { password: f.password } })
+    f.pty.once('execStream', (_, stream) => {
+      stream.write(`result: ${f.password}\n`)
+      stream.stderr.write(`error: ${f.password}\n-----BEGIN OPENSSH PRIVATE KEY-----\nkey-material-only\n-----END OPENSSH PRIVATE KEY-----`)
+      stream.exit(0); stream.end()
+    })
+    const result = await s.invoke({ action: 'exec', terminalId, command: 'show' })
+    assert.match(result.stdout, /result:/)
+    assert.match(result.stderr, /error:/)
+    assert.doesNotMatch(JSON.stringify(result), /key-material-only|test-only|PRIVATE KEY/)
+    publicOnly(result, s.requests, await s.invoke({ action: 'list' }))
+    await s.ui('disconnect', { terminalId })
+  }
+})
+
+test('cancelling one command closes only that terminal; closed history expires on release and never goes to the agent', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const p = await s.prepare(f)
+  const first = await s.connect(p), second = await s.connect(p)
+  const c = new AbortController()
+  const received = once(f.pty, 'exec', { signal: AbortSignal.timeout(3000) })
+  const pending = s.ui('exec', { terminalId: first, command: 'wait' }, { signal: c.signal })
+  await received
+  await assert.rejects(s.ui('exec', { terminalId: first, command: 'never' }), { code: 'busy' })
+  c.abort()
+  await assert.rejects(pending, { code: 'cancelled' })
+  const page = await s.ui('events', { terminalId: first })
+  assert.equal(page.closed, true)
+  assert.equal(page.events.at(-1).kind, 'closed')
+  assert.equal(page.events.at(-1).code, 'cancelled')
+  await assert.rejects(s.ui('events', { terminalId: first }, { scope: { ...s.scope, session: randomUUID() } }), { code: 'notConnected' })
+  const status = await s.invoke({ action: 'status' })
+  assert.deepEqual(status.terminals.map(t => t.terminalId), [second])
+  assert.doesNotMatch(JSON.stringify(status), /wait/)
+  const result = await s.invoke({ action: 'exec', terminalId: second, command: 'ok' })
+  assert.equal(result.stdout, '回显：ok')
+  assert.deepEqual(f.commands, ['wait', 'ok'])
+  s.service.release(s.scope.session)
+  assert.equal(s.service.links.size, 0)
+  assert.equal(s.service.recent.size, 0)
+  await assert.rejects(s.ui('events', { terminalId: first }), { code: 'notConnected' })
+})
+
+test('encrypted backup merges by id, never overwrites saved data or imports trust, and starts new items without usage history', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const p = await s.prepare(f, { folder: '备份/子组' })
+  const existing = await s.save(basic)
+  const tid = await s.connect(p)
+  await s.ui('disconnect', { terminalId: tid })
+  assert.ok(byId(await s.ui('list'), p.id).lastUsed > 0)
+  const { backup } = await s.ui('export')
+  assert.deepEqual(backup, s.store.record.payload)
+  publicOnly(backup)
+  const keep = await s.save({ ...basic, ...ref(existing), name: '本机改名' })
+  await s.ui('forget', { ...login(p), confirmHost: p.host })
+  await s.ui('remove', ref(p))
+  await s.ui('folder', { from: '备份', to: '' })
+  await s.ui('change', { master, next: otherMaster })
+  const current = structuredClone(s.store.record)
+  await assert.rejects(s.ui('import', { backup, master: otherMaster }), { code: 'vaultAuth' })
+  assert.deepEqual(s.store.record, current)
+  const view = await s.ui('import', { backup: JSON.stringify(backup), master })
+  assert.equal(view.imported, 1)
+  assert.equal(view.skipped, 1)
+  assert.deepEqual(byId(view, keep.id), keep)
+  assert.deepEqual(view.folders, ['备份', '备份/子组'])
+  const restored = byId(view, p.id)
+  assert.equal(restored.saved, true)
+  assert.equal(restored.pin, null)
+  assert.equal(restored.lastUsed, 0)
+  assert.notEqual(restored.revision, p.revision)
+  await assert.rejects(s.connect(restored, { pin: f.pin }), { code: 'stale' })
+  const repeated = await s.ui('import', { backup, master })
+  assert.equal(repeated.imported, 0)
+  assert.equal(repeated.skipped, 2)
+  assert.deepEqual(repeated.profiles, view.profiles)
+  const trusted = await s.trust(restored)
+  assert.ok(await s.connect(trusted))
+  await s.ui('lock')
+  await assert.rejects(s.ui('unlock', { master }), { code: 'vaultAuth' })
+  assert.equal(byId(await s.ui('unlock', { master: otherMaster }), p.id).pin, f.pin)
+  publicOnly(view, repeated)
+  sealed(s.store)
+})
+
+test('HTTP: owner-only, same-origin, strict JSON and size gates, sealed persistence, real SSH exec and journal', timeout, async t => {
+  const s = await setup(t, { create: false })
+  const f = await fixture(t)
+  const peer = { id: s.scope.peer, principal: { kind: 'owner' }, signal: s.scope.life, interactions: 'answer' }
+  let who = peer
+  const api = route(s.service, { getOrigin: () => origin })
+  assert.equal(api.path, RPC_PATH)
+  assert.equal(api.path, `/local-ssh/v${UI_PROTOCOL}`)
+  assert.equal(api.kind, 'exact')
+  assert.equal(api.auth, 'required')
+  const server = createServer((req, res) => api.handler(req, res, who))
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const origin = `http://127.0.0.1:${server.address().port}`
+  t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections() }))
+  const headers = { origin, 'sec-fetch-site': 'same-origin', 'content-type': 'application/json', 'x-local-ssh': '1' }
+  async function post(action, data = {}, opts = {}) {
+    const response = await fetch(origin + api.path + (opts.suffix || ''), {
+      method: 'POST', headers: { ...headers, ...opts.headers }, signal: AbortSignal.timeout(5000),
+      body: opts.raw ?? JSON.stringify({ session: s.scope.session, action, ...data }),
+    })
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+    assert.match(response.headers.get('content-type'), /^application\/json/)
+    const result = await response.json()
+    publicOnly(result)
+    assert.equal(response.status, result.error === 'forbidden' ? 403 : 200)
+    return result
+  }
+  for (who of [undefined, { ...peer, principal: { kind: 'guest' } }, { ...peer, interactions: 'none' }, { ...peer, signal: AbortSignal.abort() }]) {
+    assert.equal((await post('create', { master })).error, 'forbidden')
+  }
+  who = peer
+  for (const extra of [{ origin: 'https://example.org' }, { 'sec-fetch-site': 'cross-site' }, { 'x-local-ssh': '' }, { 'content-type': 'text/plain' }]) {
+    assert.equal((await post('create', { master }, { headers: extra })).error, 'forbidden')
+  }
+  assert.equal((await post('status', {}, { suffix: '?unexpected' })).error, 'forbidden')
+  assert.equal((await post('list', {}, { raw: '{test-only' })).error, 'invalid')
+  assert.equal((await post('list', {}, { raw: Buffer.from([0x7b, 0xc0, 0x7d]) })).error, 'invalid')
+  assert.equal((await post('list', {}, { raw: 'x'.repeat(120000) })).error, 'tooLarge')
+  assert.equal((await post('list', { session: '../bad' })).error, 'invalid')
+  const importing = { headers: { 'x-local-ssh-import': '1' } }
+  assert.equal((await post('list', {}, importing)).error, 'invalid')
+  assert.equal((await post('import', { backup: {}, master })).error, 'invalid')
+  assert.equal((await post('export')).error, 'vaultLocked')
+  assert.equal(s.store.record, undefined)
+  assert.equal((await post('create', { master })).value.unlocked, true)
+  const { value: { profiles: [p] } } = await post('save', { profile: f.profile, mode: 'replace', secret: { password: f.password } })
+  const { value: proof } = await post('probe', ref(p))
+  await post('trust', { ...ref(p), ...proof })
+  const { value: { terminalId } } = await post('connect', { ...ref(p), pin: f.pin })
+  const result = await post('exec', { terminalId, command: 'pwd' })
+  assert.equal(result.value.exitCode, 0)
+  assert.ok(!('stdout' in result.value))
+  const { value: page } = await post('events', { terminalId })
+  assert.equal(page.events.find(e => e.kind === 'stdout').text, '回显：pwd')
+  assert.equal(page.events.find(e => e.kind === 'command').source, 'user')
+  assert.equal((await post('disconnect', { terminalId })).value.connected, 0)
+  const { value: { backup } } = await post('export')
+  assert.equal((await post('import', { backup, master }, importing)).value.skipped, 1)
+  assert.equal((await post('lock')).value.unlocked, false)
+  assert.equal((await post('list')).value.profiles, undefined)
+  assert.equal((await post('unlock', { master })).value.profiles[0].saved, true)
+  sealed(s.store)
+})
+
+test('private PTY routing rejects replays, wrong scope and old shell generations; AI never gets its stream', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const p = await s.prepare(f)
+  const terminalId = await s.connect(p)
+  const open = () => s.ui('shellOpen', { terminalId, cols: 80, rows: 18 })
+  const { shellId } = await open()
+  const ids = { terminalId, shellId }
+  const initial = await s.ui('events', { ...ids, initial: true })
+  assert.equal(initial.inputSeq, 0)
+  const frame = { ...ids, inputSeq: 0, text: 'local-interactive-only' }
+  const other = { ...s.scope, session: randomUUID() }
+  await assert.rejects(s.ui('shellInput', frame, { scope: other }), { code: 'notConnected' })
+  await assert.rejects(s.ui('events', ids, { scope: { ...s.scope, peer: randomUUID() } }), { code: 'vaultLocked' })
+  await assert.rejects(s.invoke({ action: 'shellInput', ...frame }), /invalid/)
+  await s.ui('shellInput', frame)
+  await assert.rejects(s.ui('shellInput', frame), { code: 'staleInput' })
+  let after = initial.cursor, text = ''
+  while (!text.includes(frame.text)) {
+    const batch = await s.ui('events', { ...ids, after })
+    text += batch.events.map(e => e.text).join('')
+    after = batch.cursor
+  }
+  assert.equal((await s.ui('events', { ...ids, initial: true })).inputSeq, 1)
+  const ai = await s.invoke({ action: 'exec', terminalId, command: 'manual-isolation' })
+  const journal = await s.ui('events', { terminalId })
+  assert.doesNotMatch(JSON.stringify([ai, journal, s.requests, await s.invoke({ action: 'status' }), s.store.record]), /local-interactive-only/)
+  await s.ui('shellClose', ids)
+  const next = await open()
+  assert.notEqual(next.shellId, shellId)
+  await assert.rejects(s.ui('shellInput', frame), { code: 'shellClosed' })
+  await s.ui('lock')
+  await assert.rejects(s.ui('shellInput', { ...frame, shellId: next.shellId }), { code: 'vaultLocked' })
+})
+
+test('another process changing the encrypted record prevents a stale login before authentication', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const p = await s.prepare(f)
+  const other = await setup(t, { store: s.store, create: false })
+  await other.ui('unlock', { master })
+  await other.ui('remove', ref(p))
+  await assert.rejects(s.connect(p), { code: 'vaultConflict' })
+  assert.deepEqual(f.attempts, [])
+  assert.equal(s.service.unlocked, false)
+})
+
+test('failed legacy cleanup blocks edits and login but allows encrypted backup and safe retry', timeout, async t => {
+  const f = await fixture(t)
+  const p = profile({ ...f.profile, id: randomUUID(), revision: randomUUID() }, true)
+  const legacy = { profiles: { [p.id]: p }, pins: { [pinKey(p)]: f.pin } }
+  const s = await setup(t, { legacy, create: false })
+  const table = s.domain.table('profiles'), del = table.deleteMany
+  table.deleteMany = async () => { throw Error('simulated storage failure') }
+  const created = await s.ui('create', { master })
+  assert.ok(created.migrationWarning)
+  await assert.rejects(s.save({ ...p, name: 'new' }), { code: 'migrationWarning' })
+  await assert.rejects(s.connect(created.profiles[0], { secret: { password: f.password } }), { code: 'migrationWarning' })
+  assert.equal(f.attempts.length, 0)
+  assert.ok((await s.ui('export')).backup.ciphertext)
+  table.deleteMany = del
+  await s.ui('lock')
+  assert.equal((await s.ui('unlock', { master })).migrationWarning, false)
+  assert.equal(table.size, 0)
+})
+
+test('folder approvals do not reveal unrelated groups, move saved credentials or apply to newer records', timeout, async t => {
+  const s = await setup(t)
+  await s.save({ ...basic, folder: 'other', auth: 'password' }, { mode: 'replace', secret: { password: 'test-only' } })
+  const result = await s.invoke({ action: 'folder', from: '', to: 'a' })
+  assert.deepEqual(result, { from: '', to: 'a', changed: true })
+  await assert.rejects(s.invoke({ action: 'folder', from: 'other', to: 'b' }), /userOnly/)
+  const now = await s.ui('list')
+  const pending = pauseApproval(s, { action: 'folder', from: 'a', to: 'b' })
+  await s.save({ ...basic, folder: 'a' })
+  pending.allow()
+  await assert.rejects(pending.pending, /stale/)
+  await assert.rejects(s.ui('folder', { from: 'a', to: '', version: now.catalogVersion }), { code: 'stale' })
+})
+
+async function waitFor(s, id, predicate) {
+  const signal = AbortSignal.timeout(6500)
+  let snap = await s.ui('status')
+  for (;;) {
+    signal.throwIfAborted()
+    const e = snap.terminals?.find(term => term.terminalId === id)
+    if (predicate(e)) return e
+    snap = await s.ui('watch', { revision: snap.revision }, { signal })
+  }
+}
+
+test('disconnect mid-AI-command: same tab, new generation, scoped notice and no replay, old PTY/approvals invalid', timeout, async t => {
+  const s = await setup(t, { options: { retries: [10, 25] } })
+  const server = await fixture(t)
+  const p = await s.prepare(server)
+  const terminalId = await s.connect(p)
+  const tab = (await s.ui('status')).terminals[0]
+  assert.equal(s.service.context(s.agent.session), '')
+  const { shellId } = await s.ui('shellOpen', { terminalId, generation: 1, cols: 80, rows: 12 })
+  const stale = pauseApproval(s, { action: 'exec', terminalId, command: 'not-sent' })
+  const started = once(server.pty, 'exec')
+  const pending = s.invoke({ action: 'exec', terminalId, generation: 1, command: 'wait' })
+  const failure = assert.rejects(pending, /UNKNOWN/)
+  await started
+  server.drop()
+  await failure
+  const restored = await waitFor(s, terminalId, e => e?.generation === 2 && e.state === 'online')
+  assert.equal(restored.number, tab.number)
+  assert.equal(restored.shellId, null)
+  assert.equal(restored.interruption.outcomeUnknown, true)
+  assert.equal(restored.interruption.shellLost, true)
+  const notice = s.service.context(s.agent.session)
+  assert.ok(notice.includes(terminalId) && notice.includes('generation 2') && notice.includes('UNKNOWN'))
+  assert.equal(s.service.context({ id: s.agent.id }), '')
+  assert.doesNotMatch(notice, /wait|tester|127\.0\.0\.1|test-only|not-sent/)
+  stale.allow(); await assert.rejects(stale.pending, /stale/)
+  for (const generation of [undefined, 1]) {
+    await assert.rejects(s.invoke({ action: 'exec', command: 'not-sent', terminalId, generation }), /staleGeneration/)
+    await assert.rejects(s.ui('exec', { command: 'not-sent', terminalId, generation }), { code: 'staleGeneration' })
+  }
+  await assert.rejects(s.ui('shellInput', { terminalId, generation: 2, shellId, inputSeq: 0, text: 'not-sent' }), { code: 'shellClosed' })
+  const r = await s.invoke({ action: 'exec', command: 'verify', terminalId, generation: 2 })
+  assert.equal(r.exitCode, 0)
+  assert.deepEqual(server.commands, ['wait', 'verify'])
+  const journal = (await s.ui('events', { terminalId })).events
+  for (const kind of ['connected', 'interrupted', 'restored', 'exit']) assert.ok(journal.some(e => e.kind === kind))
+  await s.ui('disconnect', { terminalId, generation: 2 })
+  assert.equal(s.service.context(s.agent.session), '')
+})
+
+test('manual reconnect with unsaved credential never reuses an older secret; host key changes block all retries', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const p = await s.trust(await s.save(f.profile))
+  const terminalId = await s.connect(p, { secret: { password: f.password } })
+  f.drop()
+  const state = await waitFor(s, terminalId, e => e?.state === 'offline')
+  assert.equal(state.reusable, false)
+  await assert.rejects(s.ui('reconnect', { terminalId, generation: 1 }), { code: 'needSecret' })
+  assert.deepEqual(f.attempts, ['password'])
+  await s.ui('reconnect', { terminalId, generation: 1, secret: { password: f.password } })
+  await f.close()
+  await waitFor(s, terminalId, e => e?.state === 'offline')
+  const replacement = await fixture(t, f.profile.port)
+  await assert.rejects(s.ui('reconnect', { terminalId, generation: 2, secret: { password: f.password } }), { code: 'changed' })
+  await assert.rejects(s.ui('reconnect', { terminalId, generation: 2 }), { code: 'changed' })
+  assert.deepEqual(replacement.attempts, [])
+  await s.ui('disconnect', { terminalId, generation: 2 })
+})
+
+test('auto retries are bounded, and locking cancels timers and blocks late reconnects', timeout, async t => {
+  const s = await setup(t, { options: { retries: [10, 20] } })
+  const f = await fixture(t)
+  const terminalId = await s.connect(await s.prepare(f))
+  await f.close()
+  const failed = await waitFor(s, terminalId, e => e?.state === 'offline' && e.attempt === 2)
+  assert.equal(failed.retryAt, null)
+  assert.equal(failed.reason, 'refused')
+  const active = await fixture(t)
+  s.service.retries = [30000]
+  const id = await s.connect(await s.prepare(active))
+  active.drop()
+  await waitFor(s, id, e => e?.state === 'waiting')
+  const entry = s.service.links.get(id)
+  await s.ui('lock')
+  assert.equal(s.service.links.size, 0)
+  assert.equal(entry.life.signal.aborted, true)
+  assert.equal(s.service.context(s.agent.session), '')
+  await assert.rejects(s.service.resume(entry, null, t.signal), { code: 'notConnected' })
+  assert.deepEqual(active.attempts, ['password'])
+})
+
+async function checkEcho(port) {
+  const socket = tcpConnect({ host: '127.0.0.1', port })
+  const signal = AbortSignal.timeout(3500)
+  try {
+    await once(socket, 'connect', { signal })
+    const reply = once(socket, 'data', { signal })
+    socket.write('SSH forwarding check')
+    assert.equal((await reply)[0].toString(), 'SSH forwarding check')
+  } finally { socket.destroy() }
+}
+
+test('automatic and manual loopback forwarding: end-to-end TCP, pinned reconnect, stopped rules stay stopped, import inert', timeout, async t => {
+  const s = await setup(t, { options: { retries: [10, 30] } })
+  const f = await fixture(t)
+  const remotePort = await f.echo()
+  const rule = { localPort: 0, remoteHost: '127.0.0.1', remotePort }
+  const network = { reconnect: true, proxy: { type: 'direct' }, forwards: [{ ...rule, auto: true }, rule] }
+  const p = await s.trust(await s.save(f.profile, { mode: 'replace', secret: { password: f.password }, network }))
+  const terminalId = await s.connect(p)
+  const control = { terminalId, generation: 1 }
+  const [first, second] = (await s.ui('status')).terminals[0].forwards
+  assert.ok(first.bound && first.auto && !second.bound)
+  await checkEcho(first.bound)
+  const manual = (await s.ui('forwardAdd', { ...control, rule })).terminals[0].forwards[2]
+  await checkEcho(manual.bound)
+  await s.ui('forwardStart', { ...control, id: second.id })
+  await s.ui('forwardStop', { ...control, id: first.id })
+  await assert.rejects(s.ui('forwardAdd', { ...control, rule: { ...rule, remoteHost: '0.0.0.0' } }), { code: 'badForward' })
+  await assert.rejects(s.invoke({ action: 'forwardAdd', ...control, rule }), /invalid/)
+  const model = await s.invoke({ action: 'status' })
+  assert.doesNotMatch(JSON.stringify(model), /localPort|forwards|remotePort|proxy/)
+  f.drop()
+  const resumed = await waitFor(s, terminalId, e => e?.generation === 2)
+  assert.equal(resumed.forwards[0].bound, null)
+  await checkEcho(resumed.forwards[1].bound)
+  await checkEcho(resumed.forwards[2].bound)
+  await assert.rejects(s.ui('forwardStop', { ...control, id: manual.id }), { code: 'staleGeneration' })
+  const stopped = await s.ui('forwardStop', { terminalId, generation: 2, id: manual.id })
+  assert.equal(stopped.terminals[0].forwards.length, 2)
+  await s.ui('disconnect', { terminalId, generation: 2 })
+  const { backup } = await s.ui('export')
+  const other = await setup(t)
+  const imported = await other.ui('import', { backup, master })
+  assert.ok(imported.profiles[0].network.forwards.every(r => !r.auto))
+  assert.equal(imported.profiles[0].pin, null)
+})
+
+test('real SSH probe, authentication and recovery use the selected proxy; proxy secrets stay outside UI and AI', timeout, async t => {
+  const s = await setup(t, { options: { retries: [15] } })
+  const f = await fixture(t)
+  const sockets = new Set(), seen = []
+  function track(c) {
+    sockets.add(c); c.once('close', () => sockets.delete(c)); c.on('error', () => c.destroy()); return c
+  }
+  const proxyServer = tcpServer(c => {
+    track(c).once('data', bytes => {
+      const str = bytes.toString()
+      if (!str.startsWith(`CONNECT 127.0.0.1:${f.profile.port} HTTP/1.1\r\n`) ||
+        !str.includes('Basic ' + Buffer.from('demo-proxy-login:demo-proxy-secret').toString('base64'))) return c.end('HTTP/1.1 407 Denied\r\n\r\n')
+      seen.push(true)
+      const server = track(tcpConnect({ port: f.profile.port, host: '127.0.0.1' }, () => {
+        c.write('HTTP/1.1 200 Connection established\r\n\r\n')
+        c.pipe(server).pipe(c)
+      }))
+      c.on('close', () => server.destroy()); server.on('close', () => c.destroy())
+    })
+  })
+  proxyServer.listen(0, '127.0.0.1'); await once(proxyServer, 'listening')
+  t.after(() => new Promise(resolve => { for (const c of sockets) c.destroy(); proxyServer.close(resolve) }))
+  const proxy = { type: 'http', host: '127.0.0.1', port: proxyServer.address().port, username: 'demo-proxy-login', password: 'demo-proxy-secret' }
+  const p = await s.save(f.profile, { mode: 'replace', secret: { password: f.password }, network: { proxy } })
+  const publicProxy = p.network.proxy
+  assert.equal(p.network.proxyAuth, true)
+  assert.doesNotMatch(JSON.stringify([p, s.store.record, await s.invoke({ action: 'list' })]), /demo-proxy|proxy-secret/)
+  await assert.rejects(s.save({ ...f.profile, ...ref(p) }, { network: { proxy: { ...publicProxy, host: 'localhost' }, keepProxyAuth: true } }), { code: 'credentialBound' })
+  const saved = await s.save({ ...f.profile, ...ref(p) }, { network: { proxy: publicProxy, keepProxyAuth: true } })
+  const id = await s.connect(await s.trust(saved))
+  assert.equal(seen.length, 2)
+  f.drop()
+  const next = await waitFor(s, id, e => e?.generation === 2)
+  assert.equal(next.route, 'http')
+  assert.equal(seen.length, 3)
+  assert.equal((await s.invoke({ action: 'exec', terminalId: id, generation: 2, command: 'ok' })).exitCode, 0)
+  await s.ui('disconnect', { terminalId: id, generation: 2 })
+  for (const sock of sockets) sock.destroy()
+})
+
+function mockDevice() {
+  let key
+  return { reads: 0, async protect(bytes) { key = Buffer.from(bytes); return { provider: 'keychain', token: 'a'.repeat(48) } },
+    async recover() { this.reads++; return Buffer.from(key) }, async forget() { key?.fill(0) } }
+}
+
+test('device protection by default on first save; passive watches never unlock, explicit locks and master passwords survive entry', timeout, async t => {
+  const device = mockDevice()
+  const s = await setup(t, { create: false, options: { device } })
+  assert.equal((await s.ui('list')).protection, 'none')
+  assert.equal((await s.ui('enter')).configured, false)
+  await assert.rejects(s.ui('temporary'), { code: 'vaultLocked' })
+  assert.equal(s.store.record, undefined)
+  await assert.rejects(s.ui('save', { profile: { ...basic, port: 0 }, expectedProtection: 'none' }), { code: 'badPort' })
+  assert.equal(s.store.record, undefined)
+  const f = await fixture(t)
+  const first = await s.save(f.profile, { expectedProtection: 'none', mode: 'replace', secret: { password: f.password } })
+  assert.equal(s.store.commits.length, 1)
+  assert.equal(s.store.record.payload.kdf, 'device')
+  const p = await s.trust(first)
+  const terminalId = await s.connect(p)
+  await s.ui('disconnect', { terminalId })
+  await assert.rejects(s.ui('export'), { code: 'masterInvalid' })
+  const portable = await s.ui('export', { backupPassword: master })
+  assert.equal(portable.backup.version, 1)
+  const installed = await s.ui('list')
+  assert.equal(installed.protection, 'device')
+  assert.equal(installed.profiles[0].id, p.id)
+  publicOnly(installed, s.store.record)
+  await s.ui('lock')
+  assert.equal((await s.ui('list')).protection, 'device')
+  assert.equal((await s.ui('enter')).unlocked, false)
+  assert.equal(device.reads, 1)
+  await s.stop()
+  const reboot = await setup(t, { store: s.store, create: false, options: { device } })
+  assert.equal((await reboot.ui('list')).unlocked, false)
+  assert.equal((await reboot.ui('status')).canResume, true)
+  await assert.rejects(reboot.invoke({ action: 'list' }), /vaultLocked/)
+  assert.equal(device.reads, 1)
+  assert.equal((await reboot.ui('enter')).profiles[0].id, p.id)
+  assert.equal(device.reads, 2)
+  await reboot.ui('lock')
+  await reboot.ui('unlockDevice')
+  assert.equal((await reboot.ui('setMaster', { next: master })).protection, 'master')
+  await reboot.ui('lock')
+  await assert.rejects(reboot.ui('unlockDevice'), { code: 'vaultMode' })
+  assert.equal((await reboot.ui('enter')).unlocked, false)
+  await assert.rejects(reboot.ui('save', { profile: basic, expectedProtection: 'none' }), { code: 'vaultMode' })
+  assert.equal((await reboot.ui('unlock', { master })).profiles[0].id, p.id)
+  await assert.rejects(reboot.ui('useDevice', { master: otherMaster }), { code: 'vaultAuth' })
+  assert.equal((await reboot.ui('useDevice', { master })).protection, 'device')
+})
+
+test('first folder and first import use device protection, and a failed OS store never falls back to cleartext', timeout, async t => {
+  const s = await setup(t, { create: false, options: { device: mockDevice() } })
+  const input = { from: '', to: 'Demo/Web', version: null, expectedProtection: 'none' }
+  assert.deepEqual((await s.ui('folder', input)).folders, ['Demo', 'Demo/Web'])
+  await assert.rejects(s.ui('folder', input), { code: 'vaultMode' })
+  await s.save(basic)
+  const { backup } = await s.ui('export', { backupPassword: master })
+  const imported = await setup(t, { create: false, options: { device: mockDevice() } })
+  assert.equal((await imported.ui('import', { backup, master, expectedProtection: 'none' })).imported, 1)
+  assert.equal(imported.store.record.payload.kdf, 'device')
+  const failed = await setup(t, { create: false, options: { device: { async protect() { throw Error('not available') } } } })
+  await assert.rejects(failed.ui('folder', input), { code: 'deviceUnavailable' })
+  assert.equal(failed.store.record, undefined)
+  assert.equal(failed.service.unlocked, false)
+  await failed.ui('create', { master })
+  assert.equal((await failed.ui('list')).protection, 'master')
+})
+
+test('a delayed credentials check cannot attach a terminal to a replacement Agent or change protection', timeout, async t => {
+  const s = await setup(t, { create: false, options: { device: mockDevice() } })
+  const f = await fixture(t)
+  await s.ui('createDevice')
+  const p = await s.trust(await s.save(f.profile))
+  const gate = Promise.withResolvers()
+  s.store.tail = gate.promise
+  const pending = s.connect(p, { secret: { password: f.password }, remember: true, expectedProtection: 'device' })
+  await assert.rejects(s.ui('setMaster', { next: master }), { code: 'busy' })
+  s.service.release(s.agent.id)
+  s.agents.set(s.agent.id, { ...s.agent })
+  gate.resolve()
+  await assert.rejects(pending, { code: 'cancelled' })
+  assert.deepEqual(f.attempts, [])
+  assert.equal(s.service.links.size, 0)
+  await s.ui('setMaster', { next: master })
+  await assert.rejects(s.ui('save', { profile: basic, expectedProtection: 'device' }), { code: 'vaultMode' })
+  assert.equal((await s.ui('list')).profiles[0].saved, false)
+})
+
+test('a second login cannot replace the first terminal’s reconnect credentials', timeout, async t => {
+  const s = await setup(t, { options: { retries: [15] } })
+  const f = await fixture(t)
+  const p = await s.prepare(f)
+  const id = await s.connect(p)
+  await assert.rejects(s.connect(p, { remember: true, secret: { password: 'other' } }), { code: 'rememberBusy' })
+  assert.deepEqual(f.attempts, ['password'])
+  f.drop()
+  assert.equal((await waitFor(s, id, e => e?.generation === 2)).state, 'online')
+  assert.deepEqual(f.attempts, ['password', 'password'])
+})
+
+test('manual bind failures never turn into automatic listeners on a later reconnect', timeout, async t => {
+  const s = await setup(t, { options: { retries: [15] } })
+  const f = await fixture(t)
+  const block = tcpServer()
+  block.listen(0, '127.0.0.1'); await once(block, 'listening')
+  t.after(() => { if (block.listening) block.close() })
+  const network = { forwards: [{ localPort: block.address().port, remotePort: await f.echo(), auto: false }] }
+  const p = await s.trust(await s.save(f.profile, { mode: 'replace', secret: { password: f.password }, network }))
+  const terminalId = await s.connect(p)
+  const id = (await s.ui('status')).terminals[0].forwards[0].id
+  await assert.rejects(s.ui('forwardStart', { id, terminalId, generation: 1 }), { code: 'portBusy' })
+  await new Promise(resolve => block.close(resolve))
+  f.drop()
+  const e = await waitFor(s, terminalId, entry => entry?.generation === 2)
+  assert.equal(e.forwards[0].bound, null)
+  assert.equal(e.forwards[0].desired, false)
+})

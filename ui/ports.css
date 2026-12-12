@@ -1,0 +1,94 @@
+/* One surface for the port list and editor. The containing sidebar owns scrolling. */
+.ss .ss-ports {container:ss-ports / inline-size; width:100%; font-size:12px; overflow-wrap:anywhere}
+.ss .ss-portPanel {background:var(--ss-bg)}
+.ss .ss-ports .ss-hint {padding-block-start:4px}
+.ss .ss-ports :is(button,input) {transition:none}
+.ss .ss-ports .ss-icon {width:24px; height:24px; min-height:24px; border-radius:4px}
+.ss .ss-ports .ss-portAdd {display:flex; justify-content:flex-start; width:100%; min-height:30px; padding:3px;
+  border-color:transparent; border-radius:0; color:var(--ss-ink); white-space:normal; text-align:start}
+.ss .ss-portTable,.ss .ss-portTable :is(thead,tbody) {display:block; margin:0; width:100%; border:none; font:inherit; color:inherit}
+.ss .ss-portLine {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(145px,1.15fr) 50px;
+  gap:7px; align-items:center; min-height:31px; padding:2px 3px; border-bottom:1px solid var(--ss-edge)}
+.ss .ss-portLine :is(th,td),.ss .ss-portError td {padding:0; border:0; text-align:start; font-weight:400; background:transparent}
+.ss .ss-portTable thead .ss-portLine {min-height:26px; color:var(--ss-muted)}
+.ss .ss-portLine th {font-weight:520}
+.ss .ss-portTable tbody .ss-portLine:is(:hover,:focus-within) {background:var(--ss-tint)}
+.ss .ss-portLine:has(+.ss-portError) {border-bottom-color:transparent}
+.ss .ss-portError:not(:has(+.ss-portError)) {border-bottom:1px solid var(--ss-edge)}
+.ss .ss-portTarget code>span {color:var(--ss-muted)}
+.ss .ss-portTarget b {font-weight:600}
+.ss .ss-portMeta {display:grid; grid-template-columns:1.15fr 1fr; align-items:center; gap:5px; color:var(--ss-muted)}
+.ss .ss-portPhase,.ss .ss-portTools,.ss .ss-portError div {display:flex; align-items:center; gap:5px}
+.ss .ss-portPhase i {flex:none; width:7px; height:7px; border:1px solid currentColor; border-radius:50%}
+.ss .ss-portPhase[data-phase=listening] i {background:var(--ss-ok); border-color:var(--ss-ok)}
+.ss .ss-portPhase:is([data-phase=starting],[data-phase=stopping],[data-phase=pending]) i {background:var(--ss-warn); border-color:var(--ss-warn)}
+.ss .ss-portTools {justify-content:flex-end; gap:1px}
+.ss .ss-portError,.ss .ss-portError td {display:block}
+.ss .ss-portError div {color:var(--ss-warn); padding:3px; align-items:baseline}
+.ss .ss-portError svg {align-self:flex-start; margin-top:2px}
+
+/* Remote port first: entering just that number uses IPv4 loopback and an assigned port. */
+.ss .ss-portEdit {padding-block:6px; border-bottom:1px solid var(--ss-edge)}
+.ss .ss-portBtns {display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:4px; padding-top:5px}
+.ss .ss-portBtns .ss-btn {min-height:26px; padding-inline:8px; border-radius:5px; white-space:normal; max-width:100%}
+.ss .ss-portFields {display:grid; grid-template-columns:1fr .95fr minmax(108px,1.35fr); align-items:end; gap:6px}
+.ss .ss-ports .ss-field {gap:3px}
+.ss .ss-ports .ss-field>:is(span,label):first-child {font-weight:500; color:var(--ss-muted)}
+.ss .ss-portFields .ss-control {font:12px/1.4 var(--ss-mono); padding:3px 6px; border-radius:5px; min-height:27px; gap:3px}
+.ss .ss-portSaved {display:grid; grid-template-columns:minmax(0,1fr) 114px; align-items:end; gap:6px;
+  padding-block:4px; border-block-end:1px solid var(--ss-edge)}
+.ss .ss-portOptions {display:flex; gap:4px; align-items:end; justify-content:space-between}
+.ss .ss-portOptions .ss-icon {margin-bottom:2px}
+.ss .ss-ports .ss-portAuto {flex:1; align-items:center; cursor:pointer}
+.ss .ss-portAuto input {appearance:none; padding:0; width:27px; height:15px; border:1px solid var(--ss-muted);
+  background:transparent; border-radius:10px; cursor:pointer; margin:6px 0; flex:none}
+.ss .ss-portAuto input:checked {border-color:var(--ss-accent); background:var(--ss-accent)}
+.ss .ss-portAuto input::before {content:''; display:block; width:9px; height:9px; margin:2px; background:var(--ss-muted); border-radius:50%}
+.ss .ss-portAuto input:checked::before {margin-inline-start:14px; background:var(--ss-bg)}
+.ss .ss-portAuto input:focus-visible {outline:2px solid var(--ss-accent); outline-offset:2px}
+@media (forced-colors:active) {
+  .ss .ss-portAuto input {appearance:auto}
+  .ss .ss-portAuto input::before {display:none}
+}
+@container ss-ports (min-width:535px) {
+  .ss .ss-portEdit fieldset {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; column-gap:8px}
+  .ss .ss-portEdit .ss-hint {grid-column:1/-1; grid-row:2}
+}
+@container ss-ports (max-width:459px) {
+  .ss .ss-portLine {grid-template-columns:1fr 1fr minmax(73px,.6fr) 49px; gap:5px}
+  .ss .ss-portMeta {grid-template-columns:1fr; gap:0}
+  .ss .ss-portTable th.ss-portMeta span+span {display:none}
+}
+@container ss-ports (min-width:390px) {
+  /* Keep the labels available to assistive technology on every editable row. */
+  .ss .ss-portSaved+.ss-portSaved .ss-field>:is(span,label):first-child {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+}
+@container ss-ports (max-width:389px) {
+  .ss .ss-portSaved {grid-template-columns:1fr; gap:2px}
+  .ss .ss-ports .ss-portAuto {flex:none; max-width:100%; flex-direction:row-reverse; gap:6px}
+  .ss .ss-portOptions {align-items:center}
+}
+@container ss-ports (width < 380px) {
+  .ss .ss-portLine {grid-template-columns:1fr 1fr; gap:0 6px; padding-block:4px}
+  .ss .ss-portTable th:is(.ss-portMeta,.ss-portTools) {display:none}
+  .ss .ss-portMeta {display:flex; gap:0 8px; flex-wrap:wrap}
+}
+@container ss-ports (240px <= width < 380px) {
+  .ss .ss-portLine td.ss-portMeta {grid-area:2/1/3/-1; padding-inline-end:54px}
+  .ss .ss-portLine td.ss-portTools {grid-area:2/2; justify-self:end}
+}
+@container ss-ports (max-width:279px) {
+  .ss .ss-portFields {grid-template-columns:1fr 1fr}
+  .ss .ss-portFields .ss-field:last-child {grid-column:1/-1}
+}
+@container ss-ports (width < 240px) {
+  .ss .ss-portTable thead {display:none}
+  .ss .ss-portLine {grid-template-columns:1fr auto}
+  .ss .ss-portLine td[data-label] {grid-column:1/-1; display:flex; flex-wrap:wrap; gap:0 8px; justify-content:space-between}
+  .ss .ss-portLine td[data-label]::before {content:attr(data-label); color:var(--ss-muted)}
+}
+@container ss-ports (max-width:168px) {
+  .ss .ss-portFields {grid-template-columns:1fr}
+  .ss .ss-portOptions {flex-wrap:wrap}
+}
