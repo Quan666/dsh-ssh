@@ -42,10 +42,11 @@
 .ss .ss-ports .ss-portAuto {flex:1; align-items:center; cursor:pointer}
 .ss .ss-portAuto input {appearance:none; padding:0; width:27px; height:15px; border:1px solid var(--ss-muted);
   background:transparent; border-radius:10px; cursor:pointer; margin:6px 0; flex:none}
-.ss .ss-portAuto input:checked {border-color:var(--ss-accent); background:var(--ss-accent)}
+.ss .ss-portAuto input:enabled:hover,.ss .ss-portAuto input:checked {border-color:var(--ss-focus)}
+.ss .ss-portAuto input:checked {background:var(--ss-focus)}
 .ss .ss-portAuto input::before {content:''; display:block; width:9px; height:9px; margin:2px; background:var(--ss-muted); border-radius:50%}
 .ss .ss-portAuto input:checked::before {margin-inline-start:14px; background:var(--ss-bg)}
-.ss .ss-portAuto input:focus-visible {outline:2px solid var(--ss-accent); outline-offset:2px}
+.ss .ss-portAuto input:focus-visible {outline:2px solid var(--ss-focus); outline-offset:2px}
 @media (forced-colors:active) {
   .ss .ss-portAuto input {appearance:auto}
   .ss .ss-portAuto input::before {display:none}

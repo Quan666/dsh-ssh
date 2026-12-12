@@ -1,10 +1,11 @@
 // Pure view model. A folder's count includes descendants, not just direct
 // children. Map keys are exact paths; similar prefixes and names are distinct.
 export function libraryTree(profiles, folders, section, query, tag = '') {
-  const q = query.trim().toLowerCase()
+  const q = query.trim().normalize('NFC').toLowerCase()
+  const requested = tag.trim().normalize('NFC').toLowerCase()
   const matches = value => value.toLowerCase().includes(q)
   const items = profiles.filter(p => {
-    if (tag && !p.tags?.some(item => item.name.toLowerCase() === tag.toLowerCase())) return false
+    if (requested && !p.tags?.some(item => item.name.toLowerCase() === requested)) return false
     if (section === 'recent' && !p.lastUsed) return false
     if (section === 'ungrouped' && p.folder) return false
     const host = p.host.includes(':') ? `[${p.host}]` : p.host

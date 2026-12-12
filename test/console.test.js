@@ -99,7 +99,9 @@ async function setup(t, { legacy = { profiles: {}, pins: {} }, store = new Memor
     { agent: who, signal, callId: randomUUID() })
   const save = async (profile, options) => {
     const view = await ui('save', { profile, ...options })
-    return byId(view, view.selected)
+    const saved = byId(view, view.selected)
+    assert.equal(view.selectedRevision, saved.revision)
+    return saved
   }
   const trust = async p => {
     const proof = await ui('probe', ref(p))
@@ -342,6 +344,169 @@ test('move keeps the current connection and reconnect binding, copy never overwr
   assert.ok(byId(restored, saved.id).saved)
   publicOnly(view, pasted, kept, restored)
   sealed(s.store)
+})
+
+test('online edits keep the command, PTY and listeners intact; new connections use the saved rules', timeout, async t => {
+  const s = await setup(t, { options: { retries: [15] } })
+  const f = await fixture(t)
+  const rule = { localPort: 0, remotePort: await f.echo(), auto: true }
+  const network = { proxy: { type: 'direct' }, reconnect: true, forwards: [rule] }
+  const p = await s.trust(await s.save(f.profile, { mode: 'replace', secret: { password: f.password }, network }))
+  const terminalId = await s.connect(p)
+  const transport = s.service.links.get(terminalId).link
+  const { shellId } = await s.ui('shellOpen', { terminalId, cols: 80, rows: 18 })
+  const before = await s.ui('list')
+  const started = once(f.pty, 'execStream', { signal: AbortSignal.timeout(4000) })
+  const running = s.ui('exec', { terminalId, command: 'in-progress' })
+  const [, stream] = await started
+  const tags = [{ name: 'stable', color: '#aabbcc' }]
+  const tagged = await s.save({ ...f.profile, ...ref(p), tags }, { mode: 'keep', expectedProtection: 'master' })
+  assert.deepEqual(tagged.network, p.network)
+  assert.equal(tagged.lastUsed, before.profiles[0].lastUsed)
+  const edited = await s.save({ ...f.profile, ...ref(tagged), name: 'renamed', folder: 'work', tags },
+    { mode: 'keep', network: { ...network, reconnect: false, forwards: [] } })
+  const tab = (await s.ui('status')).terminals[0]
+  assert.deepEqual([tab.terminalId, tab.generation, tab.shellId, tab.busy], [terminalId, 1, shellId, true])
+  assert.deepEqual(tab.forwards, before.terminals[0].forwards)
+  assert.equal(tab.profileRevision, edited.revision)
+  assert.equal(tab.name, 'renamed')
+  assert.equal(s.service.links.get(terminalId).link, transport)
+  assert.deepEqual(s.service.links.get(terminalId).profile.tags, tags)
+  stream.exit(0); stream.end()
+  assert.equal((await running).exitCode, 0)
+  await checkEcho(tab.forwards[0].bound)
+  await s.ui('shellInput', { terminalId, shellId, inputSeq: 0, text: 'still open' })
+  assert.equal((await s.ui('events', { terminalId, shellId, initial: true })).inputSeq, 1)
+  const other = await s.connect(edited)
+  assert.deepEqual((await s.ui('status')).terminals.find(e => e.terminalId === other).forwards, [])
+  f.drop()
+  const restored = await waitFor(s, terminalId, e => e?.generation === 2)
+  await checkEcho(restored.forwards[0].bound)
+  assert.equal((await waitFor(s, other, e => e?.state === 'offline')).attempt, 0)
+  assert.deepEqual(f.commands, ['in-progress'])
+  publicOnly(tab, edited, restored, s.service.links.get(terminalId).profile)
+})
+
+test('online retargeting isolates old and new terminals, login forms, pins, credentials and subsequent metadata commits', timeout, async t => {
+  const s = await setup(t)
+  const a = await fixture(t), b = await fixture(t)
+  const p = await s.prepare(a, { name: 'A' })
+  const first = await s.connect(p)
+  const alias = await s.save(a.profile)
+  const next = { ...b.profile, ...ref(p), name: 'B' }
+  for (const change of [{ host: 'localhost' }, { port: b.profile.port }, { username: 'other' }, { auth: 'key' }]) {
+    await assert.rejects(s.save({ ...a.profile, ...ref(p), ...change }, { mode: 'keep' }), { code: 'credentialBound' })
+  }
+  const staged = await s.save(next, { mode: 'clear' })
+  assert.deepEqual([staged.saved, staged.pin, staged.lastUsed], [false, null, 0])
+  await assert.rejects(s.connect(p, { secret: { password: a.password } }), { code: 'stale' })
+  await assert.rejects(s.connect(staged, { pin: p.pin }), { code: 'stale' })
+  await assert.rejects(s.ui('forget', { ...login(alias), confirmHost: alias.host }), { code: 'inUse' })
+  await assert.rejects(s.ui('remove', ref(staged)), { code: 'inUse' })
+  const verified = await s.trust(staged)
+  assert.equal(verified.pin, b.pin)
+  await assert.rejects(s.connect(verified), { code: 'needSecret' })
+  assert.deepEqual(b.attempts, [])
+  const second = await s.connect(verified, { remember: true, secret: { password: b.password } })
+  const remembered = byId(await s.ui('list'), p.id)
+  const renamed = await s.save({ ...next, ...ref(remembered), name: 'B only' })
+  const state = await s.ui('status')
+  assert.deepEqual(state.terminals.map(e => [e.terminalId, e.target, e.name, e.reusable, e.profileRevision]), [
+    [first, target(p), 'A', false, p.revision], [second, target(renamed), 'B only', true, renamed.revision],
+  ])
+  await s.invoke({ action: 'exec', terminalId: first, command: 'one' })
+  await s.ui('exec', { terminalId: second, command: 'two' })
+  assert.deepEqual(a.commands, ['one'])
+  assert.deepEqual(b.commands, ['two'])
+  const back = await s.save({ ...a.profile, ...ref(renamed) }, { mode: 'replace', secret: { password: a.password } })
+  assert.equal(back.pin, a.pin)
+  const third = await s.connect(back)
+  const moved = await s.ui('folder', { from: '', to: 'new' })
+  const current = await s.ui('move', { ...ref(back), to: 'new', version: moved.catalogVersion })
+  assert.deepEqual(current.terminals.map(e => e.profileRevision), [p.revision, renamed.revision, byId(current, p.id).revision])
+  b.drop()
+  assert.equal((await waitFor(s, second, e => e?.state === 'offline')).attempt, 0)
+  await assert.rejects(s.ui('reconnect', { terminalId: second, generation: 1, secret: { password: b.password } }), { code: 'stale' })
+  assert.deepEqual(b.attempts, ['password'])
+  assert.equal((await s.ui('status')).terminals.find(e => e.terminalId === third).state, 'online')
+  publicOnly(state, current, s.requests, await s.invoke({ action: 'status' }))
+})
+
+test('a retry waits for queued edits; only a committed credential replacement cancels pending retries', timeout, async t => {
+  const s = await setup(t, { options: { retries: [10] } })
+  const f = await fixture(t)
+  const p = await s.prepare(f)
+  const terminalId = await s.connect(p)
+  const entered = Promise.withResolvers(), gate = Promise.withResolvers()
+  s.store.beforeCommit = () => { entered.resolve(); return gate.promise }
+  const input = { ...f.profile, ...ref(p), name: 'metadata' }
+  const editing = s.save(input, { network: { proxy: { type: 'direct' }, reconnect: true, forwards: [] } })
+  await entered.promise
+  const stale = assert.rejects(s.save({ ...input, username: 'other' }, { mode: 'clear' }), { code: 'stale' })
+  try {
+    f.drop()
+    await waitFor(s, terminalId, e => e?.state === 'reconnecting')
+  } finally { gate.resolve() }
+  const updated = await editing
+  await stale
+  const restored = await waitFor(s, terminalId, e => e?.generation === 2)
+  assert.equal(restored.profileRevision, updated.revision)
+  assert.equal(restored.reusable, true)
+  s.service.retries = [10, 30000]
+  f.drop()
+  const waiting = await waitFor(s, terminalId, e => e?.state === 'waiting')
+  const replace = () => s.save({ ...input, ...ref(updated) }, { mode: 'replace', secret: { password: 'test-only: rotated' } })
+  s.store.beforeCommit = () => { throw Error('write failed') }
+  await assert.rejects(replace(), { code: 'vaultStorage' })
+  assert.deepEqual((await s.ui('status')).terminals[0], waiting)
+  s.store.beforeCommit = undefined
+  const changed = await replace()
+  const offline = (await s.ui('status')).terminals[0]
+  assert.deepEqual([offline.state, offline.retryAt, offline.reusable], ['offline', null, false])
+  assert.notEqual(offline.profileRevision, changed.revision)
+  const refTab = { terminalId, generation: 2 }
+  await assert.rejects(s.ui('reconnect', refTab), { code: 'stale' })
+  await assert.rejects(s.ui('reconnect', { ...refTab, secret: { password: f.password } }), { code: 'stale' })
+  assert.deepEqual(f.attempts, ['password', 'password'])
+  sealed(s.store)
+})
+
+test('edits between authentication and Remember commit preserve metadata but cannot transfer credentials', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const initial = await s.trust(await s.save(f.profile))
+  // Hold just the authenticated login's lastUsed/Remember write outside the
+  // catalog queue. A concurrent editor can then commit deterministically.
+  async function duringLogin(p, changes) {
+    const entered = Promise.withResolvers(), gate = Promise.withResolvers()
+    const update = s.service.update
+    s.service.update = async function (...args) {
+      this.update = update
+      entered.resolve()
+      await gate.promise
+      return update.apply(this, args)
+    }
+    const login = s.connect(p, { secret: { password: f.password }, remember: true })
+    await entered.promise
+    try { await s.save({ ...f.profile, ...ref(p), ...changes }) }
+    finally { gate.resolve() }
+    return login
+  }
+  const first = await duringLogin(initial, { name: 'kept' })
+  const view = await s.ui('list')
+  const remembered = view.profiles[0]
+  assert.ok(remembered.saved)
+  assert.equal(remembered.name, 'kept')
+  assert.equal(view.terminals[0].profileRevision, remembered.revision)
+  await s.ui('disconnect', { terminalId: first })
+  const empty = await s.save({ ...f.profile, ...ref(remembered) }, { mode: 'clear' })
+  await assert.rejects(duringLogin(empty, { username: 'different' }), { code: 'stale' })
+  const final = await s.ui('list')
+  assert.equal(final.profiles[0].username, 'different')
+  assert.equal(final.profiles[0].saved, false)
+  assert.equal(final.profiles[0].lastUsed, 0)
+  assert.equal(final.connected, 0)
+  publicOnly(view, final)
 })
 
 test('copying profiles never exposes proxy credentials or grants automatic port listeners; tags survive backup', timeout, async t => {
@@ -603,10 +768,13 @@ test('trust challenge is scoped and one-shot; changed host keys block even saved
   const tid = await s.connect(verified)
   await assert.rejects(s.ui('forget', { ...ref(alias), pin: rotated.pin, confirmHost: p.host }), { code: 'inUse' })
   await assert.rejects(s.ui('remove', ref(p)), { code: 'inUse' })
-  await assert.rejects(s.save({ ...f.profile, ...ref(p) }), { code: 'inUse' })
+  await assert.rejects(s.invoke({ action: 'save', profile: { ...f.profile, ...ref(p) } }), /inUse/)
+  const edited = await s.save({ ...f.profile, ...ref(p), name: 'renamed' })
+  assert.equal(edited.pin, rotated.pin)
+  await assert.rejects(s.ui('remove', ref(edited)), { code: 'inUse' })
   assert.deepEqual(rotated.commands, [])
   await s.ui('disconnect', { terminalId: tid })
-  await s.ui('remove', ref(p))
+  await s.ui('remove', ref(edited))
   assert.equal((await s.ui('list')).profiles[0].pin, rotated.pin)
 })
 
@@ -645,7 +813,12 @@ test('multiple sessions on one and two SSH servers use exact live terminal IDs, 
   assert.equal(updated.catalogVersion, status.catalogVersion)
   assert.deepEqual(updated.terminals.filter(t => t.focused).map(t => t.terminalId), [second])
   assert.equal((await s.invoke({ action: 'status' })).focused, second)
-  await assert.rejects(s.ui('folder', { from: '站点', to: '新站点' }), { code: 'inUse' })
+  const renamed = await s.ui('folder', { from: '站点', to: '新站点' })
+  for (const e of renamed.terminals) {
+    assert.equal(e.profileRevision, byId(renamed, e.profileId).revision)
+    assert.equal(s.service.links.get(e.terminalId).profile.folder, e.profileId === p.id ? '新站点/甲' : '新站点/乙')
+  }
+  await assert.rejects(s.ui('folder', { from: '新站点', to: '' }), { code: 'inUse' })
   for (const terminalId of [p.id, p.name, target(q), second.slice(0, -1)]) {
     await assert.rejects(s.invoke({ ...task, terminalId }), missingTerminal)
     await assert.rejects(s.ui('exec', { command: 'bad', terminalId }), { code: 'notConnected' })
@@ -1450,11 +1623,23 @@ test('real SSH probe, authentication and recovery use the selected proxy; proxy 
   const saved = await s.save({ ...f.profile, ...ref(p) }, { network: { proxy: publicProxy, keepProxyAuth: true } })
   const id = await s.connect(await s.trust(saved))
   assert.equal(seen.length, 2)
+  const tagged = await s.save({ ...f.profile, ...ref(saved), tags: [{ name: 'proxy', color: '#123abc' }] }, { mode: 'keep' })
+  assert.deepEqual(tagged.network, saved.network)
+  const renamed = await s.save({ ...f.profile, ...ref(tagged), name: 'retained' }, { network: { proxy: publicProxy, keepProxyAuth: true } })
   f.drop()
   const next = await waitFor(s, id, e => e?.generation === 2)
+  assert.equal(next.profileRevision, renamed.revision)
   assert.equal(next.route, 'http')
   assert.equal(seen.length, 3)
+  const rotated = await s.save({ ...f.profile, ...ref(renamed) }, { network: { proxy: { ...proxy, password: 'test-only: replacement' } } })
+  assert.equal(rotated.network.proxyAuth, true)
+  assert.equal((await s.ui('status')).terminals[0].reusable, false)
   assert.equal((await s.invoke({ action: 'exec', terminalId: id, generation: 2, command: 'ok' })).exitCode, 0)
+  f.drop()
+  await waitFor(s, id, e => e?.state === 'offline')
+  await assert.rejects(s.ui('reconnect', { terminalId: id, generation: 2 }), { code: 'stale' })
+  assert.equal(seen.length, 3)
+  publicOnly(rotated, next, s.service.links.get(id).profile)
   await s.ui('disconnect', { terminalId: id, generation: 2 })
   for (const sock of sockets) sock.destroy()
 })

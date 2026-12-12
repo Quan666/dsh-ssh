@@ -8,6 +8,7 @@
   --ss-tint:color-mix(in srgb,var(--ss-ok) 6%,transparent);
   --ss-active:color-mix(in srgb,var(--ss-ok) 11%,transparent);
   --ss-ink:color-mix(in srgb,var(--ss-ok) 53%,var(--ss-text));
+  --ss-focus:color-mix(in srgb,var(--ss-ok) 76%,var(--ss-text));
   --ss-mono:ui-monospace,'Cascadia Mono',Consolas,'SFMono-Regular',monospace;
   font:inherit; font-size:13px; line-height:1.45; color:var(--ss-text); box-sizing:border-box;
   pointer-events:auto; -webkit-app-region:no-drag; min-width:0;
@@ -28,7 +29,7 @@
 .ss .ss-field>span {font-weight:520; font-size:12px}
 .ss .ss-between,.ss .ss-quickFoot {justify-content:space-between}
 .ss .ss-check {cursor:pointer; font-size:12px}
-.ss .ss-check input {margin:0; width:14px; height:14px; accent-color:var(--ss-ink)}
+.ss .ss-check input {margin:0; width:14px; height:14px; accent-color:var(--ss-focus)}
 .ss button,.ss-trigger {display:inline-flex; align-items:center; justify-content:center; flex:none; gap:5px; min-height:30px; white-space:nowrap; cursor:pointer; border:1px solid var(--ss-edge2); border-radius:7px; padding:0 10px; background:transparent; transition:background-color .12s,color .12s,border-color .12s}
 .ss button:disabled {cursor:not-allowed; opacity:.45}
 .ss button:hover:not(:disabled),.ss-trigger:hover {background:var(--ss-tint); color:var(--ss-ink)}
@@ -50,11 +51,26 @@
 .ss .ss-dim {color:var(--ss-muted); overflow-wrap:anywhere}
 .ss .ss-selected,.ss .ss-filter[aria-pressed=true] {background:transparent; color:var(--ss-ink); border-color:transparent; font-weight:600; position:relative}
 .ss :is(.ss-filter[aria-pressed=true],.ss-selected)::after {content:''; position:absolute; height:2px; bottom:0; inset-inline:7px; border-radius:2px; background:var(--ss-ok)}
-.ss :is(.ss-btn,.ss-log,summary):focus-visible,.ss-trigger:focus-visible {outline:2px solid var(--ss-accent); outline-offset:-1px}
-.ss .ss-control {min-width:0; width:100%; min-height:32px; border:1px solid var(--ss-edge2); border-radius:7px; background:var(--ss-bg); padding:5px 9px; outline:none; color:var(--ss-text); user-select:text}
-.ss .ss-control:focus {border-color:var(--ss-ink); box-shadow:0 0 0 2px var(--ss-active)}
+/* Keep the ring local to plugin controls, not the terminal's helper textarea.
+   Resolve it again on fields so that an invalid field uses its own color. */
+.ss,.ss-trigger,.ss .ss-control {--ss-focus-ring:0 0 0 2px color-mix(in srgb,var(--ss-focus) 16%,transparent)}
+.ss :is(.ss-btn,.ss-log,summary):focus,.ss-trigger:focus {outline:2px solid transparent; outline-offset:-2px}
+.ss :is(.ss-btn,.ss-log,summary):focus-visible,.ss-trigger:focus-visible {outline-color:var(--ss-focus)}
+.ss :is(.ss-primary,.ss-connect,summary):focus-visible {outline-offset:1px}
+.ss .ss-check input:focus-visible {outline:2px solid var(--ss-focus); outline-offset:2px}
+.ss .ss-control {min-width:0; width:100%; min-height:32px; border:1px solid var(--ss-edge2); border-radius:7px; background:var(--ss-bg); padding:5px 9px; color:var(--ss-text); user-select:text}
+.ss .ss-control:enabled:hover,.ss :where(.ss-choiceBox):hover>.ss-control:enabled {border-color:color-mix(in srgb,var(--ss-focus) 45%,var(--ss-edge2))}
+.ss .ss-control:enabled:is(:focus,[aria-expanded=true]),.ss-trigger[aria-expanded=true] {border-color:var(--ss-focus); box-shadow:var(--ss-focus-ring)}
+.ss .ss-control:focus {outline:1px solid transparent; outline-offset:0}
+.ss .ss-control:focus-visible {outline-color:var(--ss-focus)}
+@media (forced-colors:none) {
+  .ss .ss-control:is(:user-invalid,[aria-invalid=true]:not(:placeholder-shown)) {--ss-focus:var(--ss-bad); border-color:var(--ss-focus)}
+}
+@media (forced-colors:active) {
+  .ss,.ss-trigger,.ss .ss-control {--ss-focus:Highlight; --ss-focus-ring:none}
+}
 .ss .ss-control::placeholder {color:var(--ss-muted); opacity:.78}
-.ss .ss-control::file-selector-button {font:inherit; padding:3px 7px; border:0; color:var(--ss-ink); border-radius:4px; background:var(--ss-tint); cursor:pointer}
+.ss .ss-control::file-selector-button {font:inherit; padding:3px 7px; border:0; outline-color:var(--ss-focus); color:var(--ss-ink); border-radius:4px; background:var(--ss-tint); cursor:pointer}
 .ss .ss-control[type=file] {padding:4px; font-size:12px}
 .ss fieldset {margin:0; padding:0; border:none}
 .ss .ss-grid2,.ss .ss-gridPort {display:grid; grid-template-columns:1fr 1fr; gap:10px}

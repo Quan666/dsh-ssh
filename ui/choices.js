@@ -4,7 +4,7 @@ const folderInput = ({ value, onChange, folders, placeholder, label }) =>
 
 // A top-layer list escapes scrolling panels but stays inside its own modal and
 // theme. On engines without popovers it expands in the field's normal flow.
-function mountChoice(field, control, list, close) {
+function mountChoice(field, control, list, close, minWidth) {
   const doc = control.ownerDocument, view = doc.defaultView, viewport = view.visualViewport
   const events = new view.AbortController()
   const { signal } = events
@@ -17,7 +17,7 @@ function mountChoice(field, control, list, close) {
     const b = control.getBoundingClientRect()
     const x = viewport?.offsetLeft || 0, y = viewport?.offsetTop || 0
     const width = viewport?.width || view.innerWidth, height = viewport?.height || view.innerHeight
-    const w = Math.min(Math.max(b.width, 150), width - 16)
+    const w = Math.min(Math.max(b.width, minWidth), width - 16)
     list.style.width = w + 'px'
     list.style.left = Math.max(x + 8, Math.min(b.left, x + width - w - 8)) + 'px'
     const above = b.top - y - 12, below = y + height - b.bottom - 12
@@ -43,11 +43,13 @@ function mountChoice(field, control, list, close) {
   }
 }
 
-function Choice({ keys, t, value = '', onChange, folders = [], placeholder, label }) {
+function Choice({ keys, t, value = '', onChange, folders = [], placeholder, label, leading, minWidth = 150 }) {
   const id = React.useId(), field = useRef(null), control = useRef(null), list = useRef(null)
   const [menu, setMenu] = useState(null)
   const editable = !keys
   const text = key => editable ? key || placeholder : t(key)
+  const content = key => leading ? h('span', { className: 'ss-choiceCaption' }, leading(key),
+    h('span', { dir: 'auto' }, text(key))) : h('span', { dir: 'auto' }, text(key))
   const query = menu?.filter && value.trim().toLowerCase()
   const items = keys || (query ? folders.filter(path => path.toLowerCase().includes(query)) : ['', ...folders])
   const open = !!menu && items.length > 0
@@ -66,8 +68,8 @@ function Choice({ keys, t, value = '', onChange, folders = [], placeholder, labe
     if (key !== value) onChange(key)
   }
   useLayoutEffect(() => {
-    if (open) return mountChoice(field.current, control.current, list.current, close)
-  }, [open])
+    if (open) return mountChoice(field.current, control.current, list.current, close, minWidth)
+  }, [open, minWidth])
   useLayoutEffect(() => { if (menu && disabled()) close() })
   useLayoutEffect(() => {
     // Scroll only the list, not the surrounding dialog or composer.
@@ -117,10 +119,10 @@ function Choice({ keys, t, value = '', onChange, folders = [], placeholder, labe
         onChange(e) { setMenu({ filter: true, cursor: null }); onChange(e.currentTarget.value) } }),
       h('button', { ...popup, type: 'button', tabIndex: -1, 'aria-label': label, onMouseDown: keepFocus, onClick: toggle }, arrow)) :
       h('button', { ...combo, className: 'ss-control ss-choiceButton', type: 'button', title: text(value), onClick: toggle },
-        h('span', null, text(value)), arrow),
+        content(value), arrow),
     open && h('div', { ref: list, id: id + '-list', className: 'ss-choiceList', role: 'listbox', tabIndex: -1, popover: 'manual',
       'aria-labelledby': id + '-label', onMouseDown: keepFocus },
       items.map((key, i) => h('div', { key, id: id + '-' + i, role: 'option', 'aria-selected': key === value,
         className: i === active ? 'ss-choiceOption ss-cursor' : 'ss-choiceOption', onClick: () => choose(key) },
-        h('span', { dir: 'auto' }, text(key)), key === value && h('span', { 'aria-hidden': true }, '✓')))))
+        content(key), key === value && h('span', { 'aria-hidden': true }, '✓')))))
 }

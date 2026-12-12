@@ -1,141 +1,202 @@
 Object.assign(words, {
-  tgAdd: ['添加标签', 'Add tag'], tgReuse: ['已有标签', 'Use existing'],
-  tgName: ['标签名称', 'Tag name'], tgRemove: ['移除标签', 'Remove tag'],
-  tgEmpty: ['请输入标签名称，或移除此行。', 'Enter a tag name or remove this row.'],
-  tgLong: ['标签名称最多 24 个字符（部分表情计 2 个）。', 'Use up to 24 characters. Some emoji count as two.'],
-  tgUnsafe: ['标签名称不能包含控制符或换行。', 'Remove control characters and line breaks.'],
-  tgDuplicate: ['此标签名称已使用，不区分大小写。', 'This tag name is already in use. Case is ignored.'],
-  tgColor: ['颜色', 'Color'], tgCustom: ['自选色', 'Custom'],
+  tgEdit: ['编辑标签', 'Edit tags'], tgAdd: ['添加标签', 'Add tag'], tgRemove: ['移除标签', 'Remove tag'],
+  tgSearch: ['搜索或新建标签', 'Find or create a tag'], tgName: ['标签名称', 'Tag name'],
+  tgNew: ['新建', 'New'], tgCreate: ['创建', 'Create'], tgApply: ['完成', 'Done'], tgChooseColor: ['选颜色', 'Color'],
+  tgMore: ['显示全部', 'Show all'], tgLess: ['收起', 'Show less'], tgAvailable: ['已有标签', 'Available tags'],
+  tgFull: ['最多 16 个标签', '16 tags maximum'], tgEmpty: ['请输入标签名称。', 'Enter a tag name.'],
+  tgLong: ['标签名最多 24 个字符。', 'Use up to 24 characters.'],
+  tgUnsafe: ['请移除控制符和换行。', 'Remove control characters and line breaks.'],
+  tgDuplicate: ['已选这个标签。', 'This tag is already selected.'], tgClear: ['清空标签搜索', 'Clear tag search'],
+  tgUnresolved: ['请选择已有标签、创建新标签或清空搜索。', 'Pick an existing tag, create a new one or clear the search.'],
+  tgColor: ['标签颜色', 'Tag color'], tgCustom: ['自选色', 'Custom'],
   tgBlue: ['蓝色', 'Blue'], tgCyan: ['青色', 'Cyan'], tgTeal: ['青绿', 'Teal'], tgGreen: ['绿色', 'Green'],
   tgAmber: ['琥珀色', 'Amber'], tgOrange: ['橙色', 'Orange'], tgRed: ['红色', 'Red'],
   tgPink: ['粉色', 'Pink'], tgPurple: ['紫色', 'Purple'], tgGray: ['灰色', 'Gray'],
 })
 
-// These are tag data, never text or surface colors.
-const ssTagPresets = [
-  ['tgBlue', '#3b82f6'], ['tgCyan', '#06b6d4'], ['tgTeal', '#0d9488'], ['tgGreen', '#65a30d'],
-  ['tgAmber', '#eab308'], ['tgOrange', '#f97316'], ['tgRed', '#ef4444'], ['tgPink', '#ec4899'],
-  ['tgPurple', '#a855f7'], ['tgGray', '#64748b'],
-]
-const ssTagLimit = TAG_LIMIT
-// Match profileTags on the Host, including normalization before the UTF-16 length check.
-const ssTagPattern = /^(?=.*\S)[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u
-const ssTagName = name => name.trim().normalize('NFC')
-const ssTagKey = name => ssTagName(name).toLowerCase()
-function ssTagError(tags, index) {
-  const { name, color } = tags[index]
-  const value = ssTagName(name)
-  if (!value) return 'tgEmpty'
-  if (!ssTagPattern.test(name)) return 'tgUnsafe'
-  if (value.length > 24) return 'tgLong'
-  if (tags.some((other, i) => i !== index && ssTagKey(other.name) === value.toLowerCase())) return 'tgDuplicate'
-  if (index >= ssTagLimit || !/^#[0-9a-f]{6}$/i.test(color)) return 'badTags'
-  return ''
-}
-
-function ssKnownTags(profiles) {
-  const known = new Map()
-  for (const profile of profiles) for (const { name, color } of profile.tags || []) {
-    const key = ssTagKey(name)
-    if (!known.has(key)) known.set(key, { name: ssTagName(name), color })
-  }
-  return new Map([...known].sort(([a], [b]) => a.localeCompare(b)))
-}
-
 const ssTagDot = color => h('span', { className: 'ss-tagDot', 'aria-hidden': true, style: { backgroundColor: color } })
+const ssTagStyle = color => ({ '--ss-tag-color': color })
 
 function TagBadges({ t, tags, compact }) {
   if (!tags?.length) return null
   const label = `${t('tags')} · ${tags.map(tag => tag.name).join(' · ')}`
   const shown = tags.slice(0, 2)
   return h('span', { className: 'ss-tagBadges', 'data-compact': !!compact, title: label, role: 'img', 'aria-label': label },
-    shown.map(({ name, color }) => h('span', { key: name, className: 'ss-tagBadge' }, ssTagDot(color),
+    shown.map(({ name, color }) => h('span', { key: name, className: 'ss-tagBadge', style: ssTagStyle(color) }, ssTagDot(color),
       !compact && h('span', { dir: 'auto' }, name))),
     tags.length > shown.length && h('span', { className: 'ss-tagMore' }, `+${tags.length - shown.length}`))
 }
 
-function TagEditor({ t, tags = [], onChange, profiles = [] }) {
-  const id = React.useId(), names = useRef([]), addButton = useRef(null), nextFocus = useRef(null)
-  const [palette, setPalette] = useState(null)
-  const known = React.useMemo(() => ssKnownTags(profiles), [profiles])
-  const used = new Set(tags.map(tag => ssTagKey(tag.name)))
-  const choices = [...known.keys()].filter(key => !used.has(key))
-  const full = tags.length >= ssTagLimit
+function TagFilter({ t, known, value, onChange }) {
+  const label = key => known.get(key)?.name || t('allTags')
+  const marker = key => {
+    const item = known.get(key)
+    if (!item) return icon('tag', 14)
+    return h('span', { className: 'ss-tagMarks', 'aria-hidden': true }, item.colors.slice(0, 3).map(color =>
+      h('span', { key: color, className: 'ss-tagDot', style: { backgroundColor: color } })))
+  }
+  return h('div', { className: 'ss-tagChoice' }, h(Choice, {
+    label: t('filterTags'), keys: ['', ...known.keys()], t: label, leading: marker, minWidth: 190, value, onChange,
+  }))
+}
 
-  useLayoutEffect(() => {
-    if (nextFocus.current === null) return
-    const target = names.current[nextFocus.current] || addButton.current
-    nextFocus.current = null
-    target?.focus()
-  }, [tags])
+function TagPalette({ t, color, setColor }) {
+  const group = React.useId()
+  const custom = !ssTagPresets.some(([, hex]) => hex === color)
+  return h('div', { className: 'ss-tagPalette' },
+    h('div', { className: 'ss-tagPresets', role: 'radiogroup', 'aria-label': t('tgColor') },
+      ssTagPresets.map(([word, hex]) => h('label', { key: hex, title: `${t(word)} · ${hex}` },
+        h('input', { type: 'radio', name: group, 'aria-label': t(word), value: hex, checked: color === hex,
+          onChange: () => setColor(hex), onKeyDown(e) { if (e.key === 'Enter') { e.preventDefault(); setColor(hex) } } }),
+        ssTagDot(hex)))),
+    h('label', { className: 'ss-tagCustom', 'data-selected': custom, title: `${t('tgCustom')} · ${color}` },
+      h('input', { type: 'color', value: color, 'aria-label': t('tgCustom'), onChange: e => setColor(e.currentTarget.value),
+        onKeyDown(e) { if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) e.currentTarget.click() } } }),
+      t('tgCustom')))
+}
 
-  function add(existing) {
-    if (full) return
-    nextFocus.current = tags.length
-    setPalette(existing ? null : tags.length)
-    const preset = ssTagPresets.find(([, color]) => !tags.some(tag => tag.color === color))
-      ?? ssTagPresets[tags.length % ssTagPresets.length]
-    onChange([...tags, existing ? { ...existing } : { name: '', color: preset[1] }])
+// The outer Save includes a pending edit, so changing a color takes only
+// one confirmation. Never submit an ambiguous partial search as a new tag.
+function TagEditor({ t, tags, onChange, profiles, draftRef, quick = false, profileName }) {
+  const search = useRef(null), nameField = useRef(null), id = React.useId()
+  const [query, setQuery] = useState(''), [expanded, setExpanded] = useState(false)
+  const [cursor, setCursor] = useState(-1), [edit, setEdit] = useState(null)
+  const [removed, setRemoved] = useState([])
+  const known = React.useMemo(() => {
+    const choices = ssKnownTags(profiles)
+    for (const tag of removed) {
+      const key = ssTagKey(tag.name)
+      if (!choices.has(key)) choices.set(key, tag)
+    }
+    return choices
+  }, [profiles, removed])
+  const { options, canCreate, selected } = ssTagOptions(known, tags, query)
+  const shown = expanded || query.trim() ? options : options.slice(0, 10)
+  const full = tags.length >= TAG_LIMIT
+  const text = ssTagName(query)
+  const active = ssTagCursor(shown.length, cursor, text, selected)
+  const pending = edit ? ssEditedTags(tags, edit) : ssSaveCandidate(tags, query, options, selected)
+  const issue = edit ? ssTagError(pending, edit.index) : text && canCreate ? ssTagError([{ name: query, color: ssNextColor(tags) }], 0) : ''
+  const exact = text && options[0]?.key === ssTagKey(text) ? options[0] : null
+  const reset = () => { setQuery(''); setCursor(-1); setEdit(null) }
+  function focusSearch() { search.current?.focus({ preventScroll: true }) }
+  function add(item) {
+    if (full || !item || tags.some(tag => ssTagKey(tag.name) === ssTagKey(item.name))) return
+    onChange([...tags, { name: item.name, color: item.color }]); reset(); focusSearch()
+  }
+  function startEdit(index) {
+    const item = tags[index] || { name: text, color: ssNextColor(tags) }
+    setEdit({ index, ...item }); setCursor(-1)
+  }
+  function endEdit(apply) {
+    if (apply && issue) { nameField.current?.reportValidity(); return }
+    if (apply) onChange(pending)
+    reset()
   }
   function remove(index) {
-    nextFocus.current = Math.min(index, tags.length - 2)
-    setPalette(null)
-    onChange(tags.filter((_, i) => i !== index))
+    setRemoved(items => [tags[index], ...items.filter(tag => ssTagKey(tag.name) !== ssTagKey(tags[index].name))].slice(0, TAG_LIMIT))
+    onChange(tags.filter((_, i) => i !== index)); reset(); focusSearch()
   }
-
-  function editRow(tag, i) {
-    const { name, color } = tag, key = `${id}-${i}`, open = palette === i
-    const update = patch => onChange(tags.map((item, j) => i === j ? { ...item, ...patch } : item))
-    const problem = ssTagError(tags, i), error = problem && t(problem)
-    const label = ssTagName(name) || `${i + 1}`
-    const hue = t(ssTagPresets.find(([, hex]) => hex === color)?.[0] || 'tgCustom')
-    const toggleLabel = `${t('tgColor')} · ${label} · ${hue} ${color}`
-    return h('div', { className: 'ss-tagRow', key,
-      onKeyDown(e) {
-        if (e.nativeEvent.isComposing || e.keyCode === 229) return
-        if (open && e.key === 'Escape') {
-          e.preventDefault(); e.stopPropagation(); setPalette(null)
-          e.currentTarget.querySelector('.ss-tagToggle').focus()
-        }
-      } },
-      // Validate the trimmed NFC value, not the raw input: maxlength would silently cut pasted names.
-      input({ value: name, required: true, pattern: ssTagPattern.source, dir: 'auto', placeholder: t('tgName'),
-        'aria-label': `${t('tgName')} ${i + 1}`, 'aria-invalid': !!error, 'aria-describedby': error ? key + '-error' : undefined,
-        ref(el) { names.current[i] = el; el?.setCustomValidity(error) },
-        onChange: e => update({ name: e.currentTarget.value }),
-        onBlur() { if (ssTagPattern.test(name) && name !== ssTagName(name)) update({ name: ssTagName(name) }) },
-        onKeyDown(e) {
-          if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.keyCode === 229) return
-          e.preventDefault()
-          if (!e.repeat && e.currentTarget.reportValidity()) e.currentTarget.nextElementSibling.focus()
-        } }),
-      h('button', { type: 'button', className: 'ss-btn ss-tagToggle', title: toggleLabel, 'aria-label': toggleLabel,
-        'aria-expanded': open, 'aria-controls': open ? key + '-palette' : undefined, onClick: () => setPalette(open ? null : i) },
-        ssTagDot(color), t('tgColor'), icon(open ? 'up' : 'down', 13)),
-      open && h('div', { className: 'ss-tagPalette', id: key + '-palette' },
-        h('div', { className: 'ss-tagPresets', role: 'radiogroup', 'aria-label': `${t('tgColor')} · ${label}` },
-          ssTagPresets.map(([word, hex]) => h('label', { key: hex, title: `${t(word)} · ${hex}` },
-            h('input', { type: 'radio', name: key + '-color', 'aria-label': t(word), value: hex, checked: color === hex,
-              onChange: () => update({ color: hex }), onKeyDown(e) { if (e.key === 'Enter') { e.preventDefault(); update({ color: hex }) } } }),
-            ssTagDot(hex)))),
-        h('label', { className: 'ss-tagCustom', title: `${t('tgCustom')} · ${color}` },
-          h('input', { type: 'color', value: color, 'aria-label': `${t('tgCustom')} · ${label}`,
-            onKeyDown(e) {
-              if (e.key !== 'Enter') return
-              e.preventDefault()
-              if (!e.repeat) e.currentTarget.click()
-            },
-            onChange: e => update({ color: e.currentTarget.value }) }), t('tgCustom'), code(color))),
-      ib('bin', `${t('tgRemove')} · ${label}`, () => remove(i)),
-      error && h('small', { role: 'status', className: 'ss-tagError', id: key + '-error' }, error))
+  function create() {
+    if (exact) return add(exact)
+    if (!text) return startEdit(tags.length)
+    if (!issue && canCreate) add({ name: text, color: ssNextColor(tags) })
   }
+  React.useImperativeHandle(draftRef, () => ({ read() {
+    if (issue || !pending) fail('badTags')
+    return pending
+  } }), [tags, pending, issue])
+  const wasEditing = useRef(false)
+  useLayoutEffect(() => {
+    if (edit) { nameField.current?.focus(); nameField.current?.select() }
+    else if (wasEditing.current) focusSearch()
+    wasEditing.current = !!edit
+  }, [edit?.index])
+  useLayoutEffect(() => {
+    if (edit || full) return
+    const list = search.current?.ownerDocument.getElementById(`${id}-options`)
+    if (!list) return
+    if (cursor < 0) { list.scrollTop = 0; return }
+    const item = list.children[active]
+    if (!item) return
+    const top = item.getBoundingClientRect().top - list.getBoundingClientRect().top
+    if (top < 0) list.scrollTop += top
+    else if (top + item.offsetHeight > list.clientHeight) list.scrollTop += top + item.offsetHeight - list.clientHeight
+  }, [cursor, active, query, edit, full, id])
+  function keyDown(e) {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    if (e.key === 'Escape' && (edit || query || expanded)) {
+      e.stopPropagation(); e.preventDefault(); reset(); setExpanded(false); return
+    }
+    if (e.target !== search.current && e.target !== nameField.current) return
+    if (e.key === 'Enter') {
+      e.preventDefault(); e.stopPropagation()
+      if (e.repeat) return
+      if (edit) endEdit(true)
+      else if (!full && active !== -1) add(shown[active])
+      else if (!full && text && !selected) create()
+    } else if (!edit && !full && shown.length && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
+      e.preventDefault()
+      setCursor(ssTagStep(shown.length, active, e.key))
+    } else if (!edit && e.key === 'Backspace' && !query && tags.length && !e.repeat) {
+      e.preventDefault(); remove(tags.length - 1)
+    }
+  }
+  function selectedChip({ name, color }, i) {
+    return h('span', { className: 'ss-tagChip', key: name, style: ssTagStyle(color), 'data-editing': edit?.index === i },
+      button(h(Fragment, null, ssTagDot(color), h('span', { dir: 'auto' }, name)), () => startEdit(i),
+        'ss-tagName', !!edit, `${t('tgEdit')} · ${name}`),
+      button(icon('close', 11), () => remove(i), 'ss-tagClear', !!edit, `${t('tgRemove')} · ${name}`))
+  }
+  const editor = edit && h('div', { className: 'ss-tagEdit' },
+    h('div', { className: 'ss-tagLine' },
+      h('div', { className: 'ss-tagText' }, ssTagDot(edit.color),
+        input({ ref: el => { nameField.current = el; el?.setCustomValidity(issue ? t(issue) : '') }, value: edit.name,
+          placeholder: t('tgName'), required: true, 'aria-label': t('tgName'), 'aria-invalid': !!issue,
+          onChange(e) {
+            const name = e.currentTarget.value
+            const reuse = edit.index === tags.length && !edit.picked && known.get(ssTagKey(name))
+            setEdit({ ...edit, name, color: reuse ? reuse.color : edit.color })
+          } })),
+      button(icon('check', 15), () => endEdit(true), 'ss-icon ss-tagAccept', !!issue, t('tgApply')),
+      ib('close', t('cancel'), () => endEdit(false))),
+    h(TagPalette, { t, color: edit.color, setColor: color => setEdit({ ...edit, color, picked: true }) }),
+    issue && edit.name && h('small', { role: 'alert', className: 'ss-tagError' }, t(issue)))
+  const suggestions = !edit && !full && h(Fragment, null,
+    h('div', { className: 'ss-tagLine' },
+      h('div', { className: 'ss-tagText' }, icon('search', 14),
+        input({ ref: el => { search.current = el; el?.setCustomValidity(issue ? t(issue) : !pending ? t('tgUnresolved') : '') },
+          value: query, 'data-first': quick ? '' : undefined, placeholder: t('tgSearch'),
+          'aria-label': t('tgSearch'), role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': !!shown.length,
+          'aria-controls': shown.length ? `${id}-options` : undefined, 'aria-activedescendant': active < 0 ? undefined : `${id}-${active}`,
+          onChange: e => { setQuery(e.currentTarget.value); setCursor(-1) } }),
+        query && ib('close', t('tgClear'), () => { reset(); focusSearch() })),
+      !selected && (text && !exact ? button(h(Fragment, null, ssTagDot(ssNextColor(tags)), t('tgChooseColor')),
+        () => startEdit(tags.length), 'ss-small ss-tagNew', !!issue) :
+        button(withIcon('plus', t(exact ? 'tgAdd' : 'tgNew'), 13), () => exact ? add(exact) : startEdit(tags.length),
+          'ss-small ss-tagNew', false, t(exact ? 'tgAdd' : 'tgNew')))),
+    issue && h('small', { role: 'alert', className: 'ss-tagError' }, t(issue)),
+    selected && hint(t('tgDuplicate')),
+    shown.length > 0 && h('div', { className: 'ss-tagOptions', id: `${id}-options`, role: 'listbox', 'aria-label': t('tgAvailable'),
+      'data-expanded': expanded || !!text },
+      shown.map((item, i) => h('button', { type: 'button', key: item.key, id: `${id}-${i}`, tabIndex: -1, className: 'ss-btn ss-tagOption',
+        style: ssTagStyle(item.color), title: item.name, role: 'option', 'aria-selected': false, 'data-cursor': i === active,
+        onClick: () => add(item) }, ssTagDot(item.color), h('span', { dir: 'auto' }, item.name), icon('plus', 11)))),
+    !!text && canCreate && !issue && h('button', { className: 'ss-btn ss-tagCreate', type: 'button', onClick: create },
+      ssTagDot(ssNextColor(tags)), h('span', { dir: 'auto' }, `${t('tgCreate')} “${text}”`), !shown.length && h('kbd', null, '↵')),
+    !text && options.length > 10 && button(`${t(expanded ? 'tgLess' : 'tgMore')} · ${options.length}`,
+      () => { setExpanded(!expanded); setCursor(-1) }, 'ss-text ss-tagExpand'))
+  return h('section', { className: 'ss-tagEditor', 'aria-label': t('tags'), onKeyDown: keyDown },
+    h('div', { className: 'ss-tagHead' }, h('span', { title: profileName, dir: 'auto' }, quick ? profileName : t('tags')),
+      h('small', { role: 'status' }, full ? t('tgFull') : `${tags.length} / ${TAG_LIMIT}`)),
+    tags.length > 0 && h('div', { className: 'ss-tagChips' }, tags.map(selectedChip)), editor, suggestions)
+}
 
-  return h('div', { className: 'ss-tagEditor', role: 'group', 'aria-label': t('tags') },
-    h('div', { className: 'ss-tagHead' }, h('span', null, t('tags'), h('small', null, `${tags.length} / ${ssTagLimit}`)),
-      !full && choices.length > 0 && h('div', { className: 'ss-tagReuse' },
-        h(Choice, { label: t('tgReuse'), keys: choices, value: '', onChange: key => add(known.get(key)),
-          t: key => key ? h(Fragment, null, ssTagDot(known.get(key).color), ' ', known.get(key).name) : t('tgReuse') })),
-      h('button', { ref: addButton, type: 'button', className: 'ss-btn ss-small ss-accent', disabled: full,
-        onClick: () => add() }, withIcon('plus', t('tgAdd'), 14))),
-    tags.map(editRow))
+function QuickTags({ t, profile, profiles, busy, save }) {
+  const [tags, setTags] = useState(profile.tags || [])
+  const draftRef = useRef(null)
+  return h('form', { onSubmit(e) { e.preventDefault(); if (!busy) save(draftRef.current) } },
+    h('fieldset', { className: 'ss-stack', disabled: busy },
+      h(TagEditor, { t, profiles, tags, profileName: profile.name, onChange: setTags, draftRef, quick: true }),
+      h('div', { className: 'ss-row ss-submitTools' }, submit(t('save'), busy))))
 }

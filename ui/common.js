@@ -31,6 +31,7 @@ const glyphs = {
   merge: 'M3 4h18v16H3zM6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3',
   power: 'M12 3v9M7 5.8a8.3 8.3 0 1 0 10 0',
   check: 'm4 12 5 5L20 6', log: 'M4 5h16M4 12h16M4 19h10',
+  tag: 'M3 5a2 2 0 0 1 2-2h7l9 9a2 2 0 0 1 0 2.8L14.8 21a2 2 0 0 1-2.8 0l-9-9V5Zm5 1.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3Z',
   drag: 'M9 7h.1m5.9 0h.1M9 12h.1m5.9 0h.1M9 17h.1m5.9 0h.1',
   ssh: 'M5 3.5h14a2.5 2.5 0 0 1 2.5 2.5v12a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 18V6A2.5 2.5 0 0 1 5 3.5ZM7 8.5l3.5 3.5L7 15.5m6 0h4',
   folder: 'M2.5 7V5.5c0-1 .7-2 2-2H10l2.5 3h7a2 2 0 0 1 2 2V18c0 1.2-.8 2-2 2h-15c-1.1 0-2-.9-2-2V7Zm0 3h19',
@@ -245,33 +246,48 @@ function useLibrary(state, feed, shown) {
   if (state.loading || pending || (shown && resume && !attempted.current)) return 'working'
   return error || 'locked'
 }
-function Modal({ t, label, close, children, anchor, busy }) {
+function Modal({ t, label, close, children, anchor, busy, glyph = 'ssh' }) {
   const modal = useRef(null)
   useLayoutEffect(() => {
     const el = modal.current
     el.showModal()
+    const view = el.ownerDocument.defaultView
+    const picker = glyph === 'tag'
     const align = () => {
-      if (!anchor) return
+      if (!anchor || !anchor.isConnected) return
       const b = anchor.getBoundingClientRect()
+      const { innerWidth, innerHeight } = view
       el.style.left = Math.max(10, Math.min(b.left, innerWidth - el.offsetWidth - 10)) + 'px'
-      el.style.top = Math.max(12, Math.min(b.top - el.offsetHeight - 8, innerHeight - el.offsetHeight - 12)) + 'px'
+      const below = b.bottom + 8
+      if (picker) {
+        // Pin one edge to the row. Filtering or adding a chip must not flip
+        // the picker from one side of the trigger to the other mid-click.
+        const spaceBelow = innerHeight - below - 12, spaceAbove = b.top - 20
+        const up = spaceAbove > spaceBelow && spaceBelow < 380
+        const available = up ? spaceAbove : spaceBelow
+        const center = available < 225
+        el.style.maxHeight = Math.min(530, center ? innerHeight - 24 : available) + 'px'
+        el.style.top = center ? '12px' : up ? 'auto' : below + 'px'
+        el.style.bottom = center || !up ? 'auto' : innerHeight - b.top + 8 + 'px'
+      } else el.style.top = Math.max(12, Math.min(b.top - el.offsetHeight - 8, innerHeight - el.offsetHeight - 12)) + 'px'
     }
-    const observer = new ResizeObserver(align)
-    observer.observe(el)
+    const observer = new view.ResizeObserver(align)
+    if (!picker) observer.observe(el)
+    else if (anchor) observer.observe(anchor)
     align()
-    window.addEventListener('resize', align)
-    return () => { window.removeEventListener('resize', align); observer.disconnect(); el.close() }
-  }, [])
+    view.addEventListener('resize', align)
+    return () => { view.removeEventListener('resize', align); observer.disconnect(); el.close() }
+  }, [anchor, glyph])
   useLayoutEffect(() => {
     modal.current?.querySelector('[data-first]')?.focus({ preventScroll: true })
   }, [label])
-  return h('dialog', { ...guard, ref: modal, className: 'ss ss-dialog' + (anchor ? ' ss-popover' : ''),
+  return h('dialog', { ...guard, ref: modal, className: 'ss ss-dialog' + (anchor ? ' ss-popover' : '') + (glyph === 'tag' ? ' ss-tagDialog' : ''),
     'aria-label': label, 'data-shortcut-modal': panelKey, onCancel(e) { e.preventDefault(); if (!busy) close() },
     onMouseDown(e) {
       if (busy || e.target !== e.currentTarget) return
       const r = e.currentTarget.getBoundingClientRect()
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close()
-    } }, bar(row(icon('ssh', 18), heading(label)), ib('close', t('close'), close, !!busy)), children)
+    } }, bar(row(icon(glyph, 18), heading(label)), ib('close', t('close'), close, !!busy)), children)
 }
 function Master({ t, state, feed, changing, done, gate }) {
   const job = useJob()

@@ -42,7 +42,7 @@ Use DSH Desktop on this machine or sign in as the owner through a local loopback
 | Task | Where to start |
 | --- | --- |
 | Organize profiles | Drag a profile to a folder or **Unfiled**. Use the copy icon and **Paste profile** to duplicate it. Focus a row to use `Ctrl+C` / `Ctrl+V` (`⌘` on macOS). |
-| Find by tag | Add multiple tags using ten preset colors or a custom color. Filter by tag in **SSH sessions** or search for tag names from **SSH**. |
+| Tag a profile | Click the tags or **Add tag** next to the address. Pick existing tags, or type to search and create one. Click a selected tag to rename or recolor it. The filter shows tag colors. |
 | Work on the same server twice | **Split right** or **Split down** opens a second connection to the current host. Sign in if the login cannot be reused. Use **＋** or a tab to switch hosts. |
 | Edit a command | Drag the top edge of the command box upward. Set the default timeout (60 seconds) under **SSH sessions → SSH settings**. Use **Interactive shell** to keep the working directory between commands. |
 | Forward a port | In **Ports → Forward a port**, map a service on remote loopback port `8080` to local port `18080`, then open `http://127.0.0.1:18080`. |

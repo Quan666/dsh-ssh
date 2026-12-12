@@ -1,4 +1,5 @@
 function ProfileEditor({ t, feed, state, initial, folder, finish, job }) {
+  const tagDraft = useRef(null)
   const [network, setNetwork] = useState(() => networkDraft(initial))
   const [form, setForm] = useState(() => initial ? editable(initial) : {
     host: '', port: 22, username: '', name: '', auth: 'password', folder, tags: [],
@@ -22,6 +23,7 @@ function ProfileEditor({ t, feed, state, initial, folder, finish, job }) {
     const connect = e.nativeEvent.submitter?.value === 'connect'
     job.run('working', async signal => {
       if (actual === 'choose') fail('credentialBound')
+      const tags = tagDraft.current.read()
       const { elements: controls } = el
       const settings = networkPayload(network, controls)
       let secret
@@ -33,9 +35,12 @@ function ProfileEditor({ t, feed, state, initial, folder, finish, job }) {
       } else if (actual === 'replace') secret = { password: controls.credential.value }
       else if (actual === 'passphrase') secret = { passphrase: controls.credential.value }
       if (controls.credential) controls.credential.value = ''
-      const data = await feed.act('save', { profile: { ...form, port: Number(form.port) }, mode: actual, secret, network: settings,
+      const data = await feed.act('save', { profile: { ...form, tags, port: Number(form.port) }, mode: actual, secret, network: settings,
         expectedProtection: state.protection }, signal)
-      if (!signal.aborted) await finish(data.profiles.find(p => p.id === data.selected), connect, signal)
+      if (signal.aborted) return
+      const saved = data.profiles.find(p => p.id === data.selected)
+      if (!saved || (data.selectedRevision && data.selectedRevision !== saved.revision)) fail('stale')
+      await finish(saved, connect, signal)
     })
   }
   return h('form', { onSubmit: save, autoComplete: 'off' }, h('fieldset', { className: 'ss-stack', disabled: !!job.busy },
@@ -55,7 +60,7 @@ function ProfileEditor({ t, feed, state, initial, folder, finish, job }) {
     key && actual === 'replace' && hint(t('keyHint')),
     ['replace', 'passphrase'].includes(actual) && field(t(key ? 'passphrase' : 'password'),
       password({ key: loginKey, name: 'credential', required: !key, placeholder: key ? t('optional') : '' })),
-    h(TagEditor, { t, tags: form.tags, onChange: tags => set('tags', tags), profiles: state.profiles }),
+    h(TagEditor, { t, tags: form.tags, onChange: tags => set('tags', tags), profiles: state.profiles, draftRef: tagDraft }),
     h(NetworkSettings, { t, net: network, set: setNetwork, original: initial?.network }),
     h('div', { className: 'ss-row ss-submitTools' }, submit(t('save'), job.busy || actual === 'choose'),
       state.session !== 'manager' && submit(t('saveAndConnect'), job.busy || actual === 'choose', 'connect'))))
@@ -212,7 +217,14 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
         if (launch) await connect(saved, {}, signal, dialog.origin)
         else setNotice(t('updated'))
       } })
-    } else if (type === 'connect') panel = h(Login, { key: p.revision + p.pin + state.protection, t, profile: p, job,
+    } else if (type === 'tgEdit') panel = h(QuickTags, { t, profile: p, profiles: state.profiles, busy: !!job.busy,
+      save: draft => job.run('working', async signal => {
+        const tags = draft.read()
+        if (JSON.stringify(tags) === JSON.stringify(p.tags)) return dismiss()
+        await feed.act('save', { profile: { ...editable(p), tags }, mode: 'keep', expectedProtection: state.protection }, signal)
+        if (!signal.aborted) { dismiss(); setNotice(t('updated')) }
+      }) })
+    else if (type === 'connect') panel = h(Login, { key: p.revision + p.pin + state.protection, t, profile: p, job,
       freshLogin: dialog.freshLogin, connect: (item, args, signal) => connect(item, args, signal, dialog.origin, dialog.freshLogin) })
     else if (type === 'pasteProfile' || type === 'moveProfile') panel = h(OrganizeProfile, {
       t, state, busy: !!job.busy, source: p, folder, copy: type === 'pasteProfile',
@@ -225,14 +237,15 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
       const active = state.terminals.some(e => e.profileId === p.id)
       const meta = (label, text) => bar(hint(t(label)), code(text))
       panel = stack(row(icon('server'), title(p.name)), code(endpoint(p)),
-        p.tags?.length > 0 && row(...p.tags.map(tag => h(TagBadges, { t, key: tag.name, tags: [tag] }))),
+        row(button(withIcon('tag', t('tgEdit')), () => show('tgEdit', p), 'ss-small ss-ghost ss-accent', !!job.busy),
+          ...p.tags.map(tag => h(TagBadges, { t, key: tag.name, tags: [tag] }))),
         meta('folder', p.folder || t('ungrouped')), meta('auth', t(p.auth) + ' · ' + t(p.saved ? 'saved' : 'unsaved')),
         meta('proxy', t(p.network?.proxy.type || 'direct')), meta('forward', String(p.network?.forwards.length || 0)),
         p.pin && stack(bar(hint(t('pin')), button(t('forget'), () => show('forgetTitle', p), 'ss-text', active || !!job.busy)), code(p.pin)),
         organization && row(button(withIcon('copy', t('copyProfile')), () => organization.copy(p), 'ss-small', !!job.busy),
           !!state.folders.length && button(withIcon('move', t('moveProfile')), () => show('moveProfile', p, { folder: p.folder }), 'ss-small', !!job.busy)),
-        active && hint(t('inUse')), bar(button(withIcon('bin', t('delete')), () => show('deleteTitle', p), 'ss-danger ss-ghost', active || !!job.busy),
-          button(withIcon('edit', t('edit')), () => show('editTitle', p), 'ss-primary', active || !!job.busy)))
+        bar(button(withIcon('bin', t('delete')), () => show('deleteTitle', p), 'ss-danger ss-ghost', active || !!job.busy),
+          button(withIcon('edit', t('edit')), () => show('editTitle', p), 'ss-primary', !!job.busy)))
     }
     else if (type === 'verifyTitle') {
       panel = stack(title(p.name), code(endpoint(p)), hint(t('verify')), h('div', { className: 'ss-card' }, code(proof.pin)),
@@ -240,6 +253,7 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
           const data = await feed.act('trust', { ...refOf(p), ...proof }, signal)
           if (signal.aborted) return
           const saved = data.profiles.find(x => x.id === p.id)
+          if (!saved || saved.revision !== p.revision || saved.pin !== proof.pin) fail('stale')
           setDialog(null)
           await connect(saved, {}, signal, dialog.origin, dialog.freshLogin)
         }), 'ss-primary', !!job.busy))
@@ -262,7 +276,8 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
       handle('folder', { from: type === 'addFolder' ? '' : folder, to, version: dialog.version, expectedProtection: state.protection }, () => { dismiss(); onSaved?.({ folder: to }) })
     } }, field(t('folderPath'), input({ name: 'path', required: true, maxLength: 240, 'data-first': '',
       defaultValue: type === 'addFolder' && folder ? folder + '/' : folder, placeholder: t('folderHint') })), submit(t('save'), job.busy))
-    return h(Modal, { t, key: type + ':' + state.protection, label: t(type), close: dismiss, busy: job.busy }, message, panel)
+    return h(Modal, { t, key: type + ':' + state.protection, label: t(type), close: dismiss, busy: job.busy,
+      ...(type === 'tgEdit' ? { anchor: dialog.anchor, glyph: 'tag' } : {}) }, message, panel)
   }
   return { show, pick, start, lock, organize, dialog, dismiss, message, renderDialog, busy: !!job.busy }
 }
@@ -276,7 +291,7 @@ function ProfileList({ t, state, a, compact, controls, organization }) {
     terminals.get(e.profileId).push(e)
   }
   function leaf(p, depth) {
-    const links = terminals.get(p.id) || []
+    const links = (terminals.get(p.id) || []).filter(e => profileMatchesTerminal(p, e))
     const active = links.length > 0
     const online = links.some(e => e.state === 'online')
     const proxy = p.network?.proxy.type || 'direct'
@@ -289,10 +304,15 @@ function ProfileList({ t, state, a, compact, controls, organization }) {
         active && h('i', { className: 'ss-dot' + (online ? '' : ' ss-busy') })),
         h('strong', { dir: 'auto', title: note }, p.name)),
       h('span', { className: 'ss-address', dir: 'ltr', title: address }, address),
-      h(TagBadges, { t, tags: p.tags, compact }),
+      compact && h(TagBadges, { t, tags: p.tags, compact }),
       compact && h('span', { className: 'ss-itemEnd', 'aria-hidden': true },
         !active && proxy !== 'direct' && h('small', { title: t(proxy) }, icon('network', 13)),
         active ? h('small', { className: 'ss-accent' }, t('another')) : icon('arrow', 14)))
+    const tagTitle = `${t('tgEdit')} · ${p.name}`
+    const tagButton = !compact && h('button', { type: 'button', className: 'ss-btn ss-rowTags', disabled: a.busy,
+      title: tagTitle, 'aria-label': tagTitle, 'aria-haspopup': 'dialog',
+      onClick: e => a.show('tgEdit', p, { anchor: e.currentTarget }) },
+      p.tags?.length ? h(TagBadges, { t, tags: p.tags }) : h(Fragment, null, icon('tag', 13), h('span', null, t('tgAdd'))))
     return h('li', { key: p.id, className: 'ss-profile', style: { '--ss-depth': depth },
       ...(organization && organization.sourceProps(p)) },
       organization && state.folders.length > 0 && h('button', { type: 'button', className: 'ss-btn ss-grip', disabled: a.busy,
@@ -302,14 +322,14 @@ function ProfileList({ t, state, a, compact, controls, organization }) {
         'aria-keyshortcuts': organization ? 'Control+C Meta+C' : undefined,
         'aria-label': `${t(compact ? active ? 'another' : 'connect' : 'details')} · ${note}`,
         onClick: () => compact ? a.start(p) : a.show('details', p) }, summary),
-      !compact && h(Fragment, null, h('span', { className: 'ss-profileMeta' },
+      !compact && h(Fragment, null, tagButton, h('span', { className: 'ss-profileMeta' },
           section === 'recent' && p.folder && h('small', { className: 'ss-path', title: p.folder }, p.folder),
           proxy !== 'direct' && h('span', { title: t(proxy), 'aria-label': t(proxy) }, icon('network', 14)),
           h('span', { className: p.saved ? 'ss-auth' : 'ss-auth ss-unsaved', title: auth, 'aria-label': auth },
             icon(p.auth === 'key' ? 'key' : 'lock', 13), t(p.saved ? p.auth : 'unsaved'))),
         h('div', { className: 'ss-itemTools' },
           ib('copy', `${t('copyProfile')} · ${p.name}`, () => organization.copy(p), a.busy),
-          ib('edit', `${t('edit')} · ${p.name}`, () => a.show('editTitle', p), active || a.busy),
+          ib('edit', `${t('edit')} · ${p.name}`, () => a.show('editTitle', p), a.busy),
           ib('dots', `${t('details')} · ${p.name}`, () => a.show('details', p), a.busy),
           canConnect && button(withIcon(active ? 'plus' : 'ssh', t(active ? 'another' : 'connect'), 14),
             () => a.start(p), 'ss-connect', a.busy, `${t(active ? 'another' : 'connect')} · ${p.name} · ${address}`))))
@@ -354,14 +374,16 @@ function useLibraryView(state, quick = false) {
   const [q, setQuery] = useState('')
   const [section, setSection] = useState('all')
   const [tag, setTag] = useState('')
-  const tagNames = React.useMemo(() => quick ? [] : [...ssKnownTags(state.profiles).values()].map(item => item.name), [state.profiles, quick])
+  const known = React.useMemo(() => quick ? new Map() : ssKnownTags(state.profiles), [state.profiles, quick])
+  const activeTag = known.has(tag) ? tag : ''
+  useEffect(() => { if (tag && !activeTag) setTag('') }, [tag, activeTag])
   const [normal, setNormal] = useState(new Set())
   const [filtered, setFiltered] = useState(new Set())
-  const searching = !!tag || q.trim() !== ''
+  const searching = !!activeTag || q.trim() !== ''
   const setQ = value => { setQuery(value); setFiltered(new Set()) }
   const selectSection = key => { setSection(key); setQ('') }
   const clear = () => { setTag(''); selectSection('all') }
-  const root = React.useMemo(() => libraryTree(state.profiles, state.folders, section, q, tag), [state.profiles, state.folders, section, q, tag])
+  const root = React.useMemo(() => libraryTree(state.profiles, state.folders, section, q, activeTag), [state.profiles, state.folders, section, q, activeTag])
   const folded = searching ? filtered : normal
   const setFolded = searching ? setFiltered : setNormal
   const anyClosed = folded.size > 0
@@ -377,8 +399,7 @@ function useLibraryView(state, quick = false) {
       .map(([key, glyph]) => h('button', { type: 'button', key, onClick: () => selectSection(key), 'aria-pressed': section === key,
         ...(key === 'ungrouped' && organization && { ...organization.dropProps(''), onKeyDown: e => organization.shortcuts(e, null, '') }),
         className: 'ss-btn ss-filter', disabled: busy }, icon(glyph, 14), t(key), key === 'all' && h('small', null, state.profiles.length))),
-    !quick && (tagNames.length > 0 || !!tag) && h('div', { className: 'ss-tagChoice' },
-      field(t('filterTags'), select(['', ...tagNames], name => name || t('allTags'), tag, name => { setTag(name); setFiltered(new Set()) }))))
+    !quick && known.size > 0 && h(TagFilter, { t, known, value: activeTag, onChange: name => { setTag(name); setFiltered(new Set()) } }))
   const collapse = t => root.folders.length > 0 && ib(anyClosed ? 'expandAll' : 'collapseAll', t(anyClosed ? 'expandAll' : 'collapseAll'),
     () => setFolded(anyClosed ? new Set() : new Set(state.folders)))
   return { q, setQ, section, tag, root, folded, setFolded, tabs, collapse, clear, reveal }

@@ -15,6 +15,7 @@ const result = [
   `const css = ${JSON.stringify(style)}`,
   'function terminalClass() {', term, 'return Terminal', '}',
   read('../lib/protocol.js').replace(/^export const /gm, 'const '),
+  read('tag-model.js').replace(/^export (function|const) /gm, '$1 '),
   read('tree.js').replace(/^export function /gm, 'function '),
   read('workbench.js').replace(/^export function /gm, 'function '),
   ...['words', 'common', 'choices', 'tags', 'organize', 'port-words', 'network', 'profiles', 'terminal', 'sidebar', 'app'].map(n => read(n + '.js')),

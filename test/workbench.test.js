@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { terminalLayout, showTerminal, splitTerminal, splitLogin, mergeTerminals, reconcileTerminals, terminalKey,
+import { terminalLayout, showTerminal, splitTerminal, splitLogin, profileMatchesTerminal, terminalLoginProfile, mergeTerminals, reconcileTerminals, terminalKey,
   reconcileViews, clampSplit, sidebarOpener, placeConnected, commandBounds, commandHeight } from '../ui/workbench.js'
 
 const entry = (terminalId, focused = false, generation = 1) => ({ terminalId, focused, generation, state: 'online', shellId: `pty-${terminalId}` })
@@ -59,6 +59,27 @@ test('a split prompts again after temporary credentials; unavailable or mismatch
   assert.equal(plan({ profiles: [] }), null)
   for (const stale of [{ id: 'other' }, { address: 'other' }, { pin: null }]) {
     assert.equal(plan({ profiles: [{ ...profile, ...stale }] }), null)
+  }
+})
+
+test('split and reconnect reject detached revisions even at the same address; older v3 hosts still match', () => {
+  const endpoint = p => p.address
+  const profile = { id: 'p', revision: 'new', saved: true, pin: 'pinned', address: 'one' }
+  const terminal = { ...entry('A'), target: 'one', profileId: 'p', profileRevision: 'old', reusable: true }
+  const plan = e => splitLogin({ board: showTerminal(terminalLayout(), 'A'), terminals: [e], profiles: [profile] }, endpoint)
+  assert.equal(profileMatchesTerminal(null, terminal), false)
+  assert.equal(profileMatchesTerminal(profile, null), false)
+  assert.equal(profileMatchesTerminal(profile, terminal), false)
+  assert.equal(terminalLoginProfile([profile], terminal, endpoint), null)
+  assert.equal(plan(terminal), null)
+  for (const profileRevision of [profile.revision, undefined]) {
+    const current = { ...terminal, profileRevision }
+    assert.equal(profileMatchesTerminal(profile, current), true)
+    assert.equal(terminalLoginProfile([profile], current, endpoint), profile)
+    assert.deepEqual(plan(current), { profile, reusable: true })
+    for (const change of [{ pin: null }, { id: 'other' }, { address: 'other' }]) {
+      assert.equal(terminalLoginProfile([{ ...profile, ...change }], current, endpoint), null)
+    }
   }
 })
 

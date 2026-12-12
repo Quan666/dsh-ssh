@@ -28,6 +28,18 @@ export function splitTerminal(layout, axis) {
   return { slots: [layout.slots[0], null], selected: 1, axis, ratio: 50, zoom: false }
 }
 
+// Older v3 hosts forbid edits while connected and omit profileRevision.
+// New hosts only advance this revision for a compatible login and proxy.
+export function profileMatchesTerminal(p, entry) {
+  return !!p?.id && p.id === entry?.profileId &&
+    (entry.profileRevision === undefined || entry.profileRevision === p.revision)
+}
+
+export function terminalLoginProfile(profiles, entry, endpoint) {
+  const p = profiles.find(item => profileMatchesTerminal(item, entry))
+  return p?.pin && endpoint(p) === entry.target ? p : null
+}
+
 // Splitting is the only gesture that may start a sibling login. Never use
 // the host focus hint, another profile at the same address, or a PTY id.
 export function splitLogin({ board, terminals, profiles }, endpoint) {
@@ -35,8 +47,8 @@ export function splitLogin({ board, terminals, profiles }, endpoint) {
   const id = board.slots[board.selected]
   const entry = id && terminals.find(e => e.terminalId === id)
   if (entry?.state !== 'online' || !entry.profileId) return null
-  const profile = profiles.find(p => p.id === entry.profileId)
-  if (!profile?.pin || endpoint(profile) !== entry.target) return null
+  const profile = terminalLoginProfile(profiles, entry, endpoint)
+  if (!profile) return null
   // A manual login may have used a different password or private key even
   // when this profile also has a saved credential.
   return { profile, reusable: entry.reusable === true && profile.saved === true }

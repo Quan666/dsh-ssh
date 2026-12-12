@@ -177,7 +177,7 @@ function ForwardPanel({ t, entry, feed }) {
 function Reconnect({ t, entry, feed, state }) {
   const job = useJob()
   const { terminalId, generation, reason, reusable } = entry
-  const p = state.profiles.find(item => item.id === entry.profileId)
+  const p = terminalLoginProfile(state.profiles, entry, endpoint)
   async function connect(_, credentials, signal) {
     const { secret, passphrase } = credentials
     await feed.act('reconnect', { terminalId, generation, secret, passphrase }, signal)
@@ -187,8 +187,8 @@ function Reconnect({ t, entry, feed, state }) {
       entry.state === 'waiting' && hint(t('retryAt', { n: entry.attempt, time: new Date(entry.retryAt).toLocaleTimeString() }))),
     reason && hint(t(Object.hasOwn(words, reason) ? reason : 'lost'), 'ss-warn'),
     alertBox(job.error && t(job.error)),
-    entry.state === 'reconnecting' || job.busy ? progress(t('reconnecting')) : reason === 'changed' ? null :
+    entry.state === 'reconnecting' || job.busy ? progress(t('reconnecting')) : reason === 'changed' || !p ? null :
       reusable ? button(t('reconnect'), () => job.run('reconnecting', signal => connect(p, {}, signal))) :
-        p && h('details', { className: 'ss-settings' }, h('summary', null, t('retryLogin')),
+        h('details', { className: 'ss-settings' }, h('summary', null, t('retryLogin')),
           h(Login, { t, key: p.revision + p.pin, profile: p, connect, job, reconnect: true })))
 }
