@@ -2,7 +2,7 @@
 window.__ModuleLoader__.load({ id: '@local/dsh-ssh', factory(require) {
 'use strict'
 const React = require('react')
-const css = "/* Theme surfaces are shared with DSH. No separate pane, muted card fills or zebra rows. */\n.ss,.ss-trigger {\n  --ss-bg:var(--dsw-alias-bg-base); --ss-paper:var(--ss-bg);\n  --ss-text:var(--dsw-alias-label-primary); --ss-muted:var(--dsw-alias-label-secondary);\n  --ss-accent:var(--dsw-alias-brand-primary); --ss-ok:var(--dsw-alias-state-success-primary);\n  --ss-warn:var(--dsw-alias-state-warn-primary); --ss-bad:var(--dsw-alias-state-error-primary);\n  --ss-edge:var(--dsw-alias-border-l1); --ss-edge2:var(--dsw-alias-border-l2);\n  --ss-tint:color-mix(in srgb,var(--ss-ok) 6%,transparent);\n  --ss-active:color-mix(in srgb,var(--ss-ok) 11%,transparent);\n  --ss-ink:color-mix(in srgb,var(--ss-ok) 53%,var(--ss-text));\n  --ss-focus:color-mix(in srgb,var(--ss-ok) 76%,var(--ss-text));\n  --ss-mono:ui-monospace,'Cascadia Mono',Consolas,'SFMono-Regular',monospace;\n  font:inherit; font-size:13px; line-height:1.45; color:var(--ss-text); box-sizing:border-box;\n  pointer-events:auto; -webkit-app-region:no-drag; min-width:0;\n}\n.ss * {box-sizing:border-box; min-width:0}\n.ss :is(button,input,textarea) {font:inherit; color:inherit}\n.ss svg,.ss-trigger svg {flex:none; display:block}\n.ss :is(p,h2,h3,pre,ul,li) {margin:0; padding:0; overflow-wrap:anywhere}\n.ss :is(ul,li) {list-style:none}\n.ss h2 {font-size:16px; font-weight:620; line-height:1.4}\n.ss h3,.ss strong {font-size:13px; font-weight:560}\n.ss .ss-hint,.ss small {font-size:12px; line-height:1.45; color:var(--ss-muted); overflow-wrap:anywhere}\n.ss code,.ss pre,.ss textarea.ss-control {font:12px/1.5 var(--ss-mono); white-space:pre-wrap; overflow-wrap:anywhere; user-select:text}\n.ss :is(.ss-row,.ss-check,.ss-tools,.ss-hgroup,.ss-itemTools,.ss-folderTools,.ss-alias,.ss-itemEnd,.ss-profileMeta,.ss-auth,.ss-quickFoot,.ss-connections,.ss-filters) {display:flex; gap:6px; align-items:center}\n.ss .ss-row,.ss .ss-check {flex-wrap:wrap}\n.ss :is(.ss-field,.ss-stack,.ss-listPane,.ss-locked,.ss-noMatch,.ss-empty) {display:flex; flex-direction:column; gap:10px}\n.ss .ss-field {gap:4px}\n.ss .ss-field>span {font-weight:520; font-size:12px}\n.ss .ss-between,.ss .ss-quickFoot {justify-content:space-between}\n.ss .ss-check {cursor:pointer; font-size:12px}\n.ss .ss-check input {margin:0; width:14px; height:14px; accent-color:var(--ss-focus)}\n.ss button,.ss-trigger {display:inline-flex; align-items:center; justify-content:center; flex:none; gap:5px; min-height:30px; white-space:nowrap; cursor:pointer; border:1px solid var(--ss-edge2); border-radius:7px; padding:0 10px; background:transparent; transition:background-color .12s,color .12s,border-color .12s}\n.ss button:disabled {cursor:not-allowed; opacity:.45}\n.ss button:hover:not(:disabled),.ss-trigger:hover {background:var(--ss-tint); color:var(--ss-ink)}\n.ss :is(.ss-icon,.ss-ghost,.ss-text,.ss-id,.ss-tab,.ss-folder,.ss-entry,.ss-filter,.ss-connect) {border-color:transparent}\n.ss .ss-icon {width:28px; height:28px; min-height:28px; padding:0; color:var(--ss-muted); border-radius:6px}\n.ss .ss-small {font-size:12px; min-height:26px; padding-inline:8px}\n.ss :is(.ss-text,.ss-id) {font-size:12px; color:var(--ss-muted); min-height:23px; padding:0 4px}\n.ss .ss-id {font:11px var(--ss-mono); user-select:text}\n.ss .ss-primary {background:var(--ss-ink); color:var(--ss-bg); border-color:transparent; font-weight:550}\n.ss .ss-primary:hover:not(:disabled) {background:color-mix(in srgb,var(--ss-ink) 80%,var(--ss-text)); color:var(--ss-bg)}\n.ss :is(.ss-bad,.ss-danger) {color:var(--ss-bad)}\n.ss .ss-danger:hover:not(:disabled),.ss .ss-folderTools .ss-icon:last-child:hover:not(:disabled) {color:var(--ss-bad); background:color-mix(in srgb,var(--ss-bad) 8%,transparent)}\n.ss .ss-warn {color:var(--ss-warn)}\n.ss .ss-accent {color:var(--ss-ink)}\n.ss .ss-success {color:var(--ss-ok); font-size:12px}\n.ss .ss-feedback {padding-block:3px}\n.ss .ss-response {position:sticky; top:0; z-index:2; background:var(--ss-bg); padding-block:3px}\n.ss-dialog .ss-response {background:var(--ss-paper); top:-4px}\n.ss .ss-dim {color:var(--ss-muted); overflow-wrap:anywhere}\n.ss .ss-selected,.ss .ss-filter[aria-pressed=true] {background:transparent; color:var(--ss-ink); border-color:transparent; font-weight:600; position:relative}\n.ss :is(.ss-filter[aria-pressed=true],.ss-selected)::after {content:''; position:absolute; height:2px; bottom:0; inset-inline:7px; border-radius:2px; background:var(--ss-ok)}\n/* Keep the ring local to plugin controls, not the terminal's helper textarea.\n   Resolve it again on fields so that an invalid field uses its own color. */\n.ss,.ss-trigger,.ss .ss-control {--ss-focus-ring:0 0 0 2px color-mix(in srgb,var(--ss-focus) 16%,transparent)}\n.ss :is(.ss-btn,.ss-log,summary):focus,.ss-trigger:focus {outline:2px solid transparent; outline-offset:-2px}\n.ss :is(.ss-btn,.ss-log,summary):focus-visible,.ss-trigger:focus-visible {outline-color:var(--ss-focus)}\n.ss :is(.ss-primary,.ss-connect,summary):focus-visible {outline-offset:1px}\n.ss .ss-check input:focus-visible {outline:2px solid var(--ss-focus); outline-offset:2px}\n.ss .ss-control {min-width:0; width:100%; min-height:32px; border:1px solid var(--ss-edge2); border-radius:7px; background:var(--ss-bg); padding:5px 9px; color:var(--ss-text); user-select:text}\n.ss .ss-control:enabled:hover,.ss :where(.ss-choiceBox):hover>.ss-control:enabled {border-color:color-mix(in srgb,var(--ss-focus) 45%,var(--ss-edge2))}\n.ss .ss-control:enabled:is(:focus,[aria-expanded=true]),.ss-trigger[aria-expanded=true] {border-color:var(--ss-focus); box-shadow:var(--ss-focus-ring)}\n.ss .ss-control:focus {outline:1px solid transparent; outline-offset:0}\n.ss .ss-control:focus-visible {outline-color:var(--ss-focus)}\n@media (forced-colors:none) {\n  .ss .ss-control:is(:user-invalid,[aria-invalid=true]:not(:placeholder-shown)) {--ss-focus:var(--ss-bad); border-color:var(--ss-focus)}\n}\n@media (forced-colors:active) {\n  .ss,.ss-trigger,.ss .ss-control {--ss-focus:Highlight; --ss-focus-ring:none}\n}\n.ss .ss-control::placeholder {color:var(--ss-muted); opacity:.78}\n.ss .ss-control::file-selector-button {font:inherit; padding:3px 7px; border:0; outline-color:var(--ss-focus); color:var(--ss-ink); border-radius:4px; background:var(--ss-tint); cursor:pointer}\n.ss .ss-control[type=file] {padding:4px; font-size:12px}\n.ss fieldset {margin:0; padding:0; border:none}\n.ss .ss-grid2,.ss .ss-gridPort {display:grid; grid-template-columns:1fr 1fr; gap:10px}\n.ss .ss-gridPort {grid-template-columns:1fr 86px}\n.ss .ss-card {border-inline-start:2px solid var(--ss-accent); padding:4px 10px}\n.ss .ss-alert {color:var(--ss-bad); font-size:12px; padding:6px 9px; border-radius:6px; background:color-mix(in srgb,var(--ss-bad) 7%,transparent); overflow-wrap:anywhere}\n.ss .ss-progress {display:flex; align-items:center; gap:8px; flex:1; min-height:25px}\n.ss progress {flex:1; max-width:132px; accent-color:var(--ss-accent); height:5px}\n.ss .ss-search {display:flex; align-items:center; position:relative; flex:1; color:var(--ss-muted)}\n.ss .ss-search>svg {position:absolute; inset-inline-start:10px; pointer-events:none}\n.ss .ss-search .ss-control {padding-inline:31px 8px; min-height:30px; font-size:12px}\n.ss .ss-settings {border-block-start:1px solid var(--ss-edge); padding:7px 0 0}\n.ss .ss-settings>summary {display:flex; gap:7px; align-items:center; padding-block:2px; cursor:pointer; list-style:none; font-size:13px; font-weight:530}\n.ss .ss-settings>summary::-webkit-details-marker {display:none}\n.ss .ss-settings>summary>svg:first-child {color:var(--ss-ink)}\n.ss .ss-settings>summary>small {margin-inline-start:auto; font-weight:400}\n.ss .ss-settings>summary>svg:last-child {color:var(--ss-muted); transition:transform .15s}\n.ss .ss-settings[open]>summary {margin-bottom:8px; color:var(--ss-ink)}\n.ss .ss-settings[open]>summary>svg:last-child {transform:rotate(90deg)}\n.ss .ss-settings .ss-stack {gap:8px}\n.ss .ss-settings .ss-card {padding:3px 0 3px 10px; border-color:var(--ss-edge2)}\n.ss .ss-stack>.ss-settings+.ss-settings {margin-top:-3px}\n.ss fieldset>.ss-row:last-child {border-top:1px solid var(--ss-edge); padding-top:11px}\n.ss .ss-submitTools {justify-content:flex-end}\n.ss fieldset>.ss-row:last-child .ss-primary:first-child:not(:last-child) {background:transparent; color:var(--ss-ink); border-color:var(--ss-edge2)}\n.ss fieldset>.ss-row:last-child .ss-primary:first-child:not(:last-child):hover {background:var(--ss-tint)}\n/* Main library */\n.ss-page {container-type:inline-size; width:100%; height:100%; min-height:0; padding:0 clamp(12px,3vw,36px); overflow:auto; background:var(--ss-bg); scrollbar-width:thin}\n.ss-page .ss-shell {max-width:1060px; margin-inline:auto; padding:clamp(15px,3vh,30px) 0 36px}\n.ss .ss-pageHead,.ss .ss-toolbar {display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}\n.ss .ss-pageHead {margin-bottom:16px}\n.ss .ss-pageHead h2 {font-size:20px; font-weight:620; letter-spacing:-.025em; white-space:nowrap; flex:none}\n.ss .ss-hgroup {gap:8px; flex:1}\n.ss .ss-tools {gap:3px}\n.ss .ss-tools .ss-primary {margin-inline-start:5px}\n.ss .ss-divider {height:16px; border-inline-start:1px solid var(--ss-edge); margin-inline:7px}\n.ss .ss-locked {width:min(335px,100%); margin:clamp(30px,14vh,136px) auto; gap:14px}\n.ss .ss-locked>svg {color:var(--ss-ink)}\n.ss .ss-locked h3 {font-size:17px}\n.ss .ss-empty,.ss .ss-noMatch {align-items:center; text-align:center; justify-content:center; gap:10px}\n.ss .ss-noMatch {padding:24px 0}\n.ss .ss-empty {min-height:min(52dvh,490px); padding:32px 0; gap:14px}\n.ss .ss-empty>.ss-row {justify-content:center; gap:8px}\n.ss .ss-empty .ss-ghost {color:var(--ss-muted); margin-top:-7px}\n.ss .ss-emptyArt {width:116px; height:80px; display:grid; place-items:center; border-radius:50%; position:relative; color:var(--ss-ink); background:radial-gradient(ellipse at center,var(--ss-active),transparent 70%)}\n.ss .ss-emptyArt>svg:first-child {stroke-width:1.15; transform:translateX(-7px)}\n.ss .ss-emptyArt>svg:last-child {position:absolute; right:18px; bottom:10px; background:var(--ss-bg); border-radius:5px; color:var(--ss-ok)}\n.ss .ss-toolbar {padding-bottom:10px; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-toolbar .ss-tools {flex:0 1 325px}\n.ss .ss-toolbar .ss-search {margin-inline-end:4px}\n.ss .ss-filters {gap:3px; flex-wrap:wrap}\n.ss .ss-tagChoice {margin-inline-start:6px; max-width:min(180px,42cqi)}\n.ss .ss-tagChoice .ss-choice>label {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden}\n.ss .ss-tagChoice .ss-choiceButton {width:auto; min-height:28px; padding:0 7px; gap:7px; font-size:12px; color:var(--ss-muted)}\n.ss .ss-clipboard {position:sticky; top:0; z-index:1; padding:4px 8px; border-radius:7px; border:1px solid var(--ss-edge); background:var(--ss-bg); color:var(--ss-ink); font-size:12px}\n.ss .ss-clipboard>span {white-space:nowrap; text-overflow:ellipsis; overflow:hidden; flex:1}\n.ss .ss-filter {color:var(--ss-muted); padding:0 9px; min-height:29px; font-size:12px}\n.ss .ss-filter small,.ss .ss-folder small {font-size:11px; font-variant-numeric:tabular-nums; color:inherit; opacity:.75; font-weight:450}\n.ss .ss-connections {flex-wrap:wrap; gap:5px; max-height:106px; overflow:auto; scrollbar-width:thin}\n.ss .ss-live {font-size:12px; min-height:27px; max-width:100%; padding:0 8px; border-radius:7px; gap:6px; border-color:var(--ss-edge)}\n.ss .ss-live>svg {color:var(--ss-muted); transform:rotate(-45deg)}\n.ss .ss-live span {max-width:185px}\n.ss :is(.ss-live span,.ss-alias strong,.ss-address,.ss-folder>span,.ss-path,.ss-tab span),.ss-trigger .ss-current {overflow:hidden; white-space:nowrap; text-overflow:ellipsis}\n/* A single aligned tree, not two competing folder and card panes. */\n.ss .ss-library {--ss-indent:19px; --ss-line:color-mix(in srgb,var(--ss-accent) 14%,var(--ss-edge)); margin:0; padding:0; display:block}\n.ss .ss-children {position:relative}\n.ss .ss-children::before {content:''; position:absolute; left:calc(13px + var(--ss-depth) * var(--ss-indent)); top:0; bottom:5px; width:1px; background:var(--ss-line); pointer-events:none}\n.ss .ss-profile,.ss .ss-folderRow {display:flex; align-items:center; gap:6px; border-radius:7px; padding:0 5px 0 calc(5px + var(--ss-depth) * var(--ss-indent)); position:relative; transition:background .12s}\n.ss .ss-folderRow {min-height:32px; margin-top:2px}\n.ss .ss-profile {height:32px; flex-wrap:nowrap; padding-block:0}\n.ss :is(.ss-folderRow,.ss-profile):is(:hover,:focus-within) {background:var(--ss-tint)}\n.ss .ss-profile[draggable=true] .ss-entry {cursor:grab}\n.ss .ss-profile[draggable=true] .ss-entry:active,.ss .ss-grip:active {cursor:grabbing}\n.ss .ss-grip {min-height:26px; width:15px; padding:0; border:0; color:var(--ss-muted); cursor:grab; margin-inline-end:-4px}\n.ss .ss-grip svg {stroke-width:3}\n.ss :is(.ss-folderRow,.ss-filter)[data-drop=true] {background:var(--ss-active); box-shadow:inset 0 0 0 1px var(--ss-ok); color:var(--ss-ink)}\n.ss .ss-folder,.ss .ss-entry {display:flex; align-items:center; flex:1; justify-content:flex-start; text-align:start; gap:7px; padding:0 2px; border:0; min-height:30px; border-radius:5px}\n.ss .ss-folder {font-weight:570; gap:6px}\n.ss .ss-folder>svg:first-child,.ss .ss-folder>small {color:var(--ss-muted)}\n.ss .ss-folder>svg:nth-child(2) {color:color-mix(in srgb,var(--ss-ok) 76%,var(--ss-text)); fill:var(--ss-active)}\n.ss .ss-folder small {margin-inline-start:1px}\n.ss .ss-entry {height:32px; flex-flow:row nowrap; gap:9px; overflow:hidden}\n.ss .ss-entry:hover:not(:disabled),.ss .ss-folder:hover:not(:disabled) {background:transparent}\n.ss .ss-alias {flex:none; max-width:min(45%,315px); text-align:start; gap:7px; white-space:nowrap}\n.ss .ss-alias strong {font-size:13px; font-weight:600; line-height:18px}\n.ss .ss-hostIcon {position:relative; flex:none; color:var(--ss-muted)}\n.ss .ss-entry:hover .ss-hostIcon {color:var(--ss-ink)}\n.ss .ss-hostIcon .ss-dot {position:absolute; right:-2px; bottom:-1px; box-shadow:0 0 0 1.5px var(--ss-bg)}\n.ss .ss-address {flex:0 1 auto; min-width:0; color:var(--ss-muted); font:12px/17px var(--ss-mono); text-align:left; user-select:text}\n.ss .ss-itemEnd {flex:none; margin-inline-start:auto; gap:4px; color:var(--ss-muted); white-space:nowrap}\n.ss .ss-profile:hover .ss-itemEnd {color:var(--ss-ink)}\n.ss .ss-profileMeta {flex:none; font-size:12px; color:var(--ss-muted); gap:10px; margin-inline-end:7px}\n.ss .ss-auth {width:68px; font-size:12px; gap:5px; white-space:nowrap; overflow:hidden}\n.ss .ss-auth.ss-unsaved {width:auto}\n.ss .ss-path {max-width:95px}\n.ss .ss-itemTools,.ss .ss-folderTools {gap:1px; flex:none}\n.ss .ss-itemTools .ss-icon,.ss .ss-folderTools .ss-icon {width:26px; min-height:26px; height:26px}\n.ss .ss-folderTools .ss-icon {color:var(--ss-muted)}\n.ss .ss-emptyFolder {padding-inline-start:calc(24px + var(--ss-depth) * var(--ss-indent)); padding-bottom:3px}\n.ss .ss-connect {font-size:12px; font-weight:550; min-height:26px; padding:0 8px; margin-inline-start:5px; color:var(--ss-ink); background:transparent}\n.ss .ss-connect:hover:not(:disabled) {color:var(--ss-bg); background:var(--ss-ink)}\n@media (hover:hover) and (pointer:fine) {\n  .ss .ss-folderTools {opacity:0; transition:opacity .1s}\n  .ss .ss-folderRow:is(:hover,:focus-within) .ss-folderTools {opacity:1}\n  .ss .ss-profile:not(:hover,:focus-within) :is(.ss-grip,.ss-itemTools .ss-icon) {opacity:.64}\n}\n/* Dialogs and compact composer selector */\n.ss-trigger {flex:none; height:28px; min-height:28px; padding:0 5px; gap:4px; color:var(--ss-muted); font-size:12px; font-weight:550; border-color:transparent}\n.ss-trigger[aria-expanded=true],.ss-showBoard {background:transparent; color:var(--ss-ink)}\n.ss-current {max-width:96px}\n.ss-dot {display:inline-block; flex:none; width:7px; height:7px; border-radius:50%; background:var(--dsw-alias-state-success-primary)}\n.ss-dot.ss-busy {background:var(--dsw-alias-state-warn-primary)}\n.ss.ss-dialog {position:fixed; inset:0; margin:auto; max-width:none; max-height:calc(100dvh - 56px); width:min(455px,calc(100vw - 24px)); border:1px solid var(--ss-edge); border-radius:14px; background:var(--ss-paper); padding:16px 18px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain; box-shadow:0 16px 64px color-mix(in srgb,var(--ss-ink) 12%,transparent),0 4px 18px color-mix(in srgb,var(--ss-text) 8%,transparent)}\n.ss-dialog[open] {display:flex; flex-direction:column; gap:12px}\n.ss-dialog[open]>* {flex-shrink:0}\n.ss-dialog[open]>.ss-row:first-child svg:not(button svg) {color:var(--ss-ink)}\n.ss-dialog::backdrop {background:color-mix(in srgb,var(--ss-bg) 36%,transparent); backdrop-filter:blur(2px)}\n.ss.ss-dialog.ss-popover {inset:auto; margin:0; width:min(380px,calc(100vw - 20px)); max-height:min(490px,calc(100dvh - 45px)); padding:11px 13px; gap:8px; border-radius:12px}\n.ss-popover h2 {font-size:14px}\n.ss-popover::backdrop {background:transparent; backdrop-filter:none}\n.ss-popover .ss-quickList {min-height:32px; max-height:290px; overflow:auto; overflow-x:hidden; flex-shrink:1; overscroll-behavior:contain; scrollbar-width:thin}\n.ss-popover .ss-library {--ss-indent:11px}\n.ss-popover .ss-folderRow {margin:0; min-height:28px}\n.ss-popover .ss-folder {min-height:28px; font-size:12px}\n.ss-popover .ss-emptyFolder {padding:0}\n.ss-popover .ss-filter {padding:0 7px; min-height:26px}\n.ss-popover .ss-connections {max-height:64px}\n.ss-popover .ss-entry {gap:8px}\n.ss-popover .ss-address {font-size:11px}\n.ss-popover .ss-quickList+.ss-quickFoot {border-top:1px solid var(--ss-edge); padding-top:8px}\n.ss-popover .ss-quickFoot .ss-ghost {color:var(--ss-muted); padding-inline:4px}\n.ss-popover .ss-quickFoot {flex-wrap:wrap}\n/* Names use their intrinsic width; addresses follow them even on a wide page. */\n@container (max-width:820px) {\n  .ss .ss-profileMeta {display:none}\n  .ss .ss-library {--ss-indent:15px}\n  .ss .ss-toolbar .ss-tools {flex:1; min-width:184px}\n}\n@container (max-width:660px) {\n  .ss .ss-entry {gap:7px}\n  .ss .ss-address {font-size:11px}\n  .ss .ss-pageHead {margin-bottom:10px; gap:4px}\n  .ss .ss-pageHead h2 {font-size:17px}\n  .ss .ss-toolbar {gap:6px; padding-bottom:7px}\n  .ss .ss-filter {padding:0 6px}\n}\n@container (max-width:510px) {\n  .ss .ss-tools {flex-wrap:wrap}\n  .ss .ss-pageHead>.ss-tools {width:100%; justify-content:flex-end}\n  .ss .ss-pageHead>.ss-hgroup:only-child {flex:1}\n  .ss .ss-pageHead .ss-plain {margin-inline-start:auto}\n  .ss .ss-pageHead .ss-divider,.ss .ss-itemTools .ss-icon:nth-child(2),.ss .ss-connect svg {display:none}\n  .ss .ss-library {--ss-indent:10px}\n  .ss .ss-connect {margin:0; padding:0 4px}\n  .ss .ss-folderTools {gap:0}\n  .ss .ss-filter {padding-inline:5px}\n}\n@container (max-width:390px) {\n  .ss .ss-profile {gap:3px}\n  .ss .ss-grip {display:none}\n  .ss .ss-profile .ss-entry {gap:5px}\n  .ss .ss-library {--ss-indent:7px}\n  .ss .ss-folderTools .ss-icon {width:23px}\n}\n@media (max-width:570px) {\n  .ss-current {display:none}\n  .ss-trigger {padding:0 3px}\n  .ss .ss-grid2 {gap:7px}\n  .ss.ss-dialog {padding:13px}\n}\n@media (max-width:380px) {\n  .ss .ss-grid2 {grid-template-columns:1fr}\n}\n@media (prefers-reduced-motion:reduce) {\n  .ss *,.ss-trigger {transition:none!important}\n}\n\n.ss .ss-choice>label {font-size:12px; font-weight:520; overflow-wrap:anywhere}\n.ss .ss-choiceBox {position:relative}\n.ss .ss-choice .ss-control,.ss .ss-choiceList {background:var(--ss-bg); color:var(--ss-text); animation:none; transition:none}\n.ss .ss-choiceButton {justify-content:space-between; text-align:start; user-select:none}\n.ss .ss-choiceButton>span {white-space:nowrap; overflow:hidden; text-overflow:ellipsis}\n.ss .ss-choiceBox .ss-control {padding-inline-end:32px}\n.ss .ss-choiceBox button {position:absolute; inset-block:1px; inset-inline-end:1px; width:30px; min-height:0; padding:0; border:0; background:var(--ss-bg); transition:none}\n.ss .ss-choice button>svg {color:var(--ss-ink)}\n.ss .ss-choice button:hover:not(:disabled) {color:var(--ss-text); background:var(--ss-bg)}\n.ss .ss-choiceBox button:hover:not(:disabled) {background:var(--ss-tint)}\n.ss .ss-choiceBox button:focus-visible,.ss .ss-choiceList:focus-visible {outline:2px solid var(--ss-focus); outline-offset:-2px}\n.ss .ss-choice input:disabled {cursor:not-allowed; opacity:.45}\n.ss .ss-choiceList {position:relative; inset:auto; margin:0; width:100%; max-height:248px; padding:4px; border:1px solid color-mix(in srgb,var(--ss-focus) 28%,var(--ss-edge2)); border-radius:9px; box-shadow:0 5px 18px color-mix(in srgb,var(--ss-ink) 12%,transparent); font:inherit; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; pointer-events:auto; user-select:none}\n.ss .ss-choiceList:popover-open {position:fixed; height:auto}\n.ss .ss-choiceList::backdrop {background:transparent; pointer-events:none}\n.ss .ss-choiceOption {display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:30px; padding:5px 8px; border-radius:5px; cursor:pointer; white-space:pre-wrap; overflow-wrap:anywhere}\n.ss .ss-choiceOption[aria-selected=true] {color:var(--ss-ink); font-weight:560}\n.ss .ss-choiceOption>[aria-hidden] {flex:none; color:var(--ss-ok)}\n.ss .ss-choiceOption:hover {background:var(--ss-tint)}\n.ss .ss-choiceOption.ss-cursor {background:var(--ss-active); outline:1px solid var(--ss-focus); outline-offset:-1px}\n.ss .ss-choice:has(.ss-control:focus-visible) .ss-cursor {outline-width:2px; outline-offset:-2px}\n\n/* Tag hues come from validated profile data. Text and focus use theme tokens. */\n.ss .ss-tagDot {display:inline-block; flex:none; width:9px; height:9px; border-radius:50%; forced-color-adjust:none;\n  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ss-text) 21%,transparent)}\n.ss .ss-tagBadges,.ss .ss-tagBadge,.ss .ss-tagMarks,.ss .ss-choiceCaption {display:inline-flex; align-items:center; gap:5px; min-width:0}\n.ss .ss-tagMarks {flex:none; gap:0; padding-inline-start:1px}\n.ss .ss-tagMarks .ss-tagDot+.ss-tagDot {margin-inline-start:-2px; outline:1px solid var(--ss-bg)}\n.ss .ss-choiceCaption {gap:8px; vertical-align:middle}\n.ss .ss-choiceButton .ss-choiceCaption {display:inline-flex}\n.ss .ss-choiceButton .ss-choiceCaption>span:last-child {text-overflow:ellipsis; overflow:hidden; white-space:nowrap}\n.ss .ss-choiceOption .ss-choiceCaption {font-size:12px}\n.ss .ss-tagChoice .ss-choiceButton {height:28px; color:var(--ss-text); padding-inline:9px; min-width:96px}\n.ss .ss-tagChoice .ss-choiceButton:has(.ss-tagMarks) {background:var(--ss-tint)}\n.ss .ss-tagBadges,.ss .ss-tagBadge {max-width:100%; flex:0 1 auto; overflow:hidden; white-space:nowrap; font-size:11px; line-height:17px}\n.ss .ss-tagBadge,.ss .ss-tagChip {border:1px solid color-mix(in srgb,var(--ss-tag-color) 29%,var(--ss-edge));\n  background:color-mix(in srgb,var(--ss-tag-color) 10%,var(--ss-bg)); color:var(--ss-text); border-radius:6px}\n.ss .ss-tagBadge {padding:0 6px; gap:5px}\n.ss .ss-tagBadge .ss-tagDot {width:7px; height:7px}\n.ss .ss-tagBadge [dir],.ss .ss-tagEditor button>[dir] {min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}\n.ss .ss-tagMore {flex:none; color:var(--ss-muted); font-variant-numeric:tabular-nums}\n.ss .ss-entry .ss-tagBadges[data-compact=true] {max-width:24%; flex-shrink:.35}\n.ss .ss-tagBadges[data-compact=true] .ss-tagBadge {border:none; padding:0; background:transparent}\n\n/* Let the tag control sit next to the endpoint instead of adding a fixed\n   address column. Keep a separate, keyboard-accessible action, not a nested button. */\n.ss-page .ss-profile .ss-entry {flex:0 1 auto; min-width:0; max-width:100%}\n.ss .ss-rowTags {flex:0 1 auto; min-height:25px; max-width:min(26%,203px); min-width:26px; padding:2px 4px; gap:4px;\n  border-color:transparent; color:var(--ss-muted); font-size:11.5px; margin-inline-end:auto}\n.ss .ss-rowTags .ss-tagBadge {max-width:90px}\n.ss .ss-rowTags:hover:not(:disabled) {background:var(--ss-active); color:var(--ss-ink)}\n.ss .ss-rowTags:hover .ss-tagBadge {border-color:color-mix(in srgb,var(--ss-tag-color) 55%,var(--ss-edge))}\n.ss .ss-rowTags>span:not(.ss-tagBadges) {overflow:hidden; text-overflow:ellipsis}\n.ss .ss-rowTags:has(>.ss-tagBadges) {min-width:35px}\n.ss .ss-rowTags:has(>svg) {border-style:dashed; border-color:var(--ss-edge); padding-inline:6px}\n@container (max-width:660px) {\n  .ss .ss-rowTags {max-width:70px; gap:0}\n  .ss .ss-rowTags>span:not(.ss-tagBadges),.ss .ss-rowTags .ss-tagBadge [dir] {display:none}\n  .ss .ss-rowTags .ss-tagBadge {border:none; background:transparent; padding:0}\n  .ss .ss-rowTags:has(>svg) {padding:0; border:none}\n}\n@container (max-width:390px) {\n  .ss .ss-rowTags {max-width:42px; padding-inline:2px}\n  .ss .ss-rowTags .ss-tagMore {display:none}\n}\n\n/* One compact picker for the full profile and the row shortcut. */\n.ss.ss-dialog.ss-tagDialog {width:min(398px,calc(100vw - 24px)); padding:14px; gap:10px; max-height:min(530px,calc(100dvh - 24px))}\n.ss .ss-tagEditor {display:flex; flex-direction:column; gap:7px; container:ss-tags / inline-size}\n.ss .ss-tagHead,.ss .ss-tagLine,.ss .ss-tagChips,.ss .ss-tagOptions,.ss .ss-tagChip,.ss .ss-tagPalette,.ss .ss-tagCustom {display:flex; align-items:center; gap:6px}\n.ss .ss-tagHead {justify-content:space-between; font-weight:520; font-size:12px; line-height:18px}\n.ss .ss-tagHead small {font-size:11px; font-weight:400; font-variant-numeric:tabular-nums}\n.ss .ss-tagChips,.ss .ss-tagOptions {flex-wrap:wrap; align-content:flex-start; gap:5px; max-height:121px; overflow:auto; padding:1px; scrollbar-width:thin; overscroll-behavior:contain}\n.ss .ss-tagOptions[data-expanded=true] {max-height:min(208px,30dvh)}\n.ss .ss-tagDialog .ss-tagHead {font-weight:450; color:var(--ss-muted)}\n.ss .ss-tagHead>span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}\n.ss .ss-tagHead>small {flex:none}\n.ss .ss-tagChip {max-width:100%; gap:0; overflow:hidden; border-radius:7px}\n.ss .ss-tagChip[data-editing=true] {border-color:var(--ss-focus); background:var(--ss-active)}\n.ss .ss-tagChip button {min-height:24px; height:24px; background:transparent; border:none; border-radius:5px; font-size:12px; padding:0 4px}\n.ss .ss-tagChip .ss-tagName {flex:0 1 auto; padding-inline-start:8px; font-weight:530; gap:6px}\n.ss .ss-tagChip .ss-tagClear {color:var(--ss-muted); width:22px}\n.ss .ss-tagChip button:hover:not(:disabled) {background:color-mix(in srgb,var(--ss-tag-color) 12%,transparent); color:var(--ss-text)}\n.ss .ss-tagChip .ss-tagClear:hover:not(:disabled) {color:var(--ss-bad)}\n.ss .ss-tagChip[data-editing=true] button {opacity:1}\n.ss .ss-tagText {position:relative; display:flex; align-items:center; flex:1; color:var(--ss-muted)}\n.ss .ss-tagText>svg,.ss .ss-tagText>.ss-tagDot {position:absolute; inset-inline-start:9px; pointer-events:none}\n.ss .ss-tagText>.ss-tagDot {inset-inline-start:11px; width:10px; height:10px}\n.ss .ss-tagText>.ss-control {min-height:31px; padding:4px 30px 4px 30px; font-size:12.5px}\n.ss .ss-tagText>.ss-icon {position:absolute; inset-inline-end:4px; min-height:23px; height:23px; width:23px}\n.ss .ss-tagLine .ss-tagNew {height:31px; color:var(--ss-ink); border-color:var(--ss-edge2); padding:0 9px; gap:4px}\n.ss .ss-tagLine .ss-tagNew:hover:not(:disabled) {border-color:var(--ss-focus)}\n.ss .ss-tagLine .ss-tagAccept {background:var(--ss-active); color:var(--ss-ink)}\n.ss .ss-tagLine .ss-tagAccept:hover:not(:disabled) {background:var(--ss-ink); color:var(--ss-bg)}\n.ss .ss-tagOption,.ss .ss-tagCreate {max-width:100%; min-height:26px; padding:0 7px; font-size:12px; line-height:1.35; border-radius:7px; gap:6px}\n.ss .ss-tagOption {border-color:var(--ss-edge); color:var(--ss-text)}\n.ss .ss-tagOption svg {color:var(--ss-muted)}\n.ss .ss-tagOption:is(:hover,:focus-visible,[data-cursor=true]):not(:disabled) {background:color-mix(in srgb,var(--ss-tag-color) 10%,var(--ss-bg)); border-color:color-mix(in srgb,var(--ss-tag-color) 35%,var(--ss-edge)); color:var(--ss-text)}\n.ss .ss-tagOption[data-cursor=true] {outline:2px solid var(--ss-focus); outline-offset:-2px}\n.ss .ss-tagExpand {align-self:flex-start; color:var(--ss-ink); padding-inline:1px}\n.ss .ss-tagCreate {justify-content:flex-start; color:var(--ss-ink); border:none; background:var(--ss-tint); min-height:30px}\n.ss .ss-tagCreate kbd {margin-inline-start:auto; color:var(--ss-muted); font:inherit}\n.ss .ss-tagEdit {display:grid; gap:7px}\n.ss .ss-tagError {color:var(--ss-bad)}\n.ss .ss-tagPalette {flex-wrap:wrap; gap:5px 9px}\n.ss .ss-tagPresets {display:grid; grid-template-columns:repeat(10,1fr); flex:1 1 236px}\n.ss .ss-tagPresets label {position:relative; display:grid; place-items:center; height:29px; border-radius:6px; cursor:pointer}\n.ss .ss-tagPresets input {position:absolute; inset:0; margin:0; width:100%; height:100%; cursor:pointer; opacity:0}\n.ss .ss-tagPresets .ss-tagDot {width:16px; height:16px; pointer-events:none}\n.ss .ss-tagPresets input:checked+.ss-tagDot {outline:2px solid var(--ss-focus); outline-offset:2px}\n.ss .ss-tagPresets label:hover,.ss .ss-tagCustom:hover {background:var(--ss-tint)}\n.ss .ss-tagCustom {height:28px; padding-inline:7px; border-radius:6px; font-size:12px; white-space:nowrap; cursor:pointer; border:1px solid var(--ss-edge2)}\n.ss .ss-tagCustom input {appearance:none; width:16px; height:16px; margin:0; padding:0; border:none; background:transparent; cursor:pointer}\n.ss .ss-tagCustom input::-webkit-color-swatch-wrapper {padding:0}\n.ss .ss-tagCustom input::-webkit-color-swatch {border:1px solid var(--ss-edge); border-radius:4px}\n.ss .ss-tagCustom input:focus {outline:none; box-shadow:none}\n.ss .ss-tagCustom:is(:focus-within,[data-selected=true]) {border-color:var(--ss-focus); box-shadow:var(--ss-focus-ring)}\n.ss .ss-tagPresets label:has(input:focus-visible) {outline:2px solid var(--ss-focus); outline-offset:-1px}\n@container ss-tags (max-width:255px) {\n  .ss .ss-tagPresets {grid-template-columns:repeat(5,1fr)}\n}\n@media (forced-colors:active) {\n  .ss .ss-tagCustom:focus-within,.ss .ss-tagOption[data-cursor=true],.ss .ss-tagPresets label:has(input:focus-visible) {outline:2px solid Highlight}\n}\n\n/* Group the key library with the page title so it stays visible even before\n   creating the first profile, and keep its label on narrow layouts. */\n.ss .ss-pageHead>.ss-hgroup {flex:1 0 auto; max-width:100%; flex-wrap:wrap}\n.ss .ss-pageHead>.ss-tools {flex-wrap:wrap; margin-inline-start:auto}\n.ss .ss-keyLaunch {margin-inline-start:6px; color:var(--ss-ink); font-weight:540; border-color:var(--ss-edge2)}\n.ss .ss-keyLaunch:hover:not(:disabled) {border-color:var(--ss-focus)}\n@container (max-width:660px) {\n  .ss .ss-keyLaunch {margin-inline-start:auto; padding-inline:8px; font-size:12px}\n  .ss .ss-pageHead>.ss-tools {justify-content:flex-end}\n}\n\n.ss.ss-dialog:has(>.ss-keyManager) {width:min(506px,calc(100vw - 24px))}\n.ss .ss-keyManager {container:ss-keys / inline-size}\n.ss .ss-keyManager .ss-search {flex:auto}\n.ss .ss-keyManager .ss-noMatch {color:var(--ss-muted)}\n.ss .ss-keyList,.ss .ss-keyLinks {overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}\n.ss .ss-keyList {max-height:min(47dvh,410px); border-top:1px solid var(--ss-edge)}\n.ss .ss-keyRow {padding:9px 0; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-keyLine,.ss .ss-keyLinks li {display:flex; align-items:center; gap:6px}\n.ss .ss-keyLine>svg {color:var(--ss-ink); margin-inline:3px}\n.ss .ss-keyMeta {display:flex; flex-direction:column; flex:1; gap:1px}\n.ss .ss-keyCount {font-variant-numeric:tabular-nums; margin-inline-end:3px}\n.ss .ss-keyLine>span:last-child {display:flex}\n.ss .ss-keyLine>span:last-child .ss-icon:hover:not(:disabled) {color:var(--ss-bad)}\n.ss .ss-keyLinks {max-height:min(24dvh,165px); border-inline-start:2px solid var(--ss-edge2); padding-inline-start:9px}\n.ss .ss-keyLinks li {gap:4px 7px; padding-block:3px; flex-wrap:wrap; color:var(--ss-muted); font-size:12px}\n.ss .ss-keyLinks li span {color:var(--ss-text); flex:1 1 110px}\n.ss .ss-keyLinks code {font-size:11.5px; overflow-wrap:anywhere}\n.ss .ss-keyRow .ss-keyLinks,.ss .ss-keyRow .ss-hint {margin:6px 4px 0 28px}\n.ss .ss-keyManager .ss-check,.ss .ss-keyLogin .ss-check {display:grid; grid-template-columns:14px 1fr; align-items:start}\n.ss .ss-keyManager .ss-check input,.ss .ss-keyLogin .ss-check input {margin-top:2px}\n.ss .ss-keyLogin .ss-check+.ss-check {margin-top:-3px}\n@container ss-keys (max-width:335px) {\n  .ss .ss-keyLine {display:grid; grid-template-columns:1fr auto auto; gap:3px}\n  .ss .ss-keyLine>svg {display:none}\n  .ss .ss-keyCount {grid-area:2 / 1 / 3 / -1; justify-self:start; padding:0}\n  .ss .ss-keyRow .ss-keyLinks,.ss .ss-keyRow .ss-hint {margin-inline:0}\n  .ss .ss-keyManager>.ss-row {gap:6px; align-items:stretch}\n}\n\n/* DSH owns the pane, title, fullscreen and floating chrome. */\n.ss.ss-workbench {display:flex; flex-direction:column; height:100%; width:100%; flex:1; min-height:0; overflow:hidden; background:var(--ss-bg); color:var(--ss-text); container:ss-workbench / inline-size; padding:0 7px 5px; user-select:none}\n.ss-workbench :is(.ss-consoleBar,.ss-paneHead,.ss-modeBar,.ss-tabs,.ss-target,.ss-command,.ss-statusLine,.ss-blankBar) {display:flex; align-items:center; gap:5px; flex:none}\n.ss-workbench .ss-consoleBar {min-height:35px; border-block-end:1px solid var(--ss-edge); padding-inline:2px}\n.ss-workbench .ss-tabs {flex:1; overflow-x:auto; gap:2px; scrollbar-width:thin; overscroll-behavior-x:contain}\n.ss-workbench .ss-tabsLabel {color:var(--ss-muted); font-size:12px; font-weight:550; padding:0 7px}\n.ss-workbench .ss-tab {font-size:12px; border-radius:5px 5px 0 0; border:0; border-bottom:2px solid transparent; line-height:1.3; padding-inline:8px; max-width:162px; min-height:30px; color:var(--ss-muted)}\n.ss-workbench .ss-tab[aria-pressed=true] {color:var(--ss-ink); font-weight:570; border-bottom-color:var(--ss-ok)}\n.ss-workbench .ss-icon {height:26px; min-height:26px; width:26px; padding:0; border:none; border-radius:5px}\n.ss-workbench .ss-tools {gap:0; flex:none}\n.ss-workbench .ss-tools>.ss-icon:first-child {color:var(--ss-ink)}\n.ss-workbench .ss-panes {display:grid; flex:1; min-height:0; grid-template: minmax(0,1fr) / minmax(0,1fr); overflow:auto; scrollbar-width:thin}\n.ss-workbench .ss-panes.ss-rows {--ss-min-pane:216px;\n  grid-template-rows:clamp(var(--ss-min-pane),calc(var(--ss-ratio) - 3px),calc(100% - var(--ss-min-pane) - 6px)) 6px minmax(var(--ss-min-pane),1fr)}\n.ss-workbench .ss-panes.ss-columns {grid-template-columns:clamp(200px,calc(var(--ss-ratio) - 3px),calc(100% - 206px)) 6px minmax(200px,1fr)}\n.ss-workbench .ss-sash {display:grid; place-items:center; touch-action:none; position:relative; z-index:1}\n.ss-workbench .ss-sash::before {content:''; background:var(--ss-edge2); width:100%; height:1px}\n.ss-workbench .ss-rows>.ss-sash {cursor:row-resize}\n.ss-workbench .ss-columns>.ss-sash {cursor:col-resize}\n.ss-workbench .ss-columns>.ss-sash::before {width:1px; height:100%}\n.ss-workbench .ss-sash:is(:hover,:active,:focus-visible)::before {background:var(--ss-focus); min-height:3px; min-width:3px}\n.ss-workbench .ss-sash:focus-visible {outline:1px solid var(--ss-focus); outline-offset:-2px}\n.ss-workbench .ss-pane {display:flex; flex-direction:column; min-height:0; overflow:auto; scrollbar-width:thin; padding:0 3px; container:ss-pane / inline-size; position:relative}\n.ss-workbench .ss-paneHead {min-height:32px; gap:1px; flex-wrap:wrap; padding-inline:3px 0; border-top:2px solid transparent}\n.ss-workbench .ss-split .ss-currentPane .ss-paneHead {border-top-color:var(--ss-ok)}\n.ss-workbench .ss-target {flex:1; padding:0 3px; gap:6px; overflow:hidden; min-width:70px; font:12px/1.45 var(--ss-mono)}\n.ss-workbench .ss-target>span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap; user-select:text}\n.ss-workbench .ss-target b {color:var(--ss-ink); font-weight:550; flex:none}\n.ss-workbench .ss-tabBody {display:flex; flex-direction:column; height:100%; min-height:175px; gap:3px}\n.ss-workbench .ss-tabBody>.ss-progress,.ss-workbench>.ss-progress {flex:none; min-height:22px}\n.ss-workbench .ss-modeBar {gap:2px; padding-block-end:3px; border-bottom:1px solid var(--ss-edge); flex-wrap:wrap}\n.ss-workbench .ss-modeBar .ss-filter {padding:0 7px; min-height:25px; border-radius:4px}\n.ss-workbench .ss-modeBar .ss-filter[aria-pressed=true] {color:var(--ss-ink)}\n.ss-workbench .ss-modeBar .ss-icon {margin-inline-start:auto}\n.ss-workbench .ss-confirm {display:flex; flex:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px; padding:6px; border-bottom:1px solid var(--ss-edge)}\n.ss-workbench .ss-confirm>.ss-row {margin-inline-start:auto}\n.ss-workbench :is(.ss-portView,.ss-logbox,.lssh-pty) {position:relative; flex:1; width:100%; min-height:62px; overflow:hidden; background:var(--ss-bg); color:var(--ss-text); user-select:text}\n.ss-workbench .ss-portView {padding:4px 2px 8px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}\n.ss-workbench .ss-recovery {padding:5px 4px; gap:5px; max-height:52%; overflow:auto; scrollbar-width:thin}\n.ss-workbench .ss-recovery>* {flex:none}\n.ss-workbench .ss-logArea {display:flex; flex-direction:column; flex:1; min-height:62px}\n.ss-workbench .ss-logArea.ss-withCommand {min-height:calc(62px + 22px + 32px)}\n.ss-workbench .ss-logbox>.ss-icon {position:absolute; right:6px; top:4px; background:var(--ss-bg); z-index:1}\n.ss-workbench .ss-log {height:100%; width:100%; overflow:auto; padding:6px 32px 6px 6px; overscroll-behavior:contain; scrollbar-width:thin; user-select:text; font-size:13px; line-height:1.5}\n.ss-workbench .ss-commandGrip {display:flex; flex:none; height:22px; align-items:center; gap:6px; cursor:ns-resize; touch-action:none; outline:none}\n.ss-workbench .ss-commandGrip::before,.ss-workbench .ss-commandGrip::after {content:''; flex:1; height:1px; background:var(--ss-edge)}\n.ss-workbench .ss-commandGrip>span {display:grid; place-content:center; pointer-events:none; width:44px; height:14px; border-radius:8px; color:var(--ss-ink);\n  background:var(--ss-tint); border:1px solid var(--ss-edge2); transition:background-color .12s,border-color .12s}\n.ss-workbench .ss-commandGrip svg {transform:rotate(90deg); stroke-width:3}\n.ss-workbench .ss-commandGrip:is(:hover,:active,:focus-visible)>span {border-color:var(--ss-focus); background:var(--ss-active)}\n.ss-workbench .ss-commandGrip:focus-visible>span {outline:2px solid var(--ss-focus); outline-offset:1px}\n/* Let flex shrink the row even before ResizeObserver reports a smaller pane. */\n.ss-workbench .ss-command {flex:0 1 auto; min-height:32px; gap:6px; align-items:flex-end}\n.ss-workbench .ss-command textarea {flex:1; height:100%; min-height:32px; resize:none; overflow:auto; scrollbar-width:thin; padding:6px 8px}\n.ss-workbench .ss-command button {font-size:12px; padding-inline:8px; height:32px}\n.ss-workbench .ss-command button:disabled {color:var(--ss-ink); border-color:var(--ss-edge2); background:transparent; opacity:.8}\n.ss-workbench .ss-statusLine {flex-wrap:wrap; justify-content:space-between; border-top:1px solid var(--ss-edge); padding:4px; color:var(--ss-muted); font-size:11px; font-variant-numeric:tabular-nums}\n.ss-workbench .ss-statusLine>span:first-child {font-family:var(--ss-mono); user-select:text}\n.ss-workbench .ss-blankBar {justify-content:flex-end; height:26px}\n.ss .ss-picker {display:flex; flex-direction:column; gap:8px; padding:6px 3px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}\n.ss-dialog .ss-picker {max-height:min(65dvh,530px)}\n.ss .ss-picker>* {flex:none}\n.ss .ss-picker .ss-library {--ss-indent:10px}\n.ss .ss-picker .ss-search {flex:none}\n@container ss-workbench (max-width:352px) {\n  .ss-workbench .ss-panes.ss-rows {--ss-min-pane:240px}\n}\n@container ss-pane (max-width:345px) {\n  .ss-workbench .ss-modeBar .ss-filter {padding-inline:5px; font-size:11.5px}\n  .ss-workbench .ss-command button svg,.ss-workbench .ss-filters button svg {display:none}\n  .ss-workbench .ss-statusLine>span:nth-child(2) {display:none}\n  .ss-workbench .ss-target {min-width:100%; min-height:24px}\n  .ss-workbench .ss-paneHead {justify-content:flex-end}\n  .ss-workbench .ss-picker .ss-filter {padding-inline:4px}\n}\n@container ss-pane (max-width:245px) {\n  .ss-workbench .ss-modeBar .ss-filter {padding-inline:3px; font-size:11px}\n  .ss-workbench .ss-statusLine>span:last-child {display:none}\n  .ss-workbench .ss-paneHead {gap:0}\n  .ss-workbench .ss-command button {padding-inline:6px}\n  .ss-workbench .ss-picker .ss-library {--ss-indent:6px}\n  .ss-workbench .ss-picker :is(.ss-entry,.ss-alias) {gap:4px}\n}\n\n/* One surface for the port list and editor. The containing sidebar owns scrolling. */\n.ss .ss-ports {container:ss-ports / inline-size; width:100%; font-size:12px; overflow-wrap:anywhere}\n.ss .ss-portPanel {background:var(--ss-bg)}\n.ss .ss-ports .ss-hint {padding-block-start:4px}\n.ss .ss-ports :is(button,input) {transition:none}\n.ss .ss-ports .ss-icon {width:24px; height:24px; min-height:24px; border-radius:4px}\n.ss .ss-ports .ss-portAdd {display:flex; justify-content:flex-start; width:100%; min-height:30px; padding:3px;\n  border-color:transparent; border-radius:0; color:var(--ss-ink); white-space:normal; text-align:start}\n.ss .ss-portTable,.ss .ss-portTable :is(thead,tbody) {display:block; margin:0; width:100%; border:none; font:inherit; color:inherit}\n.ss .ss-portLine {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(145px,1.15fr) 50px;\n  gap:7px; align-items:center; min-height:31px; padding:2px 3px; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-portLine :is(th,td),.ss .ss-portError td {padding:0; border:0; text-align:start; font-weight:400; background:transparent}\n.ss .ss-portTable thead .ss-portLine {min-height:26px; color:var(--ss-muted)}\n.ss .ss-portLine th {font-weight:520}\n.ss .ss-portTable tbody .ss-portLine:is(:hover,:focus-within) {background:var(--ss-tint)}\n.ss .ss-portLine:has(+.ss-portError) {border-bottom-color:transparent}\n.ss .ss-portError:not(:has(+.ss-portError)) {border-bottom:1px solid var(--ss-edge)}\n.ss .ss-portTarget code>span {color:var(--ss-muted)}\n.ss .ss-portTarget b {font-weight:600}\n.ss .ss-portMeta {display:grid; grid-template-columns:1.15fr 1fr; align-items:center; gap:5px; color:var(--ss-muted)}\n.ss .ss-portPhase,.ss .ss-portTools,.ss .ss-portError div {display:flex; align-items:center; gap:5px}\n.ss .ss-portPhase i {flex:none; width:7px; height:7px; border:1px solid currentColor; border-radius:50%}\n.ss .ss-portPhase[data-phase=listening] i {background:var(--ss-ok); border-color:var(--ss-ok)}\n.ss .ss-portPhase:is([data-phase=starting],[data-phase=stopping],[data-phase=pending]) i {background:var(--ss-warn); border-color:var(--ss-warn)}\n.ss .ss-portTools {justify-content:flex-end; gap:1px}\n.ss .ss-portError,.ss .ss-portError td {display:block}\n.ss .ss-portError div {color:var(--ss-warn); padding:3px; align-items:baseline}\n.ss .ss-portError svg {align-self:flex-start; margin-top:2px}\n\n/* Remote port first: entering just that number uses IPv4 loopback and an assigned port. */\n.ss .ss-portEdit {padding-block:6px; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-portBtns {display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:4px; padding-top:5px}\n.ss .ss-portBtns .ss-btn {min-height:26px; padding-inline:8px; border-radius:5px; white-space:normal; max-width:100%}\n.ss .ss-portFields {display:grid; grid-template-columns:1fr .95fr minmax(108px,1.35fr); align-items:end; gap:6px}\n.ss .ss-ports .ss-field {gap:3px}\n.ss .ss-ports .ss-field>:is(span,label):first-child {font-weight:500; color:var(--ss-muted)}\n.ss .ss-portFields .ss-control {font:12px/1.4 var(--ss-mono); padding:3px 6px; border-radius:5px; min-height:27px; gap:3px}\n.ss .ss-portSaved {display:grid; grid-template-columns:minmax(0,1fr) 114px; align-items:end; gap:6px;\n  padding-block:4px; border-block-end:1px solid var(--ss-edge)}\n.ss .ss-portOptions {display:flex; gap:4px; align-items:end; justify-content:space-between}\n.ss .ss-portOptions .ss-icon {margin-bottom:2px}\n.ss .ss-ports .ss-portAuto {flex:1; align-items:center; cursor:pointer}\n.ss .ss-portAuto input {appearance:none; padding:0; width:27px; height:15px; border:1px solid var(--ss-muted);\n  background:transparent; border-radius:10px; cursor:pointer; margin:6px 0; flex:none}\n.ss .ss-portAuto input:enabled:hover,.ss .ss-portAuto input:checked {border-color:var(--ss-focus)}\n.ss .ss-portAuto input:checked {background:var(--ss-focus)}\n.ss .ss-portAuto input::before {content:''; display:block; width:9px; height:9px; margin:2px; background:var(--ss-muted); border-radius:50%}\n.ss .ss-portAuto input:checked::before {margin-inline-start:14px; background:var(--ss-bg)}\n.ss .ss-portAuto input:focus-visible {outline:2px solid var(--ss-focus); outline-offset:2px}\n@media (forced-colors:active) {\n  .ss .ss-portAuto input {appearance:auto}\n  .ss .ss-portAuto input::before {display:none}\n}\n@container ss-ports (min-width:535px) {\n  .ss .ss-portEdit fieldset {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; column-gap:8px}\n  .ss .ss-portEdit .ss-hint {grid-column:1/-1; grid-row:2}\n}\n@container ss-ports (max-width:459px) {\n  .ss .ss-portLine {grid-template-columns:1fr 1fr minmax(73px,.6fr) 49px; gap:5px}\n  .ss .ss-portMeta {grid-template-columns:1fr; gap:0}\n  .ss .ss-portTable th.ss-portMeta span+span {display:none}\n}\n@container ss-ports (min-width:390px) {\n  /* Keep the labels available to assistive technology on every editable row. */\n  .ss .ss-portSaved+.ss-portSaved .ss-field>:is(span,label):first-child {\n    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}\n}\n@container ss-ports (max-width:389px) {\n  .ss .ss-portSaved {grid-template-columns:1fr; gap:2px}\n  .ss .ss-ports .ss-portAuto {flex:none; max-width:100%; flex-direction:row-reverse; gap:6px}\n  .ss .ss-portOptions {align-items:center}\n}\n@container ss-ports (width < 380px) {\n  .ss .ss-portLine {grid-template-columns:1fr 1fr; gap:0 6px; padding-block:4px}\n  .ss .ss-portTable th:is(.ss-portMeta,.ss-portTools) {display:none}\n  .ss .ss-portMeta {display:flex; gap:0 8px; flex-wrap:wrap}\n}\n@container ss-ports (240px <= width < 380px) {\n  .ss .ss-portLine td.ss-portMeta {grid-area:2/1/3/-1; padding-inline-end:54px}\n  .ss .ss-portLine td.ss-portTools {grid-area:2/2; justify-self:end}\n}\n@container ss-ports (max-width:279px) {\n  .ss .ss-portFields {grid-template-columns:1fr 1fr}\n  .ss .ss-portFields .ss-field:last-child {grid-column:1/-1}\n}\n@container ss-ports (width < 240px) {\n  .ss .ss-portTable thead {display:none}\n  .ss .ss-portLine {grid-template-columns:1fr auto}\n  .ss .ss-portLine td[data-label] {grid-column:1/-1; display:flex; flex-wrap:wrap; gap:0 8px; justify-content:space-between}\n  .ss .ss-portLine td[data-label]::before {content:attr(data-label); color:var(--ss-muted)}\n}\n@container ss-ports (max-width:168px) {\n  .ss .ss-portFields {grid-template-columns:1fr}\n  .ss .ss-portOptions {flex-wrap:wrap}\n}\n\n/**\n * Copyright (c) 2014 The xterm.js authors. All rights reserved.\n * Copyright (c) 2012-2013, Christopher Jeffrey (MIT License)\n * https://github.com/chjj/term.js\n * @license MIT\n *\n * Permission is hereby granted, free of charge, to any person obtaining a copy\n * of this software and associated documentation files (the \"Software\"), to deal\n * in the Software without restriction, including without limitation the rights\n * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n * copies of the Software, and to permit persons to whom the Software is\n * furnished to do so, subject to the following conditions:\n *\n * The above copyright notice and this permission notice shall be included in\n * all copies or substantial portions of the Software.\n *\n * THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n * THE SOFTWARE.\n *\n * Originally forked from (with the author's permission):\n *   Fabrice Bellard's javascript vt100 for jslinux:\n *   http://bellard.org/jslinux/\n *   Copyright (c) 2011 Fabrice Bellard\n *   The original design remains. The terminal itself\n *   has been extended to include xterm CSI codes, among\n *   other features.\n */\n\n/**\n *  Default styles for xterm.js\n */\n\n.lssh-pty .xterm {\n    cursor: text;\n    position: relative;\n    user-select: none;\n    -ms-user-select: none;\n    -webkit-user-select: none;\n}\n\n.lssh-pty .xterm.focus,\n.lssh-pty .xterm:focus {\n    outline: none;\n}\n\n.lssh-pty .xterm .xterm-helpers {\n    position: absolute;\n    top: 0;\n    /**\n     * The z-index of the helpers must be higher than the canvases in order for\n     * IMEs to appear on top.\n     */\n    z-index: 5;\n}\n\n.lssh-pty .xterm .xterm-helper-textarea {\n    padding: 0;\n    border: 0;\n    margin: 0;\n    /* Move textarea out of the screen to the far left, so that the cursor is not visible */\n    position: absolute;\n    opacity: 0;\n    left: -9999em;\n    top: 0;\n    width: 0;\n    height: 0;\n    z-index: -5;\n    /** Prevent wrapping so the IME appears against the textarea at the correct position */\n    white-space: nowrap;\n    overflow: hidden;\n    resize: none;\n}\n\n.lssh-pty .xterm .composition-view {\n    /* TODO: Composition position got messed up somewhere */\n    background: var(--dsw-alias-bg-base);\n    color: var(--dsw-alias-label-primary);\n    display: none;\n    position: absolute;\n    white-space: nowrap;\n    z-index: 1;\n}\n\n.lssh-pty .xterm .composition-view.active {\n    display: block;\n}\n\n.lssh-pty .xterm .xterm-viewport {\n    /* On OS X this is required in order for the scroll bar to appear fully opaque */\n    background-color: var(--dsw-alias-bg-base);\n    overflow-y: scroll;\n    cursor: default;\n    position: absolute;\n    right: 0;\n    left: 0;\n    top: 0;\n    bottom: 0;\n}\n\n.lssh-pty .xterm .xterm-screen {\n    position: relative;\n}\n\n.lssh-pty .xterm .xterm-screen canvas {\n    position: absolute;\n    left: 0;\n    top: 0;\n}\n\n.lssh-pty .xterm-char-measure-element {\n    display: inline-block;\n    visibility: hidden;\n    position: absolute;\n    top: 0;\n    left: -9999em;\n    line-height: normal;\n}\n\n.lssh-pty .xterm.enable-mouse-events {\n    /* When mouse events are enabled (eg. tmux), revert to the standard pointer cursor */\n    cursor: default;\n}\n\n.lssh-pty .xterm.xterm-cursor-pointer,\n.lssh-pty .xterm .xterm-cursor-pointer {\n    cursor: pointer;\n}\n\n.lssh-pty .xterm.column-select.focus {\n    /* Column selection mode */\n    cursor: crosshair;\n}\n\n.lssh-pty .xterm .xterm-accessibility:not(.debug),\n.lssh-pty .xterm .xterm-message {\n    position: absolute;\n    left: 0;\n    top: 0;\n    bottom: 0;\n    right: 0;\n    z-index: 10;\n    color: transparent;\n    pointer-events: none;\n}\n\n.lssh-pty .xterm .xterm-accessibility-tree:not(.debug) *::selection {\n  color: transparent;\n}\n\n.lssh-pty .xterm .xterm-accessibility-tree {\n  font-family: monospace;\n  user-select: text;\n  white-space: pre;\n}\n\n.lssh-pty .xterm .xterm-accessibility-tree > div {\n  transform-origin: left;\n  width: fit-content;\n}\n\n.lssh-pty .xterm .live-region {\n    position: absolute;\n    left: -9999px;\n    width: 1px;\n    height: 1px;\n    overflow: hidden;\n}\n\n.lssh-pty .xterm-dim {\n    /* Dim should not apply to background, so the opacity of the foreground color is applied\n     * explicitly in the generated class and reset to 1 here */\n    opacity: 1 !important;\n}\n\n.lssh-pty .xterm-underline-1 { text-decoration: underline; }\n.lssh-pty .xterm-underline-2 { text-decoration: double underline; }\n.lssh-pty .xterm-underline-3 { text-decoration: wavy underline; }\n.lssh-pty .xterm-underline-4 { text-decoration: dotted underline; }\n.lssh-pty .xterm-underline-5 { text-decoration: dashed underline; }\n\n.lssh-pty .xterm-overline {\n    text-decoration: overline;\n}\n\n.lssh-pty .xterm-overline.xterm-underline-1 { text-decoration: overline underline; }\n.lssh-pty .xterm-overline.xterm-underline-2 { text-decoration: overline double underline; }\n.lssh-pty .xterm-overline.xterm-underline-3 { text-decoration: overline wavy underline; }\n.lssh-pty .xterm-overline.xterm-underline-4 { text-decoration: overline dotted underline; }\n.lssh-pty .xterm-overline.xterm-underline-5 { text-decoration: overline dashed underline; }\n\n.lssh-pty .xterm-strikethrough {\n    text-decoration: line-through;\n}\n\n.lssh-pty .xterm-screen .xterm-decoration-container .xterm-decoration {\n\tz-index: 6;\n\tposition: absolute;\n}\n\n.lssh-pty .xterm-screen .xterm-decoration-container .xterm-decoration.xterm-decoration-top-layer {\n\tz-index: 7;\n}\n\n.lssh-pty .xterm-decoration-overview-ruler {\n    z-index: 8;\n    position: absolute;\n    top: 0;\n    right: 0;\n    pointer-events: none;\n}\n\n.lssh-pty .xterm-decoration-top {\n    z-index: 2;\n    position: relative;\n}\n\n\n\n/* Derived from vs/base/browser/ui/scrollbar/media/scrollbar.css */\n\n/* xterm.js customization: Override xterm's cursor style */\n.lssh-pty .xterm .xterm-scrollable-element > .scrollbar {\n    cursor: default;\n}\n\n/* Arrows */\n.lssh-pty .xterm .xterm-scrollable-element > .scrollbar > .scra {\n\tcursor: pointer;\n\tfont-size: 11px !important;\n}\n\n.lssh-pty .xterm .xterm-scrollable-element > .visible {\n\topacity: 1;\n\n\t/* Background rule added for IE9 - to allow clicks on dom node */\n\tbackground:transparent;\n\n\ttransition: opacity 100ms linear;\n\t/* In front of peek view */\n\tz-index: 11;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .invisible {\n\topacity: 0;\n\tpointer-events: none;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .invisible.fade {\n\ttransition: opacity 800ms linear;\n}\n\n/* Scrollable Content Inset Shadow */\n.lssh-pty .xterm .xterm-scrollable-element > .shadow {\n\tposition: absolute;\n\tdisplay: none;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.top {\n\tdisplay: block;\n\ttop: 0;\n\tleft: 3px;\n\theight: 3px;\n\twidth: 100%;\n\tbox-shadow: var(--dsw-alias-border-l2) 0 6px 6px -6px inset;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.left {\n\tdisplay: block;\n\ttop: 3px;\n\tleft: 0;\n\theight: 100%;\n\twidth: 3px;\n\tbox-shadow: var(--dsw-alias-border-l2) 6px 0 6px -6px inset;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.top-left-corner {\n\tdisplay: block;\n\ttop: 0;\n\tleft: 0;\n\theight: 3px;\n\twidth: 3px;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.top.left {\n\tbox-shadow: var(--dsw-alias-border-l2) 6px 0 6px -6px inset;\n}\n\n/* Local: contain the viewport and override generic form/editor sizing. */\n.lssh-pty {\n    position: relative;\n    isolation: isolate;\n    min-width: 0;\n    min-height: 0;\n    overflow: hidden;\n    overscroll-behavior: contain;\n    background: var(--dsw-alias-bg-base);\n    color: var(--dsw-alias-label-primary);\n}\n.lssh-pty .xterm { height: 100%; direction: ltr; text-align: left; letter-spacing: normal; }\n.lssh-pty .xterm .xterm-helpers textarea.xterm-helper-textarea {\n    min-width: 0; min-height: 0; max-height: none;\n    padding: 0; margin: 0; border: 0; border-radius: 0;\n    outline: none; resize: none; opacity: 0;\n    background: transparent; color: transparent;\n    white-space: nowrap; overflow: hidden; overflow-wrap: normal;\n}\n.lssh-pty .xterm .xterm-rows { white-space: pre; overflow-wrap: normal; word-break: normal; }\n.lssh-pty .xterm .xterm-char-measure-element { white-space: pre; }\n"
+const css = "/* Theme surfaces are shared with DSH. No separate pane, muted card fills or zebra rows. */\n.ss,.ss-trigger {\n  --ss-bg:var(--dsw-alias-bg-base); --ss-paper:var(--ss-bg);\n  --ss-text:var(--dsw-alias-label-primary); --ss-muted:var(--dsw-alias-label-secondary);\n  --ss-accent:var(--dsw-alias-brand-primary); --ss-ok:var(--dsw-alias-state-success-primary);\n  --ss-warn:var(--dsw-alias-state-warn-primary); --ss-bad:var(--dsw-alias-state-error-primary);\n  --ss-edge:var(--dsw-alias-border-l1); --ss-edge2:var(--dsw-alias-border-l2);\n  --ss-tint:color-mix(in srgb,var(--ss-ok) 6%,transparent);\n  --ss-active:color-mix(in srgb,var(--ss-ok) 11%,transparent);\n  --ss-ink:color-mix(in srgb,var(--ss-ok) 53%,var(--ss-text));\n  --ss-focus:color-mix(in srgb,var(--ss-ok) 76%,var(--ss-text));\n  --ss-mono:ui-monospace,'Cascadia Mono',Consolas,'SFMono-Regular',monospace;\n  font:inherit; font-size:13px; line-height:1.45; color:var(--ss-text); box-sizing:border-box;\n  pointer-events:auto; -webkit-app-region:no-drag; min-width:0;\n}\n.ss * {box-sizing:border-box; min-width:0}\n.ss :is(button,input,textarea) {font:inherit; color:inherit}\n.ss svg,.ss-trigger svg {flex:none; display:block}\n.ss :is(p,h2,h3,pre,ul,li) {margin:0; padding:0; overflow-wrap:anywhere}\n.ss :is(ul,li) {list-style:none}\n.ss h2 {font-size:16px; font-weight:620; line-height:1.4}\n.ss h3,.ss strong {font-size:13px; font-weight:560}\n.ss .ss-hint,.ss small {font-size:12px; line-height:1.45; color:var(--ss-muted); overflow-wrap:anywhere}\n.ss code,.ss pre,.ss textarea.ss-control {font:12px/1.5 var(--ss-mono); white-space:pre-wrap; overflow-wrap:anywhere; user-select:text}\n.ss :is(.ss-row,.ss-check,.ss-tools,.ss-hgroup,.ss-itemTools,.ss-folderTools,.ss-alias,.ss-itemEnd,.ss-profileMeta,.ss-auth,.ss-quickFoot,.ss-connections,.ss-filters) {display:flex; gap:6px; align-items:center}\n.ss .ss-row,.ss .ss-check {flex-wrap:wrap}\n.ss :is(.ss-field,.ss-stack,.ss-listPane,.ss-locked,.ss-noMatch,.ss-empty) {display:flex; flex-direction:column; gap:10px}\n.ss .ss-field {gap:4px}\n.ss .ss-field>span {font-weight:520; font-size:12px}\n.ss .ss-between,.ss .ss-quickFoot {justify-content:space-between}\n.ss .ss-check {cursor:pointer; font-size:12px}\n.ss .ss-check input {margin:0; width:14px; height:14px; accent-color:var(--ss-focus)}\n.ss button,.ss-trigger {display:inline-flex; align-items:center; justify-content:center; flex:none; gap:5px; min-height:30px; white-space:nowrap; cursor:pointer; border:1px solid var(--ss-edge2); border-radius:7px; padding:0 10px; background:transparent; transition:background-color .12s,color .12s,border-color .12s}\n.ss button:disabled {cursor:not-allowed; opacity:.45}\n.ss button:hover:not(:disabled),.ss-trigger:hover {background:var(--ss-tint); color:var(--ss-ink)}\n.ss :is(.ss-icon,.ss-ghost,.ss-text,.ss-id,.ss-tab,.ss-folder,.ss-entry,.ss-filter,.ss-connect) {border-color:transparent}\n.ss .ss-icon {width:28px; height:28px; min-height:28px; padding:0; color:var(--ss-muted); border-radius:6px}\n.ss .ss-small {font-size:12px; min-height:26px; padding-inline:8px}\n.ss :is(.ss-text,.ss-id) {font-size:12px; color:var(--ss-muted); min-height:23px; padding:0 4px}\n.ss .ss-id {font:11px var(--ss-mono); user-select:text}\n.ss .ss-primary {background:var(--ss-ink); color:var(--ss-bg); border-color:transparent; font-weight:550}\n.ss .ss-primary:hover:not(:disabled) {background:color-mix(in srgb,var(--ss-ink) 80%,var(--ss-text)); color:var(--ss-bg)}\n.ss :is(.ss-bad,.ss-danger) {color:var(--ss-bad)}\n.ss .ss-danger:hover:not(:disabled),.ss .ss-folderTools .ss-icon:last-child:hover:not(:disabled) {color:var(--ss-bad); background:color-mix(in srgb,var(--ss-bad) 8%,transparent)}\n.ss .ss-warn {color:var(--ss-warn)}\n.ss .ss-accent {color:var(--ss-ink)}\n.ss .ss-success {color:var(--ss-ok); font-size:12px}\n.ss .ss-feedback {padding-block:3px}\n.ss .ss-response {position:sticky; top:0; z-index:2; background:var(--ss-bg); padding-block:3px}\n.ss-dialog .ss-response {background:var(--ss-paper); top:-4px}\n.ss .ss-dim {color:var(--ss-muted); overflow-wrap:anywhere}\n.ss .ss-selected,.ss .ss-filter[aria-pressed=true] {background:transparent; color:var(--ss-ink); border-color:transparent; font-weight:600; position:relative}\n.ss :is(.ss-filter[aria-pressed=true],.ss-selected)::after {content:''; position:absolute; height:2px; bottom:0; inset-inline:7px; border-radius:2px; background:var(--ss-ok)}\n/* Keep the ring local to plugin controls, not the terminal's helper textarea.\n   Resolve it again on fields so that an invalid field uses its own color. */\n.ss,.ss-trigger,.ss .ss-control {--ss-focus-ring:0 0 0 2px color-mix(in srgb,var(--ss-focus) 16%,transparent)}\n.ss :is(.ss-btn,.ss-log,summary):focus,.ss-trigger:focus {outline:2px solid transparent; outline-offset:-2px}\n.ss :is(.ss-btn,.ss-log,summary):focus-visible,.ss-trigger:focus-visible {outline-color:var(--ss-focus)}\n.ss :is(.ss-primary,.ss-connect,summary):focus-visible {outline-offset:1px}\n.ss .ss-check input:focus-visible {outline:2px solid var(--ss-focus); outline-offset:2px}\n.ss .ss-control {min-width:0; width:100%; min-height:32px; border:1px solid var(--ss-edge2); border-radius:7px; background:var(--ss-bg); padding:5px 9px; color:var(--ss-text); user-select:text}\n.ss .ss-control:enabled:hover,.ss :where(.ss-choiceBox):hover>.ss-control:enabled {border-color:color-mix(in srgb,var(--ss-focus) 45%,var(--ss-edge2))}\n.ss .ss-control:enabled:is(:focus,[aria-expanded=true]),.ss-trigger[aria-expanded=true] {border-color:var(--ss-focus); box-shadow:var(--ss-focus-ring)}\n.ss .ss-control:focus {outline:1px solid transparent; outline-offset:0}\n.ss .ss-control:focus-visible {outline-color:var(--ss-focus)}\n@media (forced-colors:none) {\n  .ss .ss-control:is(:user-invalid,[aria-invalid=true]:not(:placeholder-shown)) {--ss-focus:var(--ss-bad); border-color:var(--ss-focus)}\n}\n@media (forced-colors:active) {\n  .ss,.ss-trigger,.ss .ss-control {--ss-focus:Highlight; --ss-focus-ring:none}\n}\n.ss .ss-control::placeholder {color:var(--ss-muted); opacity:.78}\n.ss .ss-control::file-selector-button {font:inherit; padding:3px 7px; border:0; outline-color:var(--ss-focus); color:var(--ss-ink); border-radius:4px; background:var(--ss-tint); cursor:pointer}\n.ss .ss-control[type=file] {padding:4px; font-size:12px}\n.ss fieldset {margin:0; padding:0; border:none}\n.ss .ss-grid2,.ss .ss-gridPort {display:grid; grid-template-columns:1fr 1fr; gap:10px}\n.ss .ss-gridPort {grid-template-columns:1fr 86px}\n.ss .ss-card {border-inline-start:2px solid var(--ss-accent); padding:4px 10px}\n.ss .ss-alert {color:var(--ss-bad); font-size:12px; padding:6px 9px; border-radius:6px; background:color-mix(in srgb,var(--ss-bad) 7%,transparent); overflow-wrap:anywhere}\n.ss .ss-alert>span {flex:1 1 0; min-width:0}\n.ss .ss-progress {display:flex; align-items:center; gap:8px; flex:1; min-height:25px}\n.ss .ss-progress>i {flex:none; width:13px; height:13px; border:2px solid var(--ss-edge2); border-top-color:var(--ss-focus);\n  border-inline-end-color:var(--ss-focus); border-radius:50%; animation:ss-progress-spin .85s linear infinite}\n@keyframes ss-progress-spin {to {transform:rotate(1turn)}}\n.ss .ss-connectionStatus {position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto;\n  align-items:center; gap:10px; padding:9px 10px 11px; background:var(--ss-tint); border-radius:10px;\n  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ss-ok) 16%,transparent); overflow:hidden}\n.ss .ss-connectionGlyph {width:32px; height:32px; border-radius:9px; display:grid; place-items:center;\n  background:var(--ss-active); color:var(--ss-ink)}\n.ss .ss-connectionText {display:grid; gap:1px; line-height:1.35}\n.ss .ss-connectionText strong {white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; text-align:start}\n.ss .ss-connectionText small {font-size:11.5px; color:var(--ss-ink)}\n.ss .ss-cancelConnect {gap:3px; border-color:var(--ss-edge2); background:var(--ss-paper); color:var(--ss-text);\n  min-height:27px; padding:0 8px 0 6px; border-radius:7px; font-size:12px; font-weight:500}\n.ss .ss-cancelConnect:hover:not(:disabled) {border-color:var(--ss-focus); background:var(--ss-paper)}\n.ss .ss-connectionTrack {position:absolute; inset:auto 0 0; height:3px; overflow:hidden;\n  background:color-mix(in srgb,var(--ss-ok) 14%,transparent)}\n.ss .ss-connectionTrack::after {content:''; display:block; width:44%; height:100%; border-radius:3px;\n  background:linear-gradient(90deg,transparent,var(--ss-focus) 45%,var(--ss-ok) 70%,transparent);\n  animation:ss-connection-slide 1.55s ease-in-out infinite}\n@keyframes ss-connection-slide {from {transform:translateX(-100%)} to {transform:translateX(230%)}}\n@media (prefers-reduced-motion:reduce) {\n  .ss .ss-progress>i,.ss .ss-connectionTrack::after {animation:none}\n  .ss .ss-connectionTrack::after {width:100%; background:repeating-linear-gradient(120deg,var(--ss-focus) 0 6px,transparent 6px 10px)}\n}\n@media (forced-colors:active) {\n  .ss .ss-connectionStatus {outline:1px solid CanvasText; outline-offset:-1px}\n  .ss .ss-connectionTrack::after {background:Highlight; forced-color-adjust:none}\n}\n.ss .ss-search {display:flex; align-items:center; position:relative; flex:1; color:var(--ss-muted)}\n.ss .ss-search>svg {position:absolute; inset-inline-start:10px; pointer-events:none}\n.ss .ss-search .ss-control {padding-inline:31px 8px; min-height:30px; font-size:12px}\n.ss .ss-settings {border-block-start:1px solid var(--ss-edge); padding:7px 0 0}\n.ss .ss-settings>summary {display:flex; gap:7px; align-items:center; padding-block:2px; cursor:pointer; list-style:none; font-size:13px; font-weight:530}\n.ss .ss-settings>summary::-webkit-details-marker {display:none}\n.ss .ss-settings>summary>svg:first-child {color:var(--ss-ink)}\n.ss .ss-settings>summary>small {margin-inline-start:auto; font-weight:400}\n.ss .ss-settings>summary>svg:last-child {color:var(--ss-muted); transition:transform .15s}\n.ss .ss-settings[open]>summary {margin-bottom:8px; color:var(--ss-ink)}\n.ss .ss-settings[open]>summary>svg:last-child {transform:rotate(90deg)}\n.ss .ss-settings .ss-stack {gap:8px}\n.ss .ss-settings .ss-card {padding:3px 0 3px 10px; border-color:var(--ss-edge2)}\n.ss .ss-stack>.ss-settings+.ss-settings {margin-top:-3px}\n.ss fieldset>.ss-row:last-child {border-top:1px solid var(--ss-edge); padding-top:11px}\n.ss .ss-submitTools {justify-content:flex-end}\n.ss fieldset>.ss-row:last-child .ss-primary:first-child:not(:last-child) {background:transparent; color:var(--ss-ink); border-color:var(--ss-edge2)}\n.ss fieldset>.ss-row:last-child .ss-primary:first-child:not(:last-child):hover {background:var(--ss-tint)}\n/* Main library */\n.ss-page {container-type:inline-size; width:100%; height:100%; min-height:0; padding:0 clamp(12px,3vw,36px); overflow:auto; background:var(--ss-bg); scrollbar-width:thin}\n.ss-page .ss-shell {max-width:1060px; margin-inline:auto; padding:clamp(15px,3vh,30px) 0 36px}\n.ss .ss-pageHead,.ss .ss-toolbar {display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}\n.ss .ss-pageHead {margin-bottom:16px}\n.ss .ss-pageHead h2 {font-size:20px; font-weight:620; letter-spacing:-.025em; white-space:nowrap; flex:none}\n.ss .ss-hgroup {gap:8px; flex:1}\n.ss .ss-tools {gap:3px}\n.ss .ss-tools .ss-primary {margin-inline-start:5px}\n.ss .ss-divider {height:16px; border-inline-start:1px solid var(--ss-edge); margin-inline:7px}\n.ss .ss-locked {width:min(335px,100%); margin:clamp(30px,14vh,136px) auto; gap:14px}\n.ss .ss-locked>svg {color:var(--ss-ink)}\n.ss .ss-locked h3 {font-size:17px}\n.ss .ss-empty,.ss .ss-noMatch {align-items:center; text-align:center; justify-content:center; gap:10px}\n.ss .ss-noMatch {padding:24px 0}\n.ss .ss-empty {min-height:min(52dvh,490px); padding:32px 0; gap:14px}\n.ss .ss-empty>.ss-row {justify-content:center; gap:8px}\n.ss .ss-empty .ss-ghost {color:var(--ss-muted); margin-top:-7px}\n.ss .ss-emptyArt {width:116px; height:80px; display:grid; place-items:center; border-radius:50%; position:relative; color:var(--ss-ink); background:radial-gradient(ellipse at center,var(--ss-active),transparent 70%)}\n.ss .ss-emptyArt>svg:first-child {stroke-width:1.15; transform:translateX(-7px)}\n.ss .ss-emptyArt>svg:last-child {position:absolute; right:18px; bottom:10px; background:var(--ss-bg); border-radius:5px; color:var(--ss-ok)}\n.ss .ss-toolbar {padding-bottom:10px; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-toolbar .ss-tools {flex:0 1 325px}\n.ss .ss-toolbar .ss-search {margin-inline-end:4px}\n.ss .ss-filters {gap:3px; flex-wrap:wrap}\n.ss .ss-tagChoice {margin-inline-start:6px; max-width:min(180px,42cqi)}\n.ss .ss-tagChoice .ss-choice>label {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden}\n.ss .ss-tagChoice .ss-choiceButton {width:auto; min-height:28px; padding:0 7px; gap:7px; font-size:12px; color:var(--ss-muted)}\n.ss .ss-clipboard {position:sticky; top:0; z-index:1; padding:4px 8px; border-radius:7px; border:1px solid var(--ss-edge); background:var(--ss-bg); color:var(--ss-ink); font-size:12px}\n.ss .ss-clipboard>span {white-space:nowrap; text-overflow:ellipsis; overflow:hidden; flex:1}\n.ss .ss-filter {color:var(--ss-muted); padding:0 9px; min-height:29px; font-size:12px}\n.ss .ss-filter small,.ss .ss-folder small {font-size:11px; font-variant-numeric:tabular-nums; color:inherit; opacity:.75; font-weight:450}\n.ss .ss-connections {flex-wrap:wrap; gap:5px; max-height:106px; overflow:auto; scrollbar-width:thin}\n.ss .ss-live {font-size:12px; min-height:27px; max-width:100%; padding:0 8px; border-radius:7px; gap:6px; border-color:var(--ss-edge)}\n.ss .ss-live>svg {color:var(--ss-muted); transform:rotate(-45deg)}\n.ss .ss-live span {max-width:185px}\n.ss :is(.ss-live span,.ss-alias strong,.ss-address,.ss-folder>span,.ss-path,.ss-tab span),.ss-trigger .ss-current {overflow:hidden; white-space:nowrap; text-overflow:ellipsis}\n/* A single aligned tree, not two competing folder and card panes. */\n.ss .ss-library {--ss-indent:19px; --ss-line:color-mix(in srgb,var(--ss-accent) 14%,var(--ss-edge)); margin:0; padding:0; display:block}\n.ss .ss-children {position:relative}\n.ss .ss-children::before {content:''; position:absolute; left:calc(13px + var(--ss-depth) * var(--ss-indent)); top:0; bottom:5px; width:1px; background:var(--ss-line); pointer-events:none}\n.ss .ss-profile,.ss .ss-folderRow {display:flex; align-items:center; gap:6px; border-radius:7px; padding:0 5px 0 calc(5px + var(--ss-depth) * var(--ss-indent)); position:relative; transition:background .12s}\n.ss .ss-folderRow {min-height:32px; margin-top:2px}\n.ss .ss-profile {height:32px; flex-wrap:nowrap; padding-block:0}\n.ss :is(.ss-folderRow,.ss-profile):is(:hover,:focus-within) {background:var(--ss-tint)}\n.ss .ss-profile[draggable=true] .ss-entry {cursor:grab}\n.ss .ss-profile[draggable=true] .ss-entry:active,.ss .ss-grip:active {cursor:grabbing}\n.ss .ss-grip {min-height:26px; width:15px; padding:0; border:0; color:var(--ss-muted); cursor:grab; margin-inline-end:-4px}\n.ss .ss-grip svg {stroke-width:3}\n.ss :is(.ss-folderRow,.ss-filter)[data-drop=true] {background:var(--ss-active); box-shadow:inset 0 0 0 1px var(--ss-ok); color:var(--ss-ink)}\n.ss .ss-folder,.ss .ss-entry {display:flex; align-items:center; flex:1; justify-content:flex-start; text-align:start; gap:7px; padding:0 2px; border:0; min-height:30px; border-radius:5px}\n.ss .ss-folder {font-weight:570; gap:6px}\n.ss .ss-folder>svg:first-child,.ss .ss-folder>small {color:var(--ss-muted)}\n.ss .ss-folder>svg:nth-child(2) {color:color-mix(in srgb,var(--ss-ok) 76%,var(--ss-text)); fill:var(--ss-active)}\n.ss .ss-folder small {margin-inline-start:1px}\n.ss .ss-entry {height:32px; flex-flow:row nowrap; gap:9px; overflow:hidden}\n.ss .ss-entry:hover:not(:disabled),.ss .ss-folder:hover:not(:disabled) {background:transparent}\n.ss .ss-alias {flex:none; max-width:min(45%,315px); text-align:start; gap:7px; white-space:nowrap}\n.ss .ss-alias strong {font-size:13px; font-weight:600; line-height:18px}\n.ss .ss-hostIcon {position:relative; flex:none; color:var(--ss-muted)}\n.ss .ss-entry:hover .ss-hostIcon {color:var(--ss-ink)}\n.ss .ss-hostIcon .ss-dot {position:absolute; right:-2px; bottom:-1px; box-shadow:0 0 0 1.5px var(--ss-bg)}\n.ss .ss-address {flex:0 1 auto; min-width:0; color:var(--ss-muted); font:12px/17px var(--ss-mono); text-align:left; user-select:text}\n.ss .ss-itemEnd {flex:none; margin-inline-start:auto; gap:4px; color:var(--ss-muted); white-space:nowrap}\n.ss .ss-profile:hover .ss-itemEnd {color:var(--ss-ink)}\n.ss .ss-profileMeta {flex:none; font-size:12px; color:var(--ss-muted); gap:10px; margin-inline-end:7px}\n.ss .ss-auth {width:68px; font-size:12px; gap:5px; white-space:nowrap; overflow:hidden}\n.ss .ss-auth.ss-unsaved {width:auto}\n.ss .ss-path {max-width:95px}\n.ss .ss-itemTools,.ss .ss-folderTools {gap:1px; flex:none}\n.ss .ss-itemTools .ss-icon,.ss .ss-folderTools .ss-icon {width:26px; min-height:26px; height:26px}\n.ss .ss-folderTools .ss-icon {color:var(--ss-muted)}\n.ss .ss-emptyFolder {padding-inline-start:calc(24px + var(--ss-depth) * var(--ss-indent)); padding-bottom:3px}\n.ss .ss-connect {font-size:12px; font-weight:550; min-height:26px; padding:0 8px; margin-inline-start:5px; color:var(--ss-ink); background:transparent}\n.ss .ss-connect:hover:not(:disabled) {color:var(--ss-bg); background:var(--ss-ink)}\n@media (hover:hover) and (pointer:fine) {\n  .ss .ss-folderTools {opacity:0; transition:opacity .1s}\n  .ss .ss-folderRow:is(:hover,:focus-within) .ss-folderTools {opacity:1}\n  .ss .ss-profile:not(:hover,:focus-within) :is(.ss-grip,.ss-itemTools .ss-icon) {opacity:.64}\n}\n/* Dialogs and compact composer selector */\n.ss-trigger {flex:none; height:28px; min-height:28px; padding:0 5px; gap:4px; color:var(--ss-muted); font-size:12px; font-weight:550; border-color:transparent}\n.ss-trigger[aria-expanded=true],.ss-showBoard {background:transparent; color:var(--ss-ink)}\n.ss-current {max-width:96px}\n.ss-dot {display:inline-block; flex:none; width:7px; height:7px; border-radius:50%; background:var(--dsw-alias-state-success-primary)}\n.ss-dot.ss-busy {background:var(--dsw-alias-state-warn-primary)}\n.ss.ss-dialog {position:fixed; inset:0; margin:auto; max-width:none; max-height:calc(100dvh - 56px); width:min(455px,calc(100vw - 24px)); border:1px solid var(--ss-edge); border-radius:14px; background:var(--ss-paper); padding:16px 18px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain; box-shadow:0 16px 64px color-mix(in srgb,var(--ss-ink) 12%,transparent),0 4px 18px color-mix(in srgb,var(--ss-text) 8%,transparent)}\n.ss-dialog[open] {display:flex; flex-direction:column; gap:12px}\n.ss-dialog[open]>* {flex-shrink:0}\n.ss.ss-dialog:has(>.ss-profileEditor) {width:min(500px,calc(100vw - 24px)); scroll-padding-block:12px 64px}\n.ss .ss-profileEditor .ss-submitTools {position:sticky; bottom:-1px; z-index:1; padding:10px 0 1px; background:var(--ss-paper)}\n.ss .ss-profileEditor fieldset {min-inline-size:0}\n.ss-dialog[open]>.ss-row:first-child svg:not(button svg) {color:var(--ss-ink)}\n/* A live terminal behind the dialog should not force a full-window blur\n   for every input, caret blink or line of output. Keep the same theme veil. */\n.ss-dialog::backdrop {background:color-mix(in srgb,var(--ss-bg) 36%,transparent); backdrop-filter:none}\n.ss.ss-dialog.ss-popover {inset:auto; margin:0; width:min(380px,calc(100vw - 20px)); max-height:min(490px,calc(100dvh - 45px)); padding:11px 13px; gap:8px; border-radius:12px}\n.ss-popover h2 {font-size:14px}\n.ss-popover::backdrop {background:transparent; backdrop-filter:none}\n.ss-popover .ss-quickList {min-height:32px; max-height:290px; overflow:auto; overflow-x:hidden; flex-shrink:1; overscroll-behavior:contain; scrollbar-width:thin}\n.ss-popover .ss-library {--ss-indent:11px}\n.ss-popover .ss-folderRow {margin:0; min-height:28px}\n.ss-popover .ss-folder {min-height:28px; font-size:12px}\n.ss-popover .ss-emptyFolder {padding:0}\n.ss-popover .ss-filter {padding:0 7px; min-height:26px}\n.ss-popover .ss-connections {max-height:64px}\n.ss-popover .ss-entry {gap:8px}\n.ss-popover .ss-address {font-size:11px}\n.ss-popover .ss-quickList+.ss-quickFoot {border-top:1px solid var(--ss-edge); padding-top:8px}\n.ss-popover .ss-quickFoot .ss-ghost {color:var(--ss-muted); padding-inline:4px}\n.ss-popover .ss-quickFoot {flex-wrap:wrap}\n/* Names use their intrinsic width; addresses follow them even on a wide page. */\n@container (max-width:820px) {\n  .ss .ss-profileMeta {display:none}\n  .ss .ss-library {--ss-indent:15px}\n  .ss .ss-toolbar .ss-tools {flex:1; min-width:184px}\n}\n@container (max-width:660px) {\n  .ss .ss-entry {gap:7px}\n  .ss .ss-address {font-size:11px}\n  .ss .ss-pageHead {margin-bottom:10px; gap:4px}\n  .ss .ss-pageHead h2 {font-size:17px}\n  .ss .ss-toolbar {gap:6px; padding-bottom:7px}\n  .ss .ss-filter {padding:0 6px}\n}\n@container (max-width:510px) {\n  .ss .ss-tools {flex-wrap:wrap}\n  .ss .ss-pageHead>.ss-tools {width:100%; justify-content:flex-end}\n  .ss .ss-pageHead>.ss-hgroup:only-child {flex:1}\n  .ss .ss-pageHead .ss-plain {margin-inline-start:auto}\n  .ss .ss-pageHead .ss-divider,.ss .ss-itemTools .ss-icon:nth-child(2),.ss .ss-connect svg {display:none}\n  .ss .ss-library {--ss-indent:10px}\n  .ss .ss-connect {margin:0; padding:0 4px}\n  .ss .ss-folderTools {gap:0}\n  .ss .ss-filter {padding-inline:5px}\n}\n@container (max-width:390px) {\n  .ss .ss-profile {gap:3px}\n  .ss .ss-grip {display:none}\n  .ss .ss-profile .ss-entry {gap:5px}\n  .ss .ss-library {--ss-indent:7px}\n  .ss .ss-folderTools .ss-icon {width:23px}\n}\n@media (max-width:570px) {\n  .ss-current {display:none}\n  .ss-trigger {padding:0 3px}\n  .ss .ss-grid2 {gap:7px}\n  .ss.ss-dialog {padding:13px}\n}\n@media (max-width:380px) {\n  .ss .ss-grid2 {grid-template-columns:1fr}\n}\n@media (prefers-reduced-motion:reduce) {\n  .ss *,.ss-trigger {transition:none!important}\n}\n\n.ss .ss-choice>label {font-size:12px; font-weight:520; overflow-wrap:anywhere}\n.ss .ss-choiceBox {position:relative}\n.ss .ss-choice .ss-control,.ss .ss-choiceList {background:var(--ss-bg); color:var(--ss-text); animation:none; transition:none}\n.ss .ss-choiceButton {justify-content:space-between; text-align:start; user-select:none}\n.ss .ss-choiceButton>span {white-space:nowrap; overflow:hidden; text-overflow:ellipsis}\n.ss .ss-choiceBox .ss-control {padding-inline-end:32px}\n.ss .ss-choiceBox button {position:absolute; inset-block:1px; inset-inline-end:1px; width:30px; min-height:0; padding:0; border:0; background:var(--ss-bg); transition:none}\n.ss .ss-choice button>svg {color:var(--ss-ink)}\n.ss .ss-choice button:hover:not(:disabled) {color:var(--ss-text); background:var(--ss-bg)}\n.ss .ss-choiceBox button:hover:not(:disabled) {background:var(--ss-tint)}\n.ss .ss-choiceBox button:focus-visible,.ss .ss-choiceList:focus-visible {outline:2px solid var(--ss-focus); outline-offset:-2px}\n.ss .ss-choice input:disabled {cursor:not-allowed; opacity:.45}\n.ss .ss-choiceList {position:relative; inset:auto; margin:0; width:100%; max-height:248px; padding:4px; border:1px solid color-mix(in srgb,var(--ss-focus) 28%,var(--ss-edge2)); border-radius:9px; box-shadow:0 5px 18px color-mix(in srgb,var(--ss-ink) 12%,transparent); font:inherit; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; pointer-events:auto; user-select:none}\n.ss .ss-choiceList:popover-open {position:fixed; height:auto}\n.ss .ss-choiceList[hidden] {display:none}\n.ss .ss-choiceList::backdrop {background:transparent; pointer-events:none}\n.ss .ss-choiceOption {display:flex; align-items:center; gap:8px; min-height:30px; padding:5px 8px; border-radius:5px; cursor:pointer; white-space:pre-wrap; overflow-wrap:anywhere}\n.ss .ss-choiceOption>.ss-choiceCaption {display:block}\n.ss .ss-choiceOption[aria-selected=true] {color:var(--ss-ink); font-weight:560}\n.ss .ss-choiceOption>.ss-choiceTick {margin-inline-start:auto; flex:none; color:var(--ss-ok)}\n.ss .ss-choiceOption:hover {background:var(--ss-tint)}\n.ss .ss-choiceOption.ss-cursor {background:var(--ss-active); outline:1px solid var(--ss-focus); outline-offset:-1px}\n.ss .ss-choice:has(.ss-control:focus-visible) .ss-cursor {outline-width:2px; outline-offset:-2px}\n\n/* Tag hues come from validated profile data. Text and focus use theme tokens. */\n.ss .ss-tagDot {display:inline-block; flex:none; width:9px; height:9px; border-radius:50%; forced-color-adjust:none;\n  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ss-text) 21%,transparent)}\n.ss .ss-tagBadges,.ss .ss-tagBadge,.ss .ss-tagMarks,.ss .ss-choiceCaption {display:inline-flex; align-items:center; gap:5px; min-width:0}\n.ss .ss-tagMarks {flex:none; gap:0; padding-inline-start:1px}\n.ss .ss-tagMarks.ss-tagDot {margin-inline-start:1px; padding:0}\n.ss .ss-tagMarks .ss-tagDot+.ss-tagDot {margin-inline-start:-2px; outline:1px solid var(--ss-bg)}\n.ss .ss-choiceCaption {gap:8px; vertical-align:middle}\n.ss .ss-choiceButton .ss-choiceCaption {display:inline-flex}\n.ss .ss-choiceButton .ss-choiceCaption>span:last-child {text-overflow:ellipsis; overflow:hidden; white-space:nowrap}\n.ss .ss-choiceOption .ss-choiceCaption {font-size:12px}\n.ss .ss-tagChoice .ss-choiceButton {height:28px; color:var(--ss-text); padding-inline:9px; min-width:96px}\n.ss .ss-tagChoice .ss-choiceButton:has(.ss-tagMarks) {background:var(--ss-tint)}\n.ss .ss-tagBadges,.ss .ss-tagBadge {max-width:100%; flex:0 1 auto; overflow:hidden; white-space:nowrap; font-size:11px; line-height:17px}\n.ss .ss-tagBadge,.ss .ss-tagChip {border:1px solid color-mix(in srgb,var(--ss-tag-color) 29%,var(--ss-edge));\n  background:color-mix(in srgb,var(--ss-tag-color) 10%,var(--ss-bg)); color:var(--ss-text); border-radius:6px}\n.ss .ss-tagBadge {padding:0 6px; gap:5px}\n.ss .ss-tagBadge .ss-tagDot {width:7px; height:7px}\n.ss .ss-tagBadge [dir],.ss .ss-tagEditor button>[dir] {min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}\n.ss .ss-tagMore {flex:none; color:var(--ss-muted); font-variant-numeric:tabular-nums}\n.ss .ss-entry .ss-tagBadges[data-compact=true] {max-width:24%; flex-shrink:.35}\n.ss .ss-tagBadges[data-compact=true] .ss-tagBadge {border:none; padding:0; background:transparent}\n\n/* Let the tag control sit next to the endpoint instead of adding a fixed\n   address column. Keep a separate, keyboard-accessible action, not a nested button. */\n.ss-page .ss-profile .ss-entry {flex:0 1 auto; min-width:0; max-width:100%}\n.ss .ss-rowTags {flex:0 1 auto; min-height:25px; max-width:min(26%,203px); min-width:26px; padding:2px 4px; gap:4px;\n  border-color:transparent; color:var(--ss-muted); font-size:11.5px; margin-inline-end:auto}\n.ss .ss-rowTags .ss-tagBadge {max-width:90px}\n.ss .ss-rowTags:hover:not(:disabled) {background:var(--ss-active); color:var(--ss-ink)}\n.ss .ss-rowTags:hover .ss-tagBadge {border-color:color-mix(in srgb,var(--ss-tag-color) 55%,var(--ss-edge))}\n.ss .ss-rowTags>span:not(.ss-tagBadges) {overflow:hidden; text-overflow:ellipsis}\n.ss .ss-rowTags:has(>.ss-tagBadges) {min-width:35px}\n.ss .ss-rowTags:has(>svg) {border-style:dashed; border-color:var(--ss-edge); padding-inline:6px}\n@container (max-width:660px) {\n  .ss .ss-rowTags {max-width:70px; gap:0}\n  .ss .ss-rowTags>span:not(.ss-tagBadges),.ss .ss-rowTags .ss-tagBadge [dir] {display:none}\n  .ss .ss-rowTags .ss-tagBadge {border:none; background:transparent; padding:0}\n  .ss .ss-rowTags:has(>svg) {padding:0; border:none}\n}\n@container (max-width:390px) {\n  .ss .ss-rowTags {max-width:42px; padding-inline:2px}\n  .ss .ss-rowTags .ss-tagMore {display:none}\n}\n\n/* One compact picker for the full profile and the row shortcut. */\n.ss.ss-dialog.ss-tagDialog {width:min(398px,calc(100vw - 24px)); padding:14px; gap:10px; max-height:min(530px,calc(100dvh - 24px))}\n.ss .ss-tagEditor,.ss .ss-tagPicker {display:flex; flex-direction:column; gap:7px; container:ss-tags / inline-size}\n.ss .ss-tagPicker[popover] {inset:auto; margin:0; height:auto; padding:10px; border:1px solid var(--ss-edge2); border-radius:11px;\n  background:var(--ss-paper); color:var(--ss-text); pointer-events:auto; overflow:auto; overscroll-behavior:contain;\n  scrollbar-width:thin; box-shadow:0 6px 24px color-mix(in srgb,var(--ss-text) 14%,transparent)}\n.ss .ss-tagPicker:popover-open {position:fixed}\n.ss .ss-tagPicker::backdrop {background:transparent; pointer-events:none}\n.ss .ss-tagPicker>:not(.ss-tagOptions) {flex-shrink:0}\n.ss .ss-tagPicker .ss-tagOptions {min-height:28px}\n.ss .ss-tagAdd {gap:4px; color:var(--ss-ink); border-style:dashed}\n.ss .ss-tagAdd:is(:hover,[aria-expanded=true]):not(:disabled) {border-color:var(--ss-focus); background:var(--ss-tint)}\n.ss .ss-tagHead,.ss .ss-tagLine,.ss .ss-tagChips,.ss .ss-tagOptions,.ss .ss-tagChip,.ss .ss-tagPalette,.ss .ss-tagCustom {display:flex; align-items:center; gap:6px}\n.ss .ss-tagHead {justify-content:space-between; font-weight:520; font-size:12px; line-height:18px}\n.ss .ss-tagHead small {font-size:11px; font-weight:400; font-variant-numeric:tabular-nums}\n.ss .ss-tagChips,.ss .ss-tagOptions {flex-wrap:wrap; align-content:flex-start; gap:5px; max-height:121px; overflow:auto; padding:1px; scrollbar-width:thin; overscroll-behavior:contain}\n.ss .ss-tagOptions[data-expanded=true] {max-height:min(208px,30dvh)}\n.ss .ss-tagDialog .ss-tagHead {font-weight:450; color:var(--ss-muted)}\n.ss .ss-tagHead>span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}\n.ss .ss-tagHead>small {flex:none}\n.ss .ss-tagChip {max-width:100%; gap:0; overflow:hidden; border-radius:7px}\n.ss .ss-tagChip[data-editing=true] {border-color:var(--ss-focus); background:var(--ss-active)}\n.ss .ss-tagChip button {min-height:24px; height:24px; background:transparent; border:none; border-radius:5px; font-size:12px; padding:0 4px}\n.ss .ss-tagChip .ss-tagName {flex:0 1 auto; padding-inline-start:8px; font-weight:530; gap:6px}\n.ss .ss-tagChip .ss-tagClear {color:var(--ss-muted); width:22px}\n.ss .ss-tagChip button:hover:not(:disabled) {background:color-mix(in srgb,var(--ss-tag-color) 12%,transparent); color:var(--ss-text)}\n.ss .ss-tagChip .ss-tagClear:hover:not(:disabled) {color:var(--ss-bad)}\n.ss .ss-tagChip[data-editing=true] button {opacity:1}\n.ss .ss-tagText {position:relative; display:flex; align-items:center; flex:1; color:var(--ss-muted)}\n.ss .ss-tagText>svg,.ss .ss-tagText>.ss-tagDot {position:absolute; inset-inline-start:9px; pointer-events:none}\n.ss .ss-tagText>.ss-tagDot {inset-inline-start:11px; width:10px; height:10px}\n.ss .ss-tagText>.ss-control {min-height:31px; padding:4px 30px 4px 30px; font-size:12.5px}\n.ss .ss-tagText>.ss-icon {position:absolute; inset-inline-end:4px; min-height:23px; height:23px; width:23px}\n.ss .ss-tagLine .ss-tagNew {height:31px; color:var(--ss-ink); border-color:var(--ss-edge2); padding:0 9px; gap:4px}\n.ss .ss-tagLine .ss-tagNew:hover:not(:disabled) {border-color:var(--ss-focus)}\n.ss .ss-tagLine .ss-tagAccept {background:var(--ss-active); color:var(--ss-ink)}\n.ss .ss-tagLine .ss-tagAccept:hover:not(:disabled) {background:var(--ss-ink); color:var(--ss-bg)}\n.ss .ss-tagOption,.ss .ss-tagCreate {max-width:100%; min-height:26px; padding:0 7px; font-size:12px; line-height:1.35; border-radius:7px; gap:6px}\n.ss .ss-tagOption {border-color:var(--ss-edge); color:var(--ss-text)}\n.ss .ss-tagOption svg {color:var(--ss-muted)}\n.ss .ss-tagOption:is(:hover,:focus-visible,[data-cursor=true]):not(:disabled) {background:color-mix(in srgb,var(--ss-tag-color) 10%,var(--ss-bg)); border-color:color-mix(in srgb,var(--ss-tag-color) 35%,var(--ss-edge)); color:var(--ss-text)}\n.ss .ss-tagOption[data-cursor=true] {outline:2px solid var(--ss-focus); outline-offset:-2px}\n.ss .ss-tagExpand {align-self:flex-start; color:var(--ss-ink); padding-inline:1px}\n.ss .ss-tagCreate {justify-content:flex-start; color:var(--ss-ink); border:none; background:var(--ss-tint); min-height:30px}\n.ss .ss-tagCreate kbd {margin-inline-start:auto; color:var(--ss-muted); font:inherit}\n.ss .ss-tagEdit {display:grid; gap:7px}\n.ss .ss-tagError {color:var(--ss-bad)}\n.ss .ss-tagPalette {flex-wrap:wrap; gap:5px 9px}\n.ss .ss-tagPresets {display:grid; grid-template-columns:repeat(10,1fr); flex:1 1 236px}\n.ss .ss-tagPresets label {position:relative; display:grid; place-items:center; height:29px; border-radius:6px; cursor:pointer}\n.ss .ss-tagPresets input {position:absolute; inset:0; margin:0; width:100%; height:100%; cursor:pointer; opacity:0}\n.ss .ss-tagPresets .ss-tagDot {width:16px; height:16px; pointer-events:none}\n.ss .ss-tagPresets input:checked+.ss-tagDot {outline:2px solid var(--ss-focus); outline-offset:2px}\n.ss .ss-tagPresets label:hover,.ss .ss-tagCustom:hover {background:var(--ss-tint)}\n.ss .ss-tagCustom {height:28px; padding-inline:7px; border-radius:6px; font-size:12px; white-space:nowrap; cursor:pointer; border:1px solid var(--ss-edge2)}\n.ss .ss-tagCustom input {appearance:none; width:16px; height:16px; margin:0; padding:0; border:none; background:transparent; cursor:pointer}\n.ss .ss-tagCustom input::-webkit-color-swatch-wrapper {padding:0}\n.ss .ss-tagCustom input::-webkit-color-swatch {border:1px solid var(--ss-edge); border-radius:4px}\n.ss .ss-tagCustom input:focus {outline:none; box-shadow:none}\n.ss .ss-tagCustom:is(:focus-within,[data-selected=true]) {border-color:var(--ss-focus); box-shadow:var(--ss-focus-ring)}\n.ss .ss-tagPresets label:has(input:focus-visible) {outline:2px solid var(--ss-focus); outline-offset:-1px}\n@container ss-tags (max-width:255px) {\n  .ss .ss-tagPresets {grid-template-columns:repeat(5,1fr)}\n}\n@media (forced-colors:active) {\n  .ss .ss-tagCustom:focus-within,.ss .ss-tagOption[data-cursor=true],.ss .ss-tagPresets label:has(input:focus-visible) {outline:2px solid Highlight}\n}\n\n/* Group the key library with the page title so it stays visible even before\n   creating the first profile, and keep its label on narrow layouts. */\n.ss .ss-pageHead>.ss-hgroup {flex:1 0 auto; max-width:100%; flex-wrap:wrap}\n.ss .ss-pageHead>.ss-tools {flex-wrap:wrap; margin-inline-start:auto}\n.ss .ss-keyLaunch {margin-inline-start:6px; color:var(--ss-ink); font-weight:540; border-color:var(--ss-edge2)}\n.ss .ss-keyLaunch:hover:not(:disabled) {border-color:var(--ss-focus)}\n@container (max-width:660px) {\n  .ss .ss-keyLaunch {margin-inline-start:auto; padding-inline:8px; font-size:12px}\n  .ss .ss-pageHead>.ss-tools {justify-content:flex-end}\n}\n\n.ss.ss-dialog:has(>.ss-keyManager) {width:min(506px,calc(100vw - 24px))}\n.ss .ss-keyManager {container:ss-keys / inline-size}\n.ss .ss-keyManager .ss-search {flex:auto}\n.ss .ss-keyManager .ss-noMatch {color:var(--ss-muted)}\n.ss .ss-keyList,.ss .ss-keyLinks {overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}\n.ss .ss-keyList {max-height:min(47dvh,410px); border-top:1px solid var(--ss-edge)}\n.ss .ss-keyRow {padding:9px 0; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-keyLine,.ss .ss-keyLinks li {display:flex; align-items:center; gap:6px}\n.ss .ss-boundKey {padding:6px 8px; border:1px solid var(--ss-edge2); border-radius:7px; background:var(--ss-bg)}\n.ss .ss-boundKey strong {overflow-wrap:anywhere}\n.ss .ss-profileEditor .ss-field>.ss-row>label,.ss .ss-keyLogin .ss-field>label {font-size:12px; font-weight:520}\n.ss .ss-passwordBox {position:relative; display:flex; align-items:center}\n.ss .ss-passwordBox>.ss-control {padding-inline-end:38px}\n.ss .ss-passwordBox>.ss-control::-ms-reveal {display:none}\n.ss .ss-passwordBox>.ss-control[title]::placeholder {letter-spacing:2px; color:var(--ss-text); opacity:.85}\n.ss textarea.ss-keyText {resize:vertical; min-height:78px; max-height:35dvh; overflow-wrap:anywhere; white-space:pre-wrap}\n.ss .ss-passwordBox>.ss-eye {position:absolute; inset-inline-end:3px; height:26px; min-height:26px; padding:0}\n.ss .ss-eye[aria-pressed=true] {color:var(--ss-ink); background:var(--ss-active)}\n.ss .ss-eye[aria-busy=true] {cursor:progress}\n.ss .ss-keyLine>svg {color:var(--ss-ink); margin-inline:3px}\n.ss .ss-keyMeta {display:flex; flex-direction:column; flex:1; gap:1px}\n.ss .ss-keyCount {font-variant-numeric:tabular-nums; margin-inline-end:3px}\n.ss .ss-keyLine>span:last-child {display:flex}\n.ss .ss-keyLine>span:last-child .ss-icon:hover:not(:disabled) {color:var(--ss-bad)}\n.ss .ss-keyLinks {max-height:min(24dvh,165px); border-inline-start:2px solid var(--ss-edge2); padding-inline-start:9px}\n.ss .ss-keyLinks li {gap:4px 7px; padding-block:3px; flex-wrap:wrap; color:var(--ss-muted); font-size:12px}\n.ss .ss-keyLinks li span {color:var(--ss-text); flex:1 1 110px}\n.ss .ss-keyLinks code {font-size:11.5px; overflow-wrap:anywhere}\n.ss .ss-keyRow .ss-keyLinks,.ss .ss-keyRow .ss-hint {margin:6px 4px 0 28px}\n.ss .ss-keyManager .ss-check,.ss .ss-keyLogin .ss-check {display:grid; grid-template-columns:14px 1fr; align-items:start}\n.ss .ss-keyManager .ss-check input,.ss .ss-keyLogin .ss-check input {margin-top:2px}\n.ss .ss-keyLogin .ss-check+.ss-check {margin-top:-3px}\n@container ss-keys (max-width:335px) {\n  .ss .ss-keyLine {display:grid; grid-template-columns:1fr auto auto; gap:3px}\n  .ss .ss-keyLine>svg {display:none}\n  .ss .ss-keyCount {grid-area:2 / 1 / 3 / -1; justify-self:start; padding:0}\n  .ss .ss-keyRow .ss-keyLinks,.ss .ss-keyRow .ss-hint {margin-inline:0}\n  .ss .ss-keyManager>.ss-row {gap:6px; align-items:stretch}\n}\n\n/* DSH owns the pane, title, fullscreen and floating chrome. */\n.ss.ss-workbench {display:flex; flex-direction:column; height:100%; width:100%; flex:1; min-height:0; overflow:hidden; background:var(--ss-bg); color:var(--ss-text); container:ss-workbench / inline-size; padding:0 7px 5px; user-select:none}\n.ss-workbench :is(.ss-consoleBar,.ss-paneHead,.ss-modeBar,.ss-tabs,.ss-target,.ss-command,.ss-statusLine,.ss-blankBar) {display:flex; align-items:center; gap:5px; flex:none}\n.ss-workbench .ss-consoleBar {min-height:35px; border-block-end:1px solid var(--ss-edge); padding-inline:2px}\n.ss-workbench .ss-tabs {flex:1; overflow-x:auto; gap:2px; scrollbar-width:thin; overscroll-behavior-x:contain}\n.ss-workbench .ss-tabsLabel {color:var(--ss-muted); font-size:12px; font-weight:550; padding:0 7px}\n.ss-workbench .ss-tab {font-size:12px; border-radius:5px 5px 0 0; border:0; border-bottom:2px solid transparent; line-height:1.3; padding-inline:8px; max-width:162px; min-height:30px; color:var(--ss-muted)}\n.ss-workbench .ss-tab[aria-pressed=true] {color:var(--ss-ink); font-weight:570; border-bottom-color:var(--ss-ok)}\n.ss-workbench .ss-icon {height:26px; min-height:26px; width:26px; padding:0; border:none; border-radius:5px}\n.ss-workbench .ss-tools {gap:0; flex:none}\n.ss-workbench .ss-tools>.ss-icon:first-child {color:var(--ss-ink)}\n.ss-workbench .ss-panes {display:grid; flex:1; min-height:0; grid-template: minmax(0,1fr) / minmax(0,1fr); overflow:auto; scrollbar-width:thin}\n.ss-workbench .ss-panes.ss-rows {--ss-min-pane:216px;\n  grid-template-rows:clamp(var(--ss-min-pane),calc(var(--ss-ratio) - 3px),calc(100% - var(--ss-min-pane) - 6px)) 6px minmax(var(--ss-min-pane),1fr)}\n.ss-workbench .ss-panes.ss-columns {grid-template-columns:clamp(200px,calc(var(--ss-ratio) - 3px),calc(100% - 206px)) 6px minmax(200px,1fr)}\n.ss-workbench .ss-sash {display:grid; place-items:center; touch-action:none; position:relative; z-index:1}\n.ss-workbench .ss-sash::before {content:''; background:var(--ss-edge2); width:100%; height:1px}\n.ss-workbench .ss-rows>.ss-sash {cursor:row-resize}\n.ss-workbench .ss-columns>.ss-sash {cursor:col-resize}\n.ss-workbench .ss-columns>.ss-sash::before {width:1px; height:100%}\n.ss-workbench .ss-sash:is(:hover,:active,:focus-visible)::before {background:var(--ss-focus); min-height:3px; min-width:3px}\n.ss-workbench .ss-sash:focus-visible {outline:1px solid var(--ss-focus); outline-offset:-2px}\n.ss-workbench .ss-pane {display:flex; flex-direction:column; min-height:0; overflow:auto; scrollbar-width:thin; padding:0 3px; container:ss-pane / inline-size; position:relative}\n.ss-workbench .ss-paneHead {min-height:32px; gap:1px; flex-wrap:wrap; padding-inline:3px 0; border-top:2px solid transparent}\n.ss-workbench .ss-split .ss-currentPane .ss-paneHead {border-top-color:var(--ss-ok)}\n.ss-workbench .ss-target {flex:1; padding:0 3px; gap:6px; overflow:hidden; min-width:70px; font:12px/1.45 var(--ss-mono)}\n.ss-workbench .ss-target>span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap; user-select:text}\n.ss-workbench .ss-target b {color:var(--ss-ink); font-weight:550; flex:none}\n.ss-workbench .ss-tabBody {display:flex; flex-direction:column; height:100%; min-height:175px; gap:3px}\n.ss-workbench .ss-tabBody>.ss-progress,.ss-workbench>.ss-progress {flex:none; min-height:22px}\n.ss-workbench .ss-modeBar {gap:2px; padding-block-end:3px; border-bottom:1px solid var(--ss-edge); flex-wrap:wrap}\n.ss-workbench .ss-modeBar .ss-filter {padding:0 7px; min-height:25px; border-radius:4px}\n.ss-workbench .ss-modeBar .ss-filter[aria-pressed=true] {color:var(--ss-ink)}\n.ss-workbench .ss-modeBar .ss-icon {margin-inline-start:auto}\n.ss-workbench .ss-confirm {display:flex; flex:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px; padding:6px; border-bottom:1px solid var(--ss-edge)}\n.ss-workbench .ss-confirm>.ss-row {margin-inline-start:auto}\n.ss-workbench :is(.ss-portView,.ss-logbox,.lssh-pty) {position:relative; flex:1; width:100%; min-height:62px; overflow:hidden; background:var(--ss-bg); color:var(--ss-text); user-select:text}\n.ss-workbench .ss-portView {padding:4px 2px 8px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}\n.ss-workbench .ss-recovery {padding:5px 4px; gap:5px; max-height:52%; overflow:auto; scrollbar-width:thin}\n.ss-workbench .ss-recovery>* {flex:none}\n.ss-workbench .ss-logArea {display:flex; flex-direction:column; flex:1; min-height:62px}\n.ss-workbench .ss-logArea.ss-withCommand {min-height:calc(62px + 22px + 32px)}\n.ss-workbench .ss-logbox>.ss-icon {position:absolute; right:6px; top:4px; background:var(--ss-bg); z-index:1}\n.ss-workbench .ss-log {height:100%; width:100%; overflow:auto; padding:6px 32px 6px 6px; overscroll-behavior:contain; scrollbar-width:thin; user-select:text; font-size:13px; line-height:1.5}\n.ss-workbench .ss-commandGrip {display:flex; flex:none; height:22px; align-items:center; gap:6px; cursor:ns-resize; touch-action:none; outline:none}\n.ss-workbench .ss-commandGrip::before,.ss-workbench .ss-commandGrip::after {content:''; flex:1; height:1px; background:var(--ss-edge)}\n.ss-workbench .ss-commandGrip>span {display:grid; place-content:center; pointer-events:none; width:44px; height:14px; border-radius:8px; color:var(--ss-ink);\n  background:var(--ss-tint); border:1px solid var(--ss-edge2); transition:background-color .12s,border-color .12s}\n.ss-workbench .ss-commandGrip svg {transform:rotate(90deg); stroke-width:3}\n.ss-workbench .ss-commandGrip:is(:hover,:active,:focus-visible)>span {border-color:var(--ss-focus); background:var(--ss-active)}\n.ss-workbench .ss-commandGrip:focus-visible>span {outline:2px solid var(--ss-focus); outline-offset:1px}\n/* Let flex shrink the row even before ResizeObserver reports a smaller pane. */\n.ss-workbench .ss-command {flex:0 1 auto; min-height:32px; gap:6px; align-items:flex-end}\n.ss-workbench .ss-command textarea {flex:1; height:100%; min-height:32px; resize:none; overflow:auto; scrollbar-width:thin; padding:6px 8px}\n.ss-workbench .ss-command button {font-size:12px; padding-inline:8px; height:32px}\n.ss-workbench .ss-command button:disabled {color:var(--ss-ink); border-color:var(--ss-edge2); background:transparent; opacity:.8}\n.ss-workbench .ss-statusLine {flex-wrap:wrap; justify-content:space-between; border-top:1px solid var(--ss-edge); padding:4px; color:var(--ss-muted); font-size:11px; font-variant-numeric:tabular-nums}\n.ss-workbench .ss-statusLine>span:first-child {font-family:var(--ss-mono); user-select:text}\n.ss-workbench .ss-blankBar {justify-content:flex-end; height:26px}\n.ss .ss-picker {display:flex; flex-direction:column; gap:8px; padding:6px 3px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}\n.ss-dialog .ss-picker {max-height:min(65dvh,530px)}\n.ss .ss-picker>* {flex:none}\n.ss .ss-picker .ss-library {--ss-indent:10px}\n.ss .ss-picker .ss-search {flex:none}\n@container ss-workbench (max-width:352px) {\n  .ss-workbench .ss-panes.ss-rows {--ss-min-pane:240px}\n}\n@container ss-pane (max-width:345px) {\n  .ss-workbench .ss-modeBar .ss-filter {padding-inline:5px; font-size:11.5px}\n  .ss-workbench .ss-command button svg,.ss-workbench .ss-filters button svg {display:none}\n  .ss-workbench .ss-statusLine>span:nth-child(2) {display:none}\n  .ss-workbench .ss-target {min-width:100%; min-height:24px}\n  .ss-workbench .ss-paneHead {justify-content:flex-end}\n  .ss-workbench .ss-picker .ss-filter {padding-inline:4px}\n}\n@container ss-pane (max-width:245px) {\n  .ss-workbench .ss-modeBar .ss-filter {padding-inline:3px; font-size:11px}\n  .ss-workbench .ss-statusLine>span:last-child {display:none}\n  .ss-workbench .ss-paneHead {gap:0}\n  .ss-workbench .ss-command button {padding-inline:6px}\n  .ss-workbench .ss-picker .ss-library {--ss-indent:6px}\n  .ss-workbench .ss-picker :is(.ss-entry,.ss-alias) {gap:4px}\n}\n\n/* These are fields in the profile editor, not disclosure buttons. */\n.ss .ss-proxy {container:ss-proxy / inline-size; display:flex; flex-direction:column; gap:8px}\n.ss .ss-proxyHead {display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:12px}\n.ss .ss-proxyHead h3,.ss .ss-portHead h3 {display:flex; align-items:center; gap:7px; font-size:13px; font-weight:560}\n.ss .ss-proxyHead h3 svg,.ss .ss-portHead h3 svg {color:var(--ss-ink)}\n.ss .ss-proxyModes {display:grid; grid-template-columns:repeat(3,1fr); gap:2px; padding:2px; border:1px solid var(--ss-edge2); border-radius:8px}\n.ss .ss-proxyUrl {font:12.5px/1.5 var(--ss-mono)}\n.ss .ss-proxyModes label {position:relative; display:grid; font-size:12px; text-align:center; overflow-wrap:anywhere}\n.ss .ss-proxyModes input {position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}\n.ss .ss-proxyModes span {display:grid; place-items:center; min-height:27px; border:1px solid transparent; border-radius:5px; color:var(--ss-muted)}\n.ss .ss-proxyModes input:enabled:not(:checked):hover+span {background:var(--ss-tint); color:var(--ss-text)}\n.ss .ss-proxyModes input:checked+span {background:var(--ss-active); color:var(--ss-ink); font-weight:600; border-color:var(--ss-focus)}\n.ss .ss-proxyModes input:focus-visible+span {outline:2px solid var(--ss-focus); outline-offset:1px}\n.ss .ss-proxyModes input:disabled {cursor:not-allowed}\n.ss .ss-proxyModes input:disabled+span {opacity:.6}\n.ss .ss-proxyOptions,.ss .ss-proxyLogin {display:flex; align-items:center; flex-wrap:wrap; gap:3px 14px; font-size:12px}\n.ss .ss-proxyOptions:empty {display:none}\n.ss .ss-proxyLogin>span {font-weight:520}\n.ss .ss-proxy .ss-check {min-height:24px}\n.ss .ss-proxy .ss-check input {cursor:inherit}\n@media (forced-colors:active) { .ss .ss-proxyModes input:checked+span {text-decoration:underline} }\n@media (pointer:coarse) { .ss .ss-proxyModes span {min-height:36px} }\n@container ss-proxy (max-width:360px) {\n  .ss .ss-proxyHead {grid-template-columns:1fr; gap:6px}\n}\n@container ss-proxy (max-width:330px) {\n  .ss .ss-proxyLogin>span {flex-basis:100%}\n  .ss .ss-proxy .ss-grid2 {grid-template-columns:1fr}\n}\n\n/* One surface for the port list and editor. The containing sidebar owns scrolling. */\n.ss .ss-ports {container:ss-ports / inline-size; width:100%; font-size:12px; overflow-wrap:anywhere}\n.ss .ss-portHead button {margin-inline-start:auto; max-width:100%; white-space:normal}\n.ss .ss-portPanel {background:var(--ss-bg)}\n.ss .ss-ports .ss-hint {padding-block-start:4px}\n.ss .ss-ports :is(button,input) {transition:none}\n.ss .ss-ports .ss-icon {width:24px; height:24px; min-height:24px; border-radius:4px}\n.ss .ss-ports .ss-portAdd {display:flex; justify-content:flex-start; width:100%; min-height:30px; padding:3px;\n  border-color:transparent; border-radius:0; color:var(--ss-ink); white-space:normal; text-align:start}\n.ss .ss-portTable,.ss .ss-portTable :is(thead,tbody) {display:block; margin:0; width:100%; border:none; font:inherit; color:inherit}\n.ss .ss-portLine {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(145px,1.15fr) 50px;\n  gap:7px; align-items:center; min-height:31px; padding:2px 3px; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-portLine :is(th,td),.ss .ss-portError td {padding:0; border:0; text-align:start; font-weight:400; background:transparent}\n.ss .ss-portTable thead .ss-portLine {min-height:26px; color:var(--ss-muted)}\n.ss .ss-portLine th {font-weight:520}\n.ss .ss-portTable tbody .ss-portLine:is(:hover,:focus-within) {background:var(--ss-tint)}\n.ss .ss-portLine:has(+.ss-portError) {border-bottom-color:transparent}\n.ss .ss-portError:not(:has(+.ss-portError)) {border-bottom:1px solid var(--ss-edge)}\n.ss .ss-portTarget code>span {color:var(--ss-muted)}\n.ss .ss-portTarget b {font-weight:600}\n.ss .ss-portMeta {display:grid; grid-template-columns:1.15fr 1fr; align-items:center; gap:5px; color:var(--ss-muted)}\n.ss .ss-portPhase,.ss .ss-portTools,.ss .ss-portError div {display:flex; align-items:center; gap:5px}\n.ss .ss-portPhase i {flex:none; width:7px; height:7px; border:1px solid currentColor; border-radius:50%}\n.ss .ss-portPhase[data-phase=listening] i {background:var(--ss-ok); border-color:var(--ss-ok)}\n.ss .ss-portPhase:is([data-phase=starting],[data-phase=stopping],[data-phase=pending]) i {background:var(--ss-warn); border-color:var(--ss-warn)}\n.ss .ss-portTools {justify-content:flex-end; gap:1px}\n.ss .ss-portError,.ss .ss-portError td {display:block}\n.ss .ss-portError div {color:var(--ss-warn); padding:3px; align-items:baseline}\n.ss .ss-portError svg {align-self:flex-start; margin-top:2px}\n\n/* Remote port first: entering just that number uses IPv4 loopback and an assigned port. */\n.ss .ss-portEdit {padding-block:6px; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-portBtns {display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:4px; padding-top:5px}\n.ss .ss-portBtns .ss-btn {min-height:26px; padding-inline:8px; border-radius:5px; white-space:normal; max-width:100%}\n.ss .ss-portFields {display:grid; grid-template-columns:1fr .95fr minmax(108px,1.35fr); align-items:end; gap:6px}\n.ss .ss-ports .ss-field {gap:3px}\n.ss .ss-ports .ss-field>:is(span,label):first-child {font-weight:500; color:var(--ss-muted)}\n.ss .ss-portFields .ss-control {font:12px/1.4 var(--ss-mono); padding:3px 6px; border-radius:5px; min-height:27px; gap:3px}\n.ss .ss-portSaved {display:grid; grid-template-columns:minmax(0,1fr) 28px; align-items:end; gap:6px; padding-block:5px}\n.ss .ss-ports:has(.ss-portOptions small) .ss-portSaved {grid-template-columns:minmax(0,1fr) 78px}\n.ss .ss-portSaved+.ss-portSaved {border-block-start:1px solid var(--ss-edge)}\n.ss .ss-portSaved:last-child {padding-block-end:0}\n.ss .ss-portSaved>small {grid-column:1/-1; color:var(--ss-ink)}\n.ss .ss-portSaved:is(:hover,:focus-within) {background:var(--ss-tint)}\n.ss .ss-portOptions {display:flex; gap:4px; align-items:center; justify-content:flex-end}\n.ss .ss-portOptions .ss-icon {width:28px; height:28px}\n.ss .ss-portOptions .ss-icon:hover:not(:disabled) {color:var(--ss-bad)}\n@container ss-ports (min-width:535px) {\n  .ss .ss-portEdit fieldset {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; column-gap:8px}\n}\n@container ss-ports (max-width:459px) {\n  .ss .ss-portLine {grid-template-columns:1fr 1fr minmax(73px,.6fr) 49px; gap:5px}\n  .ss .ss-portMeta {grid-template-columns:1fr; gap:0}\n  .ss .ss-portTable th.ss-portMeta span+span {display:none}\n}\n@container ss-ports (min-width:390px) {\n  /* Keep the labels available to assistive technology on every editable row. */\n  .ss .ss-portSaved+.ss-portSaved .ss-field>:is(span,label):first-child {\n    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}\n}\n@container ss-ports (max-width:355px) {\n  .ss .ss-ports:has(.ss-portOptions small) .ss-portSaved {grid-template-columns:1fr; gap:2px}\n  .ss .ss-portSaved .ss-portFields {grid-template-columns:1fr 1fr}\n  .ss .ss-portSaved .ss-portFields .ss-field:last-child {grid-column:1/-1}\n}\n@container ss-ports (width < 380px) {\n  .ss .ss-portLine {grid-template-columns:1fr 1fr; gap:0 6px; padding-block:4px}\n  .ss .ss-portTable th:is(.ss-portMeta,.ss-portTools) {display:none}\n  .ss .ss-portMeta {display:flex; gap:0 8px; flex-wrap:wrap}\n}\n@container ss-ports (240px <= width < 380px) {\n  .ss .ss-portLine td.ss-portMeta {grid-area:2/1/3/-1; padding-inline-end:54px}\n  .ss .ss-portLine td.ss-portTools {grid-area:2/2; justify-self:end}\n}\n@container ss-ports (max-width:279px) {\n  .ss .ss-portHead {gap:4px}\n  .ss .ss-portHead button {padding-inline:5px}\n  .ss .ss-portFields {grid-template-columns:1fr 1fr}\n  .ss .ss-portFields .ss-field:last-child {grid-column:1/-1}\n}\n@container ss-ports (width < 240px) {\n  .ss .ss-portHead svg {display:none}\n  .ss .ss-portTable thead {display:none}\n  .ss .ss-portLine {grid-template-columns:1fr auto}\n  .ss .ss-portLine td[data-label] {grid-column:1/-1; display:flex; flex-wrap:wrap; gap:0 8px; justify-content:space-between}\n  .ss .ss-portLine td[data-label]::before {content:attr(data-label); color:var(--ss-muted)}\n}\n@container ss-ports (max-width:168px) {\n  .ss .ss-portFields {grid-template-columns:1fr}\n  .ss .ss-portOptions {flex-wrap:wrap}\n}\n@media (pointer:coarse) {\n  .ss .ss-proxy .ss-check,.ss .ss-portHead button,.ss .ss-portFields .ss-control,\n  .ss .ss-portOptions .ss-icon {min-height:36px}\n  .ss .ss-portOptions .ss-icon {width:32px}\n}\n\n/**\n * Copyright (c) 2014 The xterm.js authors. All rights reserved.\n * Copyright (c) 2012-2013, Christopher Jeffrey (MIT License)\n * https://github.com/chjj/term.js\n * @license MIT\n *\n * Permission is hereby granted, free of charge, to any person obtaining a copy\n * of this software and associated documentation files (the \"Software\"), to deal\n * in the Software without restriction, including without limitation the rights\n * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n * copies of the Software, and to permit persons to whom the Software is\n * furnished to do so, subject to the following conditions:\n *\n * The above copyright notice and this permission notice shall be included in\n * all copies or substantial portions of the Software.\n *\n * THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n * THE SOFTWARE.\n *\n * Originally forked from (with the author's permission):\n *   Fabrice Bellard's javascript vt100 for jslinux:\n *   http://bellard.org/jslinux/\n *   Copyright (c) 2011 Fabrice Bellard\n *   The original design remains. The terminal itself\n *   has been extended to include xterm CSI codes, among\n *   other features.\n */\n\n/**\n *  Default styles for xterm.js\n */\n\n.lssh-pty .xterm {\n    cursor: text;\n    position: relative;\n    user-select: none;\n    -ms-user-select: none;\n    -webkit-user-select: none;\n}\n\n.lssh-pty .xterm.focus,\n.lssh-pty .xterm:focus {\n    outline: none;\n}\n\n.lssh-pty .xterm .xterm-helpers {\n    position: absolute;\n    top: 0;\n    /**\n     * The z-index of the helpers must be higher than the canvases in order for\n     * IMEs to appear on top.\n     */\n    z-index: 5;\n}\n\n.lssh-pty .xterm .xterm-helper-textarea {\n    padding: 0;\n    border: 0;\n    margin: 0;\n    /* Move textarea out of the screen to the far left, so that the cursor is not visible */\n    position: absolute;\n    opacity: 0;\n    left: -9999em;\n    top: 0;\n    width: 0;\n    height: 0;\n    z-index: -5;\n    /** Prevent wrapping so the IME appears against the textarea at the correct position */\n    white-space: nowrap;\n    overflow: hidden;\n    resize: none;\n}\n\n.lssh-pty .xterm .composition-view {\n    /* TODO: Composition position got messed up somewhere */\n    background: var(--dsw-alias-bg-base);\n    color: var(--dsw-alias-label-primary);\n    display: none;\n    position: absolute;\n    white-space: nowrap;\n    z-index: 1;\n}\n\n.lssh-pty .xterm .composition-view.active {\n    display: block;\n}\n\n.lssh-pty .xterm .xterm-viewport {\n    /* On OS X this is required in order for the scroll bar to appear fully opaque */\n    background-color: var(--dsw-alias-bg-base);\n    overflow-y: scroll;\n    cursor: default;\n    position: absolute;\n    right: 0;\n    left: 0;\n    top: 0;\n    bottom: 0;\n}\n\n.lssh-pty .xterm .xterm-screen {\n    position: relative;\n}\n\n.lssh-pty .xterm .xterm-screen canvas {\n    position: absolute;\n    left: 0;\n    top: 0;\n}\n\n.lssh-pty .xterm-char-measure-element {\n    display: inline-block;\n    visibility: hidden;\n    position: absolute;\n    top: 0;\n    left: -9999em;\n    line-height: normal;\n}\n\n.lssh-pty .xterm.enable-mouse-events {\n    /* When mouse events are enabled (eg. tmux), revert to the standard pointer cursor */\n    cursor: default;\n}\n\n.lssh-pty .xterm.xterm-cursor-pointer,\n.lssh-pty .xterm .xterm-cursor-pointer {\n    cursor: pointer;\n}\n\n.lssh-pty .xterm.column-select.focus {\n    /* Column selection mode */\n    cursor: crosshair;\n}\n\n.lssh-pty .xterm .xterm-accessibility:not(.debug),\n.lssh-pty .xterm .xterm-message {\n    position: absolute;\n    left: 0;\n    top: 0;\n    bottom: 0;\n    right: 0;\n    z-index: 10;\n    color: transparent;\n    pointer-events: none;\n}\n\n.lssh-pty .xterm .xterm-accessibility-tree:not(.debug) *::selection {\n  color: transparent;\n}\n\n.lssh-pty .xterm .xterm-accessibility-tree {\n  font-family: monospace;\n  user-select: text;\n  white-space: pre;\n}\n\n.lssh-pty .xterm .xterm-accessibility-tree > div {\n  transform-origin: left;\n  width: fit-content;\n}\n\n.lssh-pty .xterm .live-region {\n    position: absolute;\n    left: -9999px;\n    width: 1px;\n    height: 1px;\n    overflow: hidden;\n}\n\n.lssh-pty .xterm-dim {\n    /* Dim should not apply to background, so the opacity of the foreground color is applied\n     * explicitly in the generated class and reset to 1 here */\n    opacity: 1 !important;\n}\n\n.lssh-pty .xterm-underline-1 { text-decoration: underline; }\n.lssh-pty .xterm-underline-2 { text-decoration: double underline; }\n.lssh-pty .xterm-underline-3 { text-decoration: wavy underline; }\n.lssh-pty .xterm-underline-4 { text-decoration: dotted underline; }\n.lssh-pty .xterm-underline-5 { text-decoration: dashed underline; }\n\n.lssh-pty .xterm-overline {\n    text-decoration: overline;\n}\n\n.lssh-pty .xterm-overline.xterm-underline-1 { text-decoration: overline underline; }\n.lssh-pty .xterm-overline.xterm-underline-2 { text-decoration: overline double underline; }\n.lssh-pty .xterm-overline.xterm-underline-3 { text-decoration: overline wavy underline; }\n.lssh-pty .xterm-overline.xterm-underline-4 { text-decoration: overline dotted underline; }\n.lssh-pty .xterm-overline.xterm-underline-5 { text-decoration: overline dashed underline; }\n\n.lssh-pty .xterm-strikethrough {\n    text-decoration: line-through;\n}\n\n.lssh-pty .xterm-screen .xterm-decoration-container .xterm-decoration {\n\tz-index: 6;\n\tposition: absolute;\n}\n\n.lssh-pty .xterm-screen .xterm-decoration-container .xterm-decoration.xterm-decoration-top-layer {\n\tz-index: 7;\n}\n\n.lssh-pty .xterm-decoration-overview-ruler {\n    z-index: 8;\n    position: absolute;\n    top: 0;\n    right: 0;\n    pointer-events: none;\n}\n\n.lssh-pty .xterm-decoration-top {\n    z-index: 2;\n    position: relative;\n}\n\n\n\n/* Derived from vs/base/browser/ui/scrollbar/media/scrollbar.css */\n\n/* xterm.js customization: Override xterm's cursor style */\n.lssh-pty .xterm .xterm-scrollable-element > .scrollbar {\n    cursor: default;\n}\n\n/* Arrows */\n.lssh-pty .xterm .xterm-scrollable-element > .scrollbar > .scra {\n\tcursor: pointer;\n\tfont-size: 11px !important;\n}\n\n.lssh-pty .xterm .xterm-scrollable-element > .visible {\n\topacity: 1;\n\n\t/* Background rule added for IE9 - to allow clicks on dom node */\n\tbackground:transparent;\n\n\ttransition: opacity 100ms linear;\n\t/* In front of peek view */\n\tz-index: 11;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .invisible {\n\topacity: 0;\n\tpointer-events: none;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .invisible.fade {\n\ttransition: opacity 800ms linear;\n}\n\n/* Scrollable Content Inset Shadow */\n.lssh-pty .xterm .xterm-scrollable-element > .shadow {\n\tposition: absolute;\n\tdisplay: none;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.top {\n\tdisplay: block;\n\ttop: 0;\n\tleft: 3px;\n\theight: 3px;\n\twidth: 100%;\n\tbox-shadow: var(--dsw-alias-border-l2) 0 6px 6px -6px inset;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.left {\n\tdisplay: block;\n\ttop: 3px;\n\tleft: 0;\n\theight: 100%;\n\twidth: 3px;\n\tbox-shadow: var(--dsw-alias-border-l2) 6px 0 6px -6px inset;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.top-left-corner {\n\tdisplay: block;\n\ttop: 0;\n\tleft: 0;\n\theight: 3px;\n\twidth: 3px;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.top.left {\n\tbox-shadow: var(--dsw-alias-border-l2) 6px 0 6px -6px inset;\n}\n\n/* Local: contain the viewport and override generic form/editor sizing. */\n.lssh-pty {\n    position: relative;\n    isolation: isolate;\n    min-width: 0;\n    min-height: 0;\n    overflow: hidden;\n    overscroll-behavior: contain;\n    background: var(--dsw-alias-bg-base);\n    color: var(--dsw-alias-label-primary);\n}\n.lssh-pty .xterm { height: 100%; direction: ltr; text-align: left; letter-spacing: normal; }\n.lssh-pty .xterm .xterm-helpers textarea.xterm-helper-textarea {\n    min-width: 0; min-height: 0; max-height: none;\n    padding: 0; margin: 0; border: 0; border-radius: 0;\n    outline: none; resize: none; opacity: 0;\n    background: transparent; color: transparent;\n    white-space: nowrap; overflow: hidden; overflow-wrap: normal;\n}\n.lssh-pty .xterm .xterm-rows { white-space: pre; overflow-wrap: normal; word-break: normal; }\n.lssh-pty .xterm .xterm-char-measure-element { white-space: pre; }\n"
 function terminalClass() {
 /* @xterm/xterm 6.0.0 (local, scoped ESM adaptation; see audit/XTERM.md)
 Copyright (c) 2017-2019, The xterm.js authors (https://github.com/xtermjs/xterm.js)
@@ -164,7 +164,8 @@ function ssEditedTags(tags, { index, name, color }) {
 function ssSaveCandidate(tags, query, options, selected) {
   const name = ssTagName(query)
   if (!name || selected) return tags
-  const match = options.find(tag => tag.key === ssTagKey(name))
+  const key = name.toLowerCase()
+  const match = options.find(tag => tag.key === key)
   if (match) return [...tags, { name: match.name, color: match.color }]
   if (options.length) return null
   return [...tags, { name, color: ssNextColor(tags) }]
@@ -183,40 +184,76 @@ function ssTagStep(count, active, direction) {
   return active <= 0 ? count - 1 : active - 1
 }
 
+// Pin one edge while filtering, independent of how many results match.
+// Prefer the space above the trigger, away from the sticky Save buttons.
+function ssTagPlacement(anchor, { width, height, offsetLeft = 0, offsetTop = 0 }) {
+  const left = offsetLeft + 8, top = offsetTop + 8, bottom = offsetTop + height - 8
+  const w = Math.min(350, width - 16)
+  const above = anchor.top - 6 - top, below = bottom - anchor.bottom - 6
+  const up = above >= 200 || above > below
+  const room = Math.min(bottom - top, Math.max(120, up ? above : below))
+  return {
+    width: w + 'px', maxHeight: room + 'px',
+    left: Math.max(left, Math.min(anchor.left, offsetLeft + width - 8 - w)) + 'px',
+    top: (up ? top + room : bottom - room) + 'px', transform: up ? 'translateY(-100%)' : '',
+  }
+}
+
+// Passing options to localeCompare constructs a new collator per comparison.
+const compareTagNames = new Intl.Collator(undefined, { numeric: true }).compare
+
 function ssKnownTags(profiles) {
   const known = new Map()
   for (const profile of profiles) for (const { name, color } of profile.tags || []) {
-    const key = ssTagKey(name)
-    const tag = known.get(key) || { key, name: ssTagName(name), colors: new Map(), count: 0, recent: 0 }
+    const normalized = ssTagName(name), key = normalized.toLowerCase()
+    const tag = known.get(key) || { key, name: normalized, colors: new Map(), count: 0, recent: 0 }
     tag.colors.set(color, (tag.colors.get(color) || 0) + 1)
     tag.count++
     tag.recent = Math.max(tag.recent, profile.lastUsed || 0)
     known.set(key, tag)
   }
   const sorted = [...known.values()].sort((a, b) => b.count - a.count || b.recent - a.recent ||
-    a.name.localeCompare(b.name, undefined, { numeric: true }))
+    compareTagNames(a.name, b.name))
   return new Map(sorted.map(tag => {
     const colors = [...tag.colors.keys()].sort((a, b) => tag.colors.get(b) - tag.colors.get(a))
     return [tag.key, { name: tag.name, color: colors[0], colors, count: tag.count }]
   }))
 }
 
-function ssTagOptions(known, tags, query) {
+// The manager and its editors share a read-only index of one immutable public
+// profile snapshot. New snapshots never borrow an old catalog by profile ID.
+const tagCatalogs = new WeakMap()
+function tagCatalog(profiles) {
+  if (!tagCatalogs.has(profiles)) tagCatalogs.set(profiles, ssKnownTags(profiles))
+  return tagCatalogs.get(profiles)
+}
+
+function ssTagOptions(known, tags, query, preview = false) {
   const used = new Set(tags.map(tag => ssTagKey(tag.name)))
   const q = ssTagKey(query)
-  const options = []
+  const options = [], prefixes = [], partial = []
   for (const [key, item] of known) {
-    if (!used.has(key) && key.includes(q)) options.push({ key, name: item.name, color: item.color })
+    if (used.has(key)) continue
+    const at = q ? key.indexOf(q) : 0
+    if (at === -1) continue
+    const group = !q || key === q ? options : at === 0 ? prefixes : partial
+    group.push({ key, name: item.name, color: item.color })
+    if (!q && preview && options.length === 10) break
   }
-  if (q) {
-    const rank = key => key === q ? 0 : key.startsWith(q) ? 1 : 2
-    options.sort((a, b) => rank(a.key) - rank(b.key))
+  // Preserve frequency/recency within each group, without sorting on every input.
+  if (q) options.push(...prefixes, ...partial)
+  let count = options.length
+  if (!q && preview) {
+    count = known.size
+    for (const key of used) if (known.has(key)) count--
   }
-  return { options, canCreate: !!q && !known.has(q) && !used.has(q), selected: used.has(q) }
+  return { options, count, canCreate: !!q && !known.has(q) && !used.has(q), selected: used.has(q) }
 }
 
 // Pure view model. A folder's count includes descendants, not just direct
 // children. Map keys are exact paths; similar prefixes and names are distinct.
+const compareFolderNames = new Intl.Collator(undefined, { numeric: true }).compare
+
 function libraryTree(profiles, folders, section, query, tag = '') {
   const q = query.trim().normalize('NFC').toLowerCase()
   const requested = tag.trim().normalize('NFC').toLowerCase()
@@ -225,8 +262,9 @@ function libraryTree(profiles, folders, section, query, tag = '') {
     if (requested && !p.tags?.some(item => item.name.toLowerCase() === requested)) return false
     if (section === 'recent' && !p.lastUsed) return false
     if (section === 'ungrouped' && p.folder) return false
+    if (!q) return true
     const host = p.host.includes(':') ? `[${p.host}]` : p.host
-    return !q || matches(`${p.name} ${p.folder} ${p.username}@${host}:${p.port}`) || p.tags?.some(item => matches(item.name))
+    return matches(`${p.name} ${p.folder} ${p.username}@${host}:${p.port}`) || p.tags?.some(item => matches(item.name))
   })
   const root = { path: '', items: [], folders: [], count: 0 }
   // Recent is a chronological list; all other grouped results keep context.
@@ -248,7 +286,7 @@ function libraryTree(profiles, folders, section, query, tag = '') {
   if (section === 'all' && !tag) for (const path of folders) if (!q || matches(path)) branch(path)
   for (const p of items) branch(p.folder).items.push(p)
   function count(node) {
-    node.folders.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+    if (node.folders.length > 1) node.folders.sort((a, b) => compareFolderNames(a.name, b.name))
     node.count = node.items.length + node.folders.reduce((sum, child) => sum + count(child), 0)
     return node.count
   }
@@ -269,6 +307,47 @@ function profileCopyName(profiles, source, folder, suffix) {
 // clipboard content, browser drag payload or external text is deserialized.
 function referencedProfile(profiles, ref) {
   return ref && profiles.find(p => p.id === ref.id && p.revision === ref.revision)
+}
+
+// Derive intent from presence, never the password itself. Leaving an existing
+// password blank is not consent to remove it or send it to a changed target.
+function profilePasswordMode(saved, changed, clear, populated) {
+  if (clear) return 'clear'
+  if (populated) return 'replace'
+  if (!saved) return 'clear'
+  return changed ? 'choose' : 'keep'
+}
+
+// Preserve the initial policy of manual/imported rules if an edit is undone.
+// The origin is a local draft only. checkedRule projects just the wire fields.
+function editedForward(original, next) {
+  const manual = original.manualOrigin || (!original.auto && original)
+  if (!manual) return { ...next, auto: true }
+  const changed = Number(next.localPort) !== Number(manual.localPort) ||
+    Number(next.remotePort) !== Number(manual.remotePort) || next.remoteHost !== manual.remoteHost
+  return { ...next, auto: changed, manualOrigin: manual }
+}
+
+function duplicateForwardPorts(rules) {
+  const seen = new Set(), repeated = new Set()
+  for (const rule of rules) {
+    const value = Number(rule.localPort)
+    if (!value) continue
+    if (seen.has(value)) repeated.add(value)
+    seen.add(value)
+  }
+  return repeated
+}
+
+function parseProxyAddress(text) {
+  const parts = /^(https?|socks[45]):\/\/(\[[0-9a-f:.]+\]|[a-z0-9.-]+):(\d{1,5})\/?$/i.exec(text.trim())
+  if (!parts || !+parts[3] || +parts[3] > 65535) return null
+  const type = parts[1].toLowerCase(), port = Number(parts[3])
+  let host = parts[2].toLowerCase()
+  if (host.startsWith('[')) {
+    try { host = new URL(`http://${host}`).hostname.slice(1, -1) } catch { return null }
+  } else if (host.length > 253 || !host.replace(/\.$/, '').split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) return null
+  return { type, host, port }
 }
 
 // A slot contains only a terminal id, never a host, a secret or an implicit
@@ -414,6 +493,81 @@ function sidebarOpener(sidebar, kind, frame = requestAnimationFrame, cancel = ca
   return open
 }
 
+// A watch can miss the locked interval between two unlocks. The Host catalog
+// stamp is boot:generation:counter; a normal write changes only the counter.
+function feedBoundary(current, revision, data) {
+  if (!current.unlocked || !data.unlocked) return false
+  if (revision && revision.split(':', 1)[0] !== data.revision.split(':', 1)[0]) return true
+  const epoch = stamp => typeof stamp === 'string' ? stamp.slice(0, stamp.lastIndexOf(':') + 1) : ''
+  return epoch(current.catalogVersion) !== epoch(data.catalogVersion)
+}
+
+// A watch and an action may complete in either order. Only the subscription
+// can establish a different Host boot; an action from a previous boot cannot.
+function feedStep(current, revision, data, source) {
+  if (source === 'action' && current.error) return 'list'
+  // Idle watches time out normally. Never skip an explicit list (it can
+  // recover loadError), a change of access, or an unannounced input ack.
+  if (source === 'watch' && revision && revision === data.revision && !current.error && !current.loading &&
+      feedStatusFields.every(k => current[k] === data[k]) && !data.profiles &&
+      current.terminals.length === (data.terminals?.length ?? 0) && current.terminals.every((e, i) => {
+        const other = data.terminals[i]
+        return e.terminalId === other.terminalId && e.generation === other.generation && e.inputSeq === other.inputSeq
+      })) return 'skip'
+  if (revision && revision !== data.revision) {
+    const [boot, seq] = revision.split(':')
+    const [nextBoot, nextSeq] = data.revision.split(':')
+    if (boot === nextBoot) {
+      if (Number(nextSeq) < Number(seq)) return 'skip'
+    } else if (source === 'action' || (data.unlocked && !data.profiles)) return 'list'
+  }
+  if (source !== 'list' && data.unlocked && !data.profiles &&
+      (!current.unlocked || data.catalogVersion !== current.catalogVersion)) return 'list'
+  return 'accept'
+}
+
+// Bounded public JSON from status/list, not action arguments or event text.
+// A pin, lastUsed or key usage count can change without changing a row's id
+// and revision. Compare the whole collection only when the Host supplied it.
+function sameFeedData(a, b) {
+  if (a === b) return true
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((item, i) => sameFeedData(item, b[i]))
+  if (Array.isArray(b)) return false
+  const keys = Object.keys(a)
+  return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b, k) && sameFeedData(a[k], b[k]))
+}
+
+const feedStatusFields = ['version', 'uiProtocol', 'configured', 'unlocked', 'protection', 'catalogVersion',
+  'loadError', 'elsewhere', 'legacy', 'canResume', 'connected', 'migrationWarning', 'cleanupWarning']
+
+// Project status only. Action feedback stays in the RPC result, the global
+// revision is a transport cursor, and Activity follows its own events cursor.
+function feedStatus(current, data, defaultTimeout) {
+  const next = { loading: false, error: '' }
+  for (const field of feedStatusFields) next[field] = data[field]
+  const partial = data.unlocked && !data.profiles && current.unlocked && data.catalogVersion === current.catalogVersion
+  next.timeoutSec = partial ? current.timeoutSec : data.unlocked ? data.timeoutSec ?? defaultTimeout : defaultTimeout
+  next.autoReconnect = partial ? current.autoReconnect : !data.unlocked || data.autoReconnect !== false
+  for (const field of ['profiles', 'folders', 'keys']) {
+    const rows = partial ? current[field] : (data.unlocked && data[field]) || []
+    next[field] = sameFeedData(current[field], rows) ? current[field] : rows
+  }
+  const terminals = data.unlocked ? (data.terminals || []).map(({ lastEvent, ...entry }) => entry) : []
+  next.terminals = sameFeedData(current.terminals, terminals) ? current.terminals : terminals
+  return Object.keys(next).every(k => next[k] === current[k]) ? null : next
+}
+
+// Manager and Shortcut use connection indicators and exact profile bindings.
+// Layout, PTY input, port and interruption details belong to the sidebar only.
+function feedLibrary(previous, state) {
+  const { board, views, renderer, closed, terminals, ...next } = state
+  next.terminals = terminals.map(({ terminalId, name, target, number, state, busy, focused, generation, profileId, profileRevision }) =>
+    ({ terminalId, name, target, number, state, busy, focused, generation, profileId, profileRevision }))
+  if (sameFeedData(previous?.terminals, next.terminals)) next.terminals = previous.terminals
+  return previous && Object.keys(next).every(k => previous[k] === next[k]) ? previous : next
+}
+
 const words = {
   deviceDefault: ['系统保护 · 无主密码', 'System protection · no master password'],
   deviceOpen: ['用系统账号解锁', 'Unlock with this system account'],
@@ -426,18 +580,17 @@ const words = {
   cleanupWarning: ['系统钥匙串未能移除旧项目；当前加密库已更新。', 'Vault updated, but an old keyring item could not be removed.'],
   portable: ['备份密码至少 10 个字符，不会设为主密码。', 'At least 10 characters. This is not a master password.'],
   portablePass: ['备份密码', 'Backup password'], confirmBackup: ['确认备份密码', 'Confirm backup password'],
-  network: ['网络与重连', 'Network and recovery'], proxy: ['连接代理', 'Proxy'], direct: ['直接连接', 'Direct'], system: ['系统代理', 'System proxy'],
+  proxy: ['连接代理', 'Proxy'], direct: ['直接连接', 'Direct'], system: ['系统代理', 'System proxy'],
   http: ['HTTP CONNECT', 'HTTP CONNECT'], https: ['HTTPS CONNECT', 'HTTPS CONNECT'], socks5: ['SOCKS5', 'SOCKS5'],
   systemHint: ['环境变量或系统静态代理；不支持 PAC，不自动回退直连。', 'Environment or static system proxy. No PAC or automatic direct fallback.'],
   proxyHost: ['代理地址', 'Proxy host'], proxyPort: ['代理端口', 'Proxy port'], proxyUser: ['代理用户名', 'Proxy username'], proxyPass: ['代理密码', 'Proxy password'],
-  noProxyAuth: ['无需认证', 'No authentication'], keepProxyAuth: ['保留已存代理凭据', 'Keep saved proxy login'], newProxyAuth: ['设置代理凭据', 'Set proxy login'],
-  proxyWarning: ['HTTP 和 SOCKS5 不加密发给代理的认证信息。请使用可信本机代理或 HTTPS。', 'HTTP and SOCKS5 do not encrypt proxy credentials. Use a trusted local proxy or HTTPS.'],
+  proxyWarning: ['代理凭据将以明文传输，请使用可信代理或启用 TLS。', 'Proxy credentials travel in cleartext. Use a trusted proxy or TLS.'],
   badProxy: ['请检查代理类型、地址、端口和成对的用户名与密码。', 'Check proxy type, host, port and username/password pair.'],
   systemProxyMissing: ['未找到可用的系统代理，连接已停止。可单独配置代理或明确选择直连。', 'No usable system proxy. Configure one here or explicitly select Direct.'],
   systemProxyUnsupported: ['不支持此系统代理配置或自动脚本。请手动指定代理。', 'Unsupported system settings or auto-config script. Set a proxy explicitly.'],
   proxyConnect: ['代理未能建立到目标的连接。', 'Proxy could not reach the target.'], proxyAuth: ['代理认证失败。', 'Proxy authentication failed.'], proxyTls: ['代理 TLS 或证书验证失败。', 'Proxy TLS or certificate verification failed.'],
   autoReconnect: ['网络中断后自动重连', 'Reconnect after network loss'], reconnect: ['立即重连', 'Reconnect now'], retryLogin: ['重新登录', 'Sign in again'],
-  reconnectHint: ['有可复用凭据时最多重试 5 次。AI 下一步会获知连接变化。不会重发命令或恢复原 Shell。', 'Up to 5 attempts with reusable credentials. The AI is notified on its next step. No replay or shell restoration.'],
+  reconnectHint: ['适用于所有会话。有可复用凭据时最多重试 5 次，不重发命令或恢复原 Shell。', 'Applies to all profiles. Up to 5 attempts with reusable credentials. No commands are replayed or shells restored.'],
   waiting: ['等待重连', 'Retry scheduled'], reconnecting: ['正在重连', 'Reconnecting'], offline: ['离线', 'Offline'], online: ['在线', 'Online'],
   interrupted: ['连接中断', 'Connection interrupted'], retryFailed: ['重连失败', 'Reconnect failed'], restored: ['连接已恢复', 'Reconnected'],
   fresh: ['新连接不继承原 Shell 的目录和环境。请重新打开交互终端。', 'New connection. The prior shell, directory and environment were not restored.'],
@@ -445,17 +598,15 @@ const words = {
   staleGeneration: ['连接已更换，旧请求已拒绝，请核对终端后重试。', 'The connection changed. Old request refused. Check the terminal first.'],
   generation: ['第 {n} 次连接', 'Connection {n}'], retryAt: ['第 {n}/5 次 · {time}', 'Attempt {n}/5 · {time}'],
   forward: ['端口转发', 'Port forwarding'], addForward: ['添加规则', 'Add rule'], manualForward: ['临时开启', 'Start temporary rule'],
-  forwardHint: ['仅监听 127.0.0.1，其他本机程序也可连接。', 'Listens on 127.0.0.1. Other local apps can connect.'],
-  localPort: ['本地端口', 'Local port'], remoteHost: ['服务器回环地址', 'Server loopback'], remotePort: ['远端端口', 'Remote port'],
-  zeroPort: ['本地端口 1024–65535，填 0 自动分配，重连后可能变化。', 'Local port 1024–65535, or 0 for an assigned port that may change on reconnect.'],
+  localPort: ['本地端口', 'Local port'], remoteHost: ['服务器地址', 'Server address'], remotePort: ['远端端口', 'Remote port'],
   stopRemove: ['停止并移除', 'Stop and remove'],
   confirmDisconnect: ['断开将关闭此终端、Shell 和转发。远程进程可能继续运行。', 'This closes the terminal, shell and forwards. Remote processes may continue.'],
-  proxyChanged: ['代理地址或协议已更改。请明确选择新凭据或清除旧凭据。', 'The proxy changed. Replace or remove the previous login explicitly.'],
+  proxyChanged: ['代理已更改，旧凭据不会自动沿用。请确认如何处理旧凭据。', 'Proxy changed. Choose what to do with the saved login before saving.'],
   rememberBusy: ['此会话已有其他终端。请取消勾选记住凭据，或先断开其他终端。', 'This profile has another terminal. Uncheck Remember or disconnect the other terminal first.'],
   clearProxy: ['清除旧代理凭据', 'Remove previous proxy login'],
-  autoForward: ['连接时自动开启', 'Start when connected'], startForward: ['开启', 'Start'], stopForward: ['停止', 'Stop'], tempRule: ['临时', 'Temporary'], autoRule: ['自动', 'Auto'], manualRule: ['手动', 'Manual'],
+  startForward: ['开启', 'Start'], stopForward: ['停止', 'Stop'], tempRule: ['临时', 'Temporary'], autoRule: ['自动', 'Auto'], manualRule: ['手动', 'Manual'],
   listening: ['监听中', 'Listening'], pending: ['等待连接', 'Pending'], off: ['未开启', 'Stopped'], starting: ['开启中', 'Starting'], stopping: ['停止中', 'Stopping'],
-  badForward: ['请检查端口范围，不能重复指定同一个本地端口。', 'Check port ranges and duplicate local ports.'], forwardLimit: ['转发规则已达上限。', 'Forwarding rule limit reached.'],
+  badForward: ['本地端口填 0 或 1024–65535，固定端口不能重复；远端端口填 1–65535。', 'Use 0 or a unique local port from 1024 to 65535, and a remote port from 1 to 65535.'],
   portBusy: ['本地端口被占用，请改用其他端口或填 0。', 'Port in use. Choose another or enter 0.'], bindDenied: ['系统拒绝监听此端口。', 'Permission denied on this port.'], bindFailed: ['无法监听本地端口。', 'Could not bind the local port.'],
   forwardRejected: ['服务器拒绝转发或远端服务不可用。', 'Forwarding denied or remote service unavailable.'], forwardTimeout: ['转发通道超时。', 'Forward channel timed out.'], forwardClosed: ['转发规则已失效。', 'Forwarding rule closed.'],
   title: ['SSH 会话', 'SSH sessions'], quick: ['快速连接', 'Quick connect'], manage: ['管理会话', 'Manage profiles'],
@@ -474,7 +625,7 @@ const words = {
   destination: ['目标文件夹', 'Destination folder'], sameFolder: ['会话已在此文件夹。', 'The profile is already in this folder.'],
   dragProfile: ['拖到文件夹或「未分组」以移动', 'Drag to a folder or Unfiled to move'],
   copyLogin: ['同时使用已保存的 SSH 和代理凭据', 'Include saved SSH and proxy credentials'],
-  copyHint: ['副本保留标签和网络设置，不自动开启端口转发。勾选后会共用原私钥，密码和代理凭据仅在加密库内复制。', 'Copies keep tags and network settings. Automatic forwarding stays off. If selected, the copy shares the same SSH key. Passwords and proxy credentials are copied inside the vault.'],
+  copyHint: ['副本保留标签和代理设置，不自动开启端口转发。勾选后会共用原私钥，密码和代理凭据仅在加密库内复制。', 'Copies keep tags and proxy settings. Automatic forwarding stays off. If selected, the copy shares the same SSH key. Passwords and proxy credentials are copied inside the vault.'],
   settings: ['SSH 设置', 'SSH settings'], timeout: ['默认命令超时（秒）', 'Default command timeout (seconds)'],
   openDataDir: ['打开数据目录', 'Open data folder'], dataDirOpened: ['已请求打开 SSH 数据目录。', 'Asked the system to open the SSH data folder.'],
   dataDirFailed: ['无法打开 SSH 数据目录。请检查目录权限和系统文件管理器。', 'Could not open the SSH data folder. Check folder permissions and the system file manager.'],
@@ -495,11 +646,13 @@ const words = {
   keyHasPhrase: ['已记住私钥密码', 'Key passphrase saved'], keyNeedsPhrase: ['连接时输入私钥密码', 'Prompt for key passphrase'], keyNoPhrase: ['该私钥无需密码', 'No passphrase required for this key'],
   keyInUse: ['请先在所有关联会话中更换或解除此凭证，再删除。', 'Unlink or change this key in all linked profiles before deleting it.'],
   keyName: ['凭证名称', 'Key name'], keyNameHint: ['默认为文件名，可修改', 'Defaults to the file name'],
-  keyKeep: ['保留当前设置', 'Keep current settings'], keyReplace: ['更换私钥文件', 'Replace private key file'],
+  keyKeep: ['保留当前设置', 'Keep current settings'], keyReplace: ['更换私钥', 'Replace private key'],
   keyForgetPhrase: ['忘记私钥密码', 'Forget saved passphrase'], keyForgetHint: ['只删除记住的密码，不会更改私钥文件。', 'Only the saved passphrase is removed. The private key file stays unchanged.'],
   keyConfirmReplace: ['确认替换以上 {n} 个会话共用的私钥', 'Replace the shared key for all {n} profiles listed above'],
   keyConfirmRequired: ['请确认对关联会话的影响。', 'Confirm the change for all linked profiles.'], keySharedPhrase: ['是否记住私钥密码的设置适用于所有关联会话。', 'This passphrase setting applies to all linked profiles.'],
-  keyChoose: ['请选择已有凭证或私钥文件', 'Choose a saved key or a private key file'], keyImportFile: ['选择私钥文件并保存', 'Choose a file and save the key'],
+  keyChoose: ['请选择已有凭证或导入私钥', 'Choose a saved key or import a private key'], keyImportFile: ['输入、粘贴或选择私钥', 'Enter, paste or select a private key'],
+  keyMaterial: ['SSH 私钥', 'SSH private key'], keyTypeText: ['输入 / 粘贴', 'Type / paste'],
+  keyTextHint: ['输入或粘贴完整私钥，包含 BEGIN 和 END 行', 'Enter the complete private key, including BEGIN and END lines'],
   keyFromFile: ['选择私钥文件', 'Choose a private key file'], keyUnlink: ['解除关联，连接时输入', 'Unlink and prompt at login'],
   keyReading: ['正在识别私钥文件…', 'Checking the key file…'],
   badKeyFile: ['无法识别私钥，请选择私钥文件而非 .pub 公钥。', 'Choose a supported private key file, not a .pub public key.'],
@@ -515,10 +668,15 @@ const words = {
   badKeyName: ['凭证名称应为 1–64 个字符，不能含斜杠、反斜杠或控制字符。', 'Use a key name of 1–64 characters without slashes, backslashes or control characters.'],
   keyNameTaken: ['此凭证名称已使用，请换一个名称。', 'This key name is in use. Choose another name.'],
   saved: ['已保存凭据', 'Credentials saved'], unsaved: ['连接时输入', 'Prompt at login'],
-  secretMode: ['登录凭据', 'Credentials'], keep: ['保留原凭据', 'Keep existing credentials'], replace: ['更换凭据', 'Replace credentials'],
-  passOnly: ['验证并记住私钥密码', 'Verify and remember key passphrase'], clearSecret: ['清除原凭据，连接时输入', 'Remove saved login and prompt at connection'],
+  loginPassword: ['登录密码', 'Login password'], loginKey: ['SSH 私钥', 'SSH key'], switchKey: ['更换', 'Change key'],
+  showLoginPassword: ['显示登录密码', 'Show login password'], hideLoginPassword: ['隐藏登录密码', 'Hide login password'],
+  keepPassword: ['直接输入替换，按退格或删除键清除，保存后生效', 'Type to replace or press Backspace or Delete to clear. Save to apply.'], optionalPassword: ['输入后加密保存，留空则连接时输入', 'Enter to save securely, or leave blank to ask at login'],
+  replacePassword: ['更换', 'Change'], enterNewPassword: ['输入新密码', 'Enter a new password'],
+  newPasswordRequired: ['输入新密码，或移除已保存的凭据', 'Enter a new password or remove the saved login'],
+  promptOnSave: ['保存后改为连接时输入', 'After saving, prompt at login'], clearPassword: ['移除已存密码', 'Remove saved password'],
+  unlinkLogin: ['解除私钥关联', 'Unlink key'], undoClear: ['撤销移除', 'Undo removal'],
+  passOnly: ['验证并记住私钥密码', 'Verify and remember key passphrase'],
   bound: ['修改主机、端口、用户名或认证方式后，原凭据不会沿用。', 'Changing the host, port, user or method requires new credentials.'],
-  choose: ['请选择：更换或清除原凭据', 'Choose whether to replace or remove credentials'],
   search: ['搜索会话、主机、文件夹或标签', 'Search profiles, hosts, folders or tags'], all: ['全部', 'All'], recent: ['最近', 'Recent'],
   results: ['搜索结果', 'Search results'], empty: ['还没有 SSH 会话', 'No SSH profiles yet'], noResults: ['没有匹配的会话', 'No matches'],
   refresh: ['刷新', 'Refresh'], folder: ['文件夹', 'Folder'], folders: ['文件夹', 'Folders'], ungrouped: ['未分组', 'Unfiled'],
@@ -540,7 +698,9 @@ const words = {
   missingFile: ['请选择备份文件。', 'Select a backup file.'], imported: ['已导入', 'Imported'], skipped: ['已跳过', 'Skipped'], downloading: ['已请求下载，请确认文件已保存。', 'Download requested. Verify that the file was saved.'],
   updated: ['已保存', 'Saved'], changedMaster: ['主密码已更新，旧备份仍需使用原主密码。', 'Master password changed. Older backups still need the old password.'],
   connect: ['连接', 'Connect'], disconnect: ['断开', 'Disconnect'], another: ['另开', 'Another'], open: ['查看终端', 'View terminal'],
-  connected: ['已连接', 'Connected'], connecting: ['正在建立 SSH 连接…', 'Connecting via SSH…'], disconnected: ['已断开', 'Disconnected'],
+  connected: ['已连接', 'Connected'], connecting: ['正在连接 SSH…', 'Connecting via SSH…'], disconnected: ['已断开', 'Disconnected'],
+  probeHost: ['正在获取主机指纹…', 'Reading host fingerprint…'], saveTrust: ['正在保存已核对的指纹…', 'Saving verified fingerprint…'],
+  connectCancelled: ['已取消连接请求', 'Connection request cancelled'],
   pin: ['主机指纹', 'Host fingerprint'], verifyTitle: ['核对服务器身份', 'Verify server identity'], verify: ['请与管理员或可信控制台提供的 SHA-256 指纹逐字核对。此时还未发送登录凭据。', 'Compare this SHA-256 fingerprint with a trusted source. Login credentials have not been sent yet.'],
   trust: ['已核对，信任并继续', 'Verified. Trust and continue'], forget: ['重置指纹', 'Reset pin'], forgetTitle: ['移除已信任的指纹？', 'Remove the trusted pin?'],
   confirmHost: ['仅在已独立确认换钥后操作。影响相同主机和端口的所有会话。请输入完整主机地址。', 'Only after independently verifying a key rotation. Affects every profile on this host and port. Type the host address.'],
@@ -585,7 +745,13 @@ const words = {
   execRejected: ['SSH 通道未接受执行请求，原因未确认。', 'The SSH channel did not accept the execution request. Cause unknown.'], shellRejected: ['服务器不允许交互终端。', 'Server refused a shell.'],
   shellClosed: ['交互终端已结束。', 'Shell ended.'], shellBusy: ['此连接的交互终端已打开。', 'This shell is already open.'], staleInput: ['终端输入状态已变化，已停止发送。请重新打开此标签。', 'Input state changed. Input paused. Reopen the tab.'],
   worker: ['SSH 工作线程异常结束。', 'SSH worker failed.'], dns: ['无法解析主机名。', 'Cannot resolve this hostname.'], refused: ['连接被拒绝，请检查服务和端口。', 'Connection refused. Check service and port.'],
-  handshake: ['握手失败，请检查网络、端口及服务器算法。', 'Handshake failed. Check the network, port and server algorithms.'], busy: ['操作进行中，请稍后重试。', 'Busy. Try again shortly.'],
+  handshake: ['SSH 握手未完成。请检查端口和 SSH 服务。', 'SSH handshake did not complete. Check the port and SSH service.'], busy: ['操作进行中，请稍后重试。', 'Busy. Try again shortly.'],
+  hostKeyMismatch: ['双方没有共同的 SSH 主机签名算法。请核对设备支持的签名。', 'No common SSH host signature algorithm. Check the signatures supported by the device.'],
+  kexMismatch: ['没有共同的 SSH 密钥交换算法。请检查设备的密钥交换设置。', 'No common SSH key exchange algorithm. Check the device’s key exchange settings.'],
+  cipherMismatch: ['没有共同的 SSH 加密算法。请检查设备是否支持 AES-CTR 或 AES-GCM。', 'No common SSH cipher. Check whether the device supports AES-CTR or AES-GCM.'],
+  macMismatch: ['没有共同的 SSH 消息认证算法（MAC）。请检查设备是否支持 HMAC-SHA-2。', 'No common SSH message authentication algorithm (MAC). Check whether the device supports HMAC-SHA-2.'],
+  compressionMismatch: ['SSH 压缩设置不兼容。服务器需支持不压缩（none）。', 'Incompatible SSH compression settings. The server must support no compression (none).'],
+  hostSignatureInvalid: ['服务器的 SSH 主机签名验证失败，已停止连接。请通过可信渠道核实服务器身份。', 'SSH host signature verification failed. Connection stopped. Verify the server’s identity through a trusted channel.'],
   limit: ['已达 16 个同时连接的上限。', '16 simultaneous connections reached.'], full: ['会话、目录或 SSH 凭证已达上限。', 'The profile, folder or SSH key limit was reached.'],
   forbidden: ['仅限本机已登录的 DSH 所有者。', 'Local authenticated DSH owners only.'], tooLarge: ['内容过大。私钥不超过 64 KiB。', 'Too large. Private keys are limited to 64 KiB.'],
   internal: ['无法确认操作结果。请刷新状态，避免重复提交。', 'Could not verify the result. Refresh before retrying.'], uncertain: ['连接状态未知，请刷新。', 'State unknown. Refresh to verify.'],
@@ -618,7 +784,16 @@ const errCode = e => Object.hasOwn(words, e?.message) ? e.message : e?.name === 
 const cancelEvent = e => e.stopPropagation()
 const guard = { onKeyDown: cancelEvent, onKeyUp: cancelEvent, onPaste: cancelEvent, onDrop: cancelEvent,
   onClick: cancelEvent, onSubmit: cancelEvent }
+// Memoized rows still need the latest actions for the current catalog,
+// clipboard, and tab layout. Publish handlers at commit, never during render.
+function useViewEvent(fn) {
+  const current = useRef(fn)
+  useLayoutEffect(() => { current.current = fn }, [fn])
+  return React.useCallback((...args) => current.current(...args), [])
+}
 const glyphs = {
+  eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  eyeOff: 'M3 3l18 18M9 5.5A11 11 0 0 1 12 5c6.4 0 10 7 10 7a20 20 0 0 1-3 4M5.4 7.3A20 20 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.7-1.2M10 10a3 3 0 0 0 4 4',
   rail: 'M3 4h18v16H3zM14 4v16M6 9l2 2-2 2m3 1h2',
   splitRows: 'M3 4h18v16H3zM3 12h18', splitCols: 'M3 4h18v16H3zM12 4v16',
   merge: 'M3 4h18v16H3zM6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3',
@@ -660,13 +835,26 @@ const searchBox = (t, q, setQ, focus) => h('label', { className: 'ss-search' }, 
   input({ type: 'search', 'aria-label': t('search'), placeholder: t('search'), value: q,
     onChange: e => setQ(e.target.value), 'data-first': focus ? '' : undefined }))
 const ib = (glyph, label, click, disabled = false) => button(icon(glyph), click, 'ss-icon', disabled, label)
-const progress = label => h('div', { className: 'ss-progress', role: 'status' }, h('progress', { 'aria-label': label }), h('small', null, label))
+const progress = label => h('div', { className: 'ss-progress', role: 'status' }, h('i', { 'aria-hidden': true }), h('small', null, label))
+
+// Actual request stages, not a pretend percentage. The cancel action remains
+// outside the live region so a screen reader never announces it as progress.
+function ConnectionStatus({ t, name, stage, abort }) {
+  return h('div', { className: 'ss-connectionStatus' },
+    h('div', { className: 'ss-connectionGlyph' }, icon(stage === 'probeHost' ? 'shield' : 'ssh', 18)),
+    h('div', { className: 'ss-connectionText', role: 'status', 'aria-atomic': true },
+      h('strong', { dir: 'auto' }, name || 'SSH'), h('small', null, t(stage))),
+    h('button', { type: 'button', className: 'ss-btn ss-cancelConnect', onClick: abort,
+      title: t('abort'), 'aria-label': t('abort') }, icon('close', 13), t('cancel')),
+    h('div', { className: 'ss-connectionTrack', role: 'progressbar', 'aria-label': t(stage) }))
+}
 const alertBox = (text, action) => text && h('div', { className: 'ss-alert ss-row ss-between', role: 'alert' }, h('span', null, text), action)
 const fail = key => { throw new Error(key) }
 
 async function rpc(session, action, data = {}, signal) {
   const headers = { 'content-type': 'application/json', 'x-local-ssh': '1' }
   if (action === 'import') headers['x-local-ssh-import'] = '1'
+  if (action === 'revealPassword') headers['x-local-ssh-reveal'] = '1'
   const response = await fetch(RPC_PATH, { method: 'POST', mode: 'same-origin', redirect: 'error',
     cache: 'no-store', headers, signal, body: JSON.stringify({ ...data, session, action }) })
   if ([401, 403].includes(response.status)) fail('forbidden')
@@ -680,35 +868,45 @@ async function rpc(session, action, data = {}, signal) {
 // single listener for a chat is owned by the mounted views, not by the page.
 function createFeed(session) {
   const listeners = new Set()
-  let controller, retry, turn = 0
+  let controller, retry, revision, turn = 0
   let settling, wanted
   const drafts = new Map()
   let value = { loading: true, terminals: [], profiles: [], folders: [], keys: [], session,
     board: terminalLayout(), views: {}, closed: null, renderer: null }
+  let library = feedLibrary(null, value)
   function patch(diff) {
+    if (Object.keys(diff).every(key => value[key] === diff[key])) return
     value = { ...value, ...diff }
+    // Local board/view/renderer patches never affect library subscribers.
+    if (diff.terminals) library = feedLibrary(library, value)
     for (const listen of listeners) listen()
   }
   function accept(data) {
+    const boundary = feedBoundary(value, revision, data)
+    revision = data.revision
+    const updated = feedStatus(boundary ? {} : value, data, DEFAULT_TIMEOUT_SEC)
+    if (!updated) return
     const previous = value.terminals
-    const active = data.terminals || []
-    const reset = !data.unlocked
-    const updated = { ...data, terminals: active, error: '', loading: false, views: reconcileViews(value.views, active) }
-    // Action-specific feedback belongs to the submitting dialog, not to the feed.
-    delete updated.selectedKey
-    delete updated.reusedKey
-    for (const key of drafts.keys()) if (!active.some(e => e.state === 'online' && terminalKey(e) === key)) drafts.delete(key)
-    if (reset) {
+    const active = updated.terminals
+    if (!updated.unlocked || boundary) {
       wanted = undefined
-      Object.assign(updated, { profiles: [], folders: [], keys: [], timeoutSec: DEFAULT_TIMEOUT_SEC, board: terminalLayout(), closed: null })
-    }
-    else {
+      drafts.clear()
+      Object.assign(updated, { views: {}, board: reconcileTerminals(terminalLayout(), active), closed: null })
+    } else if (active !== previous) {
+      for (const key of drafts.keys()) if (!active.some(e => e.state === 'online' && terminalKey(e) === key)) drafts.delete(key)
+      updated.views = reconcileViews(value.views, active)
       updated.board = reconcileTerminals(value.board, active)
-      const closed = previous.find(x => x.focused && !active.some(y => y.terminalId === x.terminalId))
-      if (closed && !active.length) updated.closed = { terminalId: closed.terminalId, name: closed.name, number: closed.number }
+      const closed = !active.length && previous.find(x => x.focused)
+      if (closed) updated.closed = { terminalId: closed.terminalId, name: closed.name, number: closed.number }
       else if (active.length) updated.closed = null
     }
     patch(updated)
+  }
+  function acceptAction(data) {
+    if (!data?.revision || !listeners.size) return
+    const step = feedStep(value, revision, data, 'action')
+    if (step === 'list') refresh()
+    else if (step === 'accept') accept(data)
   }
   function stop() { ++turn; clearTimeout(retry); controller?.abort() }
   // Only update the host's focus hint. Never redirect a request (including
@@ -718,13 +916,12 @@ function createFeed(session) {
       while (wanted && listeners.size) {
         const id = wanted
         if (!value.terminals.some(e => e.terminalId === id)) break
-        try { await rpc(session, 'select', { terminalId: id }) }
-        catch (error) { if (wanted === id) throw error }
+        try { acceptAction(await rpc(session, 'select', { terminalId: id })) }
+        catch (error) { if (wanted === id) { refresh(); throw error } }
         if (wanted === id) break
       }
     } finally {
       settling = wanted = undefined
-      if (listeners.size) refresh()
     }
   }
   async function refresh() {
@@ -733,20 +930,22 @@ function createFeed(session) {
     const generation = turn
     const c = controller = new AbortController()
     try {
-      let snapshot = await rpc(session, 'list', {}, c.signal)
+      let source = 'list'
       while (turn === generation) {
-        if (snapshot.unlocked && snapshot.catalogVersion !== value.catalogVersion && !snapshot.profiles) {
-          snapshot = await rpc(session, 'list', {}, c.signal)
-          if (turn !== generation) return
-        }
-        accept(snapshot)
-        snapshot = await rpc(session, 'watch', { revision: snapshot.revision }, c.signal)
+        const snapshot = await rpc(session, source, source === 'watch' ? { revision } : {}, c.signal)
+        if (turn !== generation) return
+        // An action may already have delivered a newer status. Resume from the
+        // newest accepted cursor, never from the stale response we just read.
+        const step = feedStep(value, revision, snapshot, source)
+        if (step === 'accept') accept(snapshot)
+        source = step === 'list' ? 'list' : 'watch'
       }
     } catch (error) {
       if (generation !== turn || c.signal.aborted) return
+      wanted = undefined
       drafts.clear()
       patch({ error: errCode(error), loading: false, profiles: [], folders: [], keys: [], terminals: [], closed: null,
-        views: {}, board: terminalLayout(), unlocked: false })
+        views: {}, board: terminalLayout(), unlocked: false, catalogVersion: null, timeoutSec: DEFAULT_TIMEOUT_SEC, autoReconnect: true })
       retry = setTimeout(refresh, 4000)
     }
   }
@@ -755,7 +954,7 @@ function createFeed(session) {
     if (listeners.size === 1) refresh()
     return () => { listeners.delete(listener); if (!listeners.size) stop() }
   }
-  return { get: () => value, get used() { return listeners.size > 0 }, subscribe, refresh, patch, stop, drafts,
+  return { get: () => value, getLibrary: () => library, get used() { return listeners.size > 0 }, subscribe, refresh, patch, stop, drafts,
     focus(id) {
       if (!value.terminals.some(e => e.terminalId === id)) return Promise.resolve()
       wanted = id
@@ -763,7 +962,7 @@ function createFeed(session) {
     },
     view(entry, mode) {
       const key = terminalKey(entry)
-      if (!value.terminals.some(e => terminalKey(e) === key && e.state === 'online')) return
+      if (value.views[key] === mode || !value.terminals.some(e => terminalKey(e) === key && e.state === 'online')) return
       patch({ views: { ...value.views, [key]: mode } })
     },
     show(id, origin) {
@@ -771,7 +970,7 @@ function createFeed(session) {
       const board = origin ? placeConnected(value.board, origin, id) : showTerminal(value.board, id)
       patch({ board, closed: null })
       const selected = board.slots[board.selected]
-      if (origin && selected && selected !== id) this.focus(selected).catch(() => refresh())
+      if (origin && selected && selected !== id) this.focus(selected).catch(() => {}) // settleFocus already refreshed
     },
     async act(action, args = {}, signal) {
       let data
@@ -780,25 +979,19 @@ function createFeed(session) {
         if (['vaultLocked', 'vaultConflict', 'stale', 'staleGeneration', 'vaultMode', 'vaultExists', 'vaultMissing', 'internal', 'notConnected'].includes(errCode(e))) refresh()
         throw e
       }
-      if (data?.revision && listeners.size) {
-        // An older response must not republish a profile after another view
-        // locked the vault, or steal focus from a newly selected terminal.
-        const [origin, counter] = data.revision.split(':')
-        const [lastOrigin, lastCounter] = (value.revision || '').split(':')
-        if (!lastOrigin || (origin === lastOrigin && Number(counter) >= Number(lastCounter))) accept(data)
-        refresh()
-      }
+      // Reveals are single-use UI responses, never input to a shared feed.
+      if (action !== 'revealPassword') acceptAction(data)
       return data
     },
   }
 }
-function useFeed(pool, session) {
+function useFeed(pool, session, scope) {
   const feed = React.useMemo(() => {
     if (!pool.has(session)) pool.set(session, createFeed(session))
     return pool.get(session)
   }, [pool, session])
   useEffect(() => () => { queueMicrotask(() => { if (pool.get(session) === feed && !feed.used) pool.delete(session) }) }, [pool, session, feed])
-  return [useSyncExternalStore(feed.subscribe, feed.get), feed]
+  return [useSyncExternalStore(feed.subscribe, scope === 'library' ? feed.getLibrary : feed.get), feed]
 }
 function useJob() {
   const [error, setError] = useState('')
@@ -810,10 +1003,18 @@ function useJob() {
     const c = running.current = new AbortController()
     setBusy(key); setError('')
     try { await fn(c.signal) }
-    catch (error) { if (running.current === c) setError(errCode(error)) }
-    finally { if (running.current === c) { running.current = null; setBusy('') } }
+    catch (error) {
+      if (running.current === c && !c.signal.aborted) setError(errCode(error))
+    }
+    finally {
+      if (running.current === c) {
+        if (c.signal.aborted && c.signal.reason === 'cancelConnection') setError('connectCancelled')
+        running.current = null
+        setBusy('')
+      }
+    }
   }
-  return { busy, error, run, setError, abort: () => running.current?.abort() }
+  return { busy, error, run, setError, abort: () => running.current?.abort('cancelConnection') }
 }
 // Passive subscriptions never open a vault. A fresh install renders an empty
 // library immediately; the first explicit save creates its protected record.
@@ -847,12 +1048,14 @@ function Modal({ t, label, close, children, anchor, busy, glyph = 'ssh' }) {
   useLayoutEffect(() => {
     const el = modal.current
     el.showModal()
+    if (!anchor) return () => el.close()
     const view = el.ownerDocument.defaultView
     const picker = glyph === 'tag'
     const align = () => {
-      if (!anchor || !anchor.isConnected) return
+      if (!anchor.isConnected) return
       const b = anchor.getBoundingClientRect()
       const { innerWidth, innerHeight } = view
+      const height = picker ? 0 : el.offsetHeight
       el.style.left = Math.max(10, Math.min(b.left, innerWidth - el.offsetWidth - 10)) + 'px'
       const below = b.bottom + 8
       if (picker) {
@@ -865,11 +1068,10 @@ function Modal({ t, label, close, children, anchor, busy, glyph = 'ssh' }) {
         el.style.maxHeight = Math.min(530, center ? innerHeight - 24 : available) + 'px'
         el.style.top = center ? '12px' : up ? 'auto' : below + 'px'
         el.style.bottom = center || !up ? 'auto' : innerHeight - b.top + 8 + 'px'
-      } else el.style.top = Math.max(12, Math.min(b.top - el.offsetHeight - 8, innerHeight - el.offsetHeight - 12)) + 'px'
+      } else el.style.top = Math.max(12, Math.min(b.top - height - 8, innerHeight - height - 12)) + 'px'
     }
     const observer = new view.ResizeObserver(align)
-    if (!picker) observer.observe(el)
-    else if (anchor) observer.observe(anchor)
+    observer.observe(picker ? anchor : el)
     align()
     view.addEventListener('resize', align)
     return () => { view.removeEventListener('resize', align); observer.disconnect(); el.close() }
@@ -943,22 +1145,30 @@ function mountChoice(field, control, list, close, minWidth) {
   view.addEventListener('blur', close, { signal })
   if (!list.showPopover) return () => events.abort()
 
-  function align(e) {
+  function style(name, value) {
+    if (list.style[name] !== value) list.style[name] = value
+  }
+  function align(e, opening = false) {
     if (e?.target === list) return
     const b = control.getBoundingClientRect()
     const x = viewport?.offsetLeft || 0, y = viewport?.offsetTop || 0
     const width = viewport?.width || view.innerWidth, height = viewport?.height || view.innerHeight
     const w = Math.min(Math.max(b.width, minWidth), width - 16)
-    list.style.width = w + 'px'
-    list.style.left = Math.max(x + 8, Math.min(b.left, x + width - w - 8)) + 'px'
     const above = b.top - y - 12, below = y + height - b.bottom - 12
-    const up = below < Math.min(248, list.scrollHeight + 2) && above > below
-    list.style.maxHeight = Math.max(0, Math.min(248, up ? above : below)) + 'px'
-    list.style.top = (up ? b.top - 4 : b.bottom + 4) + 'px'
-    list.style.transform = up ? 'translateY(-100%)' : ''
+    // Set the final width while hidden. Only a short list near the bottom
+    // needs a layout read to decide direction (rows are at least 30px).
+    const canFlip = above > below && below < 248
+    const measure = canFlip && below >= list.childElementCount * 30
+    style('width', w + 'px')
+    if (opening && measure) list.showPopover()
+    const up = canFlip && (!measure || below < list.scrollHeight + 2)
+    style('left', Math.max(x + 8, Math.min(b.left, x + width - w - 8)) + 'px')
+    style('maxHeight', Math.max(0, Math.min(248, up ? above : below)) + 'px')
+    style('top', (up ? b.top - 4 : b.bottom + 4) + 'px')
+    style('transform', up ? 'translateY(-100%)' : '')
+    if (opening && !measure) list.showPopover()
   }
-  list.showPopover()
-  align()
+  align(null, true)
   const resize = new view.ResizeObserver(() => align())
   resize.observe(control)
   resize.observe(list)
@@ -974,43 +1184,73 @@ function mountChoice(field, control, list, close, minWidth) {
   }
 }
 
-function Choice({ keys, t, value = '', onChange, folders = [], placeholder, label, leading, minWidth = 150 }) {
+// A longer folder prefix often produces exactly the same ordered matches.
+// Compare the renderer too: it carries selection, labels, markers and click.
+const ChoiceRows = React.memo(({ items, render }) => items.map(render), (a, b) =>
+  a.render === b.render && (a.items === b.items || (a.items.length === b.items.length && a.items.every((k, i) => k === b.items[i]))))
+
+function Choice({ keys, t, value = '', onChange, folders = [], placeholder, label, leading, minWidth = 150, retainRows = false }) {
   const id = React.useId(), field = useRef(null), control = useRef(null), list = useRef(null)
-  const [menu, setMenu] = useState(null)
+  const [state, setMenu] = useState(null)
+  const menu = state?.closed ? null : state
   const editable = !keys
-  const text = key => editable ? key || placeholder : t(key)
-  const content = key => leading ? h('span', { className: 'ss-choiceCaption' }, leading(key),
-    h('span', { dir: 'auto' }, text(key))) : h('span', { dir: 'auto' }, text(key))
   const query = menu?.filter && value.trim().toLowerCase()
-  const items = keys || (query ? folders.filter(path => path.toLowerCase().includes(query)) : ['', ...folders])
+  const search = query && editable ? folders : null
+  const folded = React.useMemo(() => search?.map(path => path.toLowerCase()), [search])
+  const items = React.useMemo(() => keys || (folded ? folders.filter((_, i) => folded[i].includes(query)) : ['', ...folders]),
+    [keys, folders, folded, query])
   const open = !!menu && items.length > 0
-  const active = open ? items.indexOf(menu.cursor) : -1
-  const close = () => setMenu(null)
+  // The key wins over the cached position after a catalog update or reorder.
+  const active = !open || menu.cursor == null ? -1 : items[menu.index] === menu.cursor ? menu.index : items.indexOf(menu.cursor)
+  const selected = React.useMemo(() => open && editable && !items.includes(value) ? null : value, [open, editable, items, value])
+  const pick = useViewEvent(choose)
+  const text = React.useCallback(key => editable ? key || placeholder : t(key), [editable, placeholder, t, label])
+  const render = React.useCallback((key, i) => h('div', { key, id: id + '-' + i, role: 'option',
+    className: 'ss-choiceOption', 'aria-selected': key === selected, onClick: () => pick(key) }, leading?.(key),
+    h('span', { dir: 'auto', className: leading ? 'ss-choiceCaption' : undefined }, text(key)),
+    key === selected && h('span', { className: 'ss-choiceTick', 'aria-hidden': true }, '✓')), [id, selected, leading, text, pick])
+  // Keep an already-opened large tag list on the same mounted surface only.
+  // Never pre-render hidden choices or retain drafts from editable controls.
+  const keep = retainRows && !editable && items.length >= 100
+  const close = React.useCallback(() => setMenu(old => {
+    if (!old || old.closed) return old
+    return keep ? { closed: true } : null
+  }), [keep])
   const disabled = () => control.current.matches(':disabled')
   function toggle() {
     if (disabled()) return
     control.current.focus({ preventScroll: true })
-    setMenu(open ? null : { cursor: value })
+    if (open) close()
+    else setMenu({ cursor: value })
   }
   function choose(key) {
-    if (disabled()) return
+    if (!open || disabled()) return
     close()
     control.current.focus({ preventScroll: true })
     if (key !== value) onChange(key)
   }
   useLayoutEffect(() => {
-    if (open) return mountChoice(field.current, control.current, list.current, close, minWidth)
-  }, [open, minWidth])
+    if (!open) return
+    const el = list.current
+    const unmount = mountChoice(field.current, control.current, el, close, minWidth)
+    // Reopening a retained list starts at the top before revealing selection,
+    // just like mounting a fresh list. Arrow navigation does not reset scroll.
+    if (keep) el.scrollTop = 0
+    return unmount
+  }, [open, minWidth, close, keep])
   useLayoutEffect(() => { if (menu && disabled()) close() })
   useLayoutEffect(() => {
     // Scroll only the list, not the surrounding dialog or composer.
     if (!open) return
     const el = list.current, item = el.children[active]
     if (!item) { el.scrollTop = 0; return }
-    const top = item.offsetTop, bottom = top + item.offsetHeight
-    if (top < el.scrollTop || item.offsetHeight >= el.clientHeight) el.scrollTop = top
-    else if (bottom > el.scrollTop + el.clientHeight) el.scrollTop = bottom - el.clientHeight
-  }, [open, active, query])
+    const top = item.offsetTop, height = item.offsetHeight, scroll = el.scrollTop, visible = el.clientHeight
+    if (top < scroll || height >= visible) el.scrollTop = top
+    else if (top + height > scroll + visible) el.scrollTop = top + height - visible
+    // Only the old and new cursor need painting; don't reconcile every row.
+    item.classList.add('ss-cursor')
+    return () => item.classList.remove('ss-cursor')
+  }, [open, active, query, menu?.cursor, keep])
 
   function keyDown(e) {
     e.stopPropagation()
@@ -1030,16 +1270,20 @@ function Choice({ keys, t, value = '', onChange, folders = [], placeholder, labe
       if (!items.length) return toggle()
       const from = open ? active : items.indexOf(value)
       const next = key === 'ArrowDown' ? from + 1 : from <= 0 ? items.length - 1 : from - 1
-      setMenu({ ...menu, cursor: items[next % items.length] })
+      const index = next % items.length
+      setMenu({ ...menu, cursor: items[index], index })
     } else if (!editable && (key === 'Home' || key === 'End')) {
       e.preventDefault()
-      setMenu({ cursor: items[key === 'Home' ? 0 : items.length - 1] })
+      const index = key === 'Home' ? 0 : items.length - 1
+      setMenu({ cursor: items[index], index })
     }
   }
   const popup = { 'aria-haspopup': 'listbox', 'aria-expanded': open, 'aria-controls': open ? id + '-list' : undefined }
   const combo = { ...popup, id, ref: control, role: 'combobox', 'aria-labelledby': id + '-label',
     'aria-activedescendant': active < 0 ? undefined : id + '-' + active }
   const arrow = icon(open ? 'up' : 'down', 14)
+  const current = !editable && text(value)
+  const caption = !editable && h('span', { dir: 'auto' }, current)
   const keepFocus = e => e.preventDefault()
   return h('div', { className: 'ss-field ss-choice', ref: field, onKeyDown: keyDown, onKeyUp: cancelEvent,
     onBlur(e) { if (!e.currentTarget.contains(e.relatedTarget)) close() } },
@@ -1049,13 +1293,11 @@ function Choice({ keys, t, value = '', onChange, folders = [], placeholder, labe
         onClick() { if (!open) toggle() },
         onChange(e) { setMenu({ filter: true, cursor: null }); onChange(e.currentTarget.value) } }),
       h('button', { ...popup, type: 'button', tabIndex: -1, 'aria-label': label, onMouseDown: keepFocus, onClick: toggle }, arrow)) :
-      h('button', { ...combo, className: 'ss-control ss-choiceButton', type: 'button', title: text(value), onClick: toggle },
-        content(value), arrow),
-    open && h('div', { ref: list, id: id + '-list', className: 'ss-choiceList', role: 'listbox', tabIndex: -1, popover: 'manual',
-      'aria-labelledby': id + '-label', onMouseDown: keepFocus },
-      items.map((key, i) => h('div', { key, id: id + '-' + i, role: 'option', 'aria-selected': key === value,
-        className: i === active ? 'ss-choiceOption ss-cursor' : 'ss-choiceOption', onClick: () => choose(key) },
-        content(key), key === value && h('span', { 'aria-hidden': true }, '✓')))))
+      h('button', { ...combo, className: 'ss-control ss-choiceButton', type: 'button', title: current, onClick: toggle },
+        leading ? h('span', { className: 'ss-choiceCaption' }, leading(value), caption) : caption, arrow),
+    (open || (keep && state?.closed)) && h('div', { ref: list, id: id + '-list', hidden: !open,
+      className: 'ss-choiceList', role: 'listbox', tabIndex: -1, popover: 'manual',
+      'aria-labelledby': id + '-label', onMouseDown: keepFocus }, h(ChoiceRows, { items, render })))
 }
 
 Object.assign(words, {
@@ -1087,18 +1329,22 @@ function TagBadges({ t, tags, compact }) {
     tags.length > shown.length && h('span', { className: 'ss-tagMore' }, `+${tags.length - shown.length}`))
 }
 
-function TagFilter({ t, known, value, onChange }) {
-  const label = key => known.get(key)?.name || t('allTags')
-  const marker = key => {
+const TagFilter = React.memo(function TagFilter({ t, known, value, onChange }) {
+  const keys = React.useMemo(() => ['', ...known.keys()], [known])
+  const all = t('allTags')
+  const label = React.useCallback(key => known.get(key)?.name || all, [known, all])
+  const marker = React.useCallback(key => {
     const item = known.get(key)
     if (!item) return icon('tag', 14)
+    if (item.colors.length === 1) return h('span', { className: 'ss-tagMarks ss-tagDot', 'aria-hidden': true,
+      style: { backgroundColor: item.color } })
     return h('span', { className: 'ss-tagMarks', 'aria-hidden': true }, item.colors.slice(0, 3).map(color =>
       h('span', { key: color, className: 'ss-tagDot', style: { backgroundColor: color } })))
-  }
+  }, [known])
   return h('div', { className: 'ss-tagChoice' }, h(Choice, {
-    label: t('filterTags'), keys: ['', ...known.keys()], t: label, leading: marker, minWidth: 190, value, onChange,
+    label: t('filterTags'), keys, t: label, leading: marker, minWidth: 190, value, onChange, retainRows: true,
   }))
-}
+})
 
 function TagPalette({ t, color, setColor }) {
   const group = React.useId()
@@ -1115,47 +1361,123 @@ function TagPalette({ t, color, setColor }) {
       t('tgCustom')))
 }
 
+// Keep the picker in its form for validation and keyboard navigation. Like
+// Choice, use the top layer to escape the scrolling dialog and sticky footer.
+function mountTagPicker(anchor, panel, dismiss) {
+  const doc = panel.ownerDocument, view = doc.defaultView, viewport = view.visualViewport
+  const dialog = panel.closest('dialog'), events = new view.AbortController()
+  const capture = { capture: true, signal: events.signal }
+  const popup = panel.hasAttribute('popover')
+  const floating = popup && !!panel.showPopover
+  function align(e) {
+    if (!floating || (e?.target?.nodeType && panel.contains(e.target))) return
+    const box = ssTagPlacement(anchor.getBoundingClientRect(), viewport || { width: view.innerWidth, height: view.innerHeight })
+    for (const key in box) if (panel.style[key] !== box[key]) panel.style[key] = box[key]
+  }
+  // A native close request can arrive even if the focus has left the input.
+  dialog?.addEventListener('cancel', e => {
+    if (e.target !== dialog) return
+    e.preventDefault(); e.stopImmediatePropagation(); dismiss(true)
+  }, capture)
+  function outside(e) {
+    if (panel.contains(e.target) || anchor.contains(e.target)) return
+    // The modal dismisses itself on backdrop mousedown. A first outside
+    // press belongs to the picker, not to the profile underneath it.
+    if (e.target === dialog && e.type === 'pointerdown') e.preventDefault()
+    dismiss(false)
+  }
+  if (popup) {
+    doc.addEventListener('pointerdown', outside, capture)
+    doc.addEventListener('focusin', outside, capture)
+  }
+  let resize
+  if (floating) {
+    align(); panel.showPopover()
+    resize = new view.ResizeObserver(() => align())
+    resize.observe(panel.parentElement)
+    if (dialog) resize.observe(dialog)
+    view.addEventListener('scroll', align, capture)
+    view.addEventListener('resize', align, capture)
+    viewport?.addEventListener('scroll', align, capture)
+    viewport?.addEventListener('resize', align, capture)
+  }
+  return { align, dispose() {
+    events.abort(); resize?.disconnect()
+    if (floating && panel.matches(':popover-open')) panel.hidePopover()
+  } }
+}
+
 // The outer Save includes a pending edit, so changing a color takes only
 // one confirmation. Never submit an ambiguous partial search as a new tag.
-function TagEditor({ t, tags, onChange, profiles, draftRef, quick = false, profileName }) {
-  const search = useRef(null), nameField = useRef(null), id = React.useId()
+const TagEditor = React.memo(function TagEditor({ t, tags, onChange, profiles, draftRef, quick = false, profileName }) {
+  const search = useRef(null), nameField = useRef(null), listRef = useRef(null), id = React.useId()
+  const chips = useRef(null), trigger = useRef(null), panel = useRef(null), picker = useRef(null), restore = useRef(null)
+  // On an untagged row the user has already pressed “Add tag”. QuickTags
+  // provides its own anchored dialog; never put another popover inside it.
+  const [open, setOpen] = useState(quick && !tags.length)
   const [query, setQuery] = useState(''), [expanded, setExpanded] = useState(false)
   const [cursor, setCursor] = useState(-1), [edit, setEdit] = useState(null)
   const [removed, setRemoved] = useState([])
   const known = React.useMemo(() => {
-    const choices = ssKnownTags(profiles)
+    if (!open) return null
+    const base = tagCatalog(profiles)
+    let choices = base
     for (const tag of removed) {
       const key = ssTagKey(tag.name)
-      if (!choices.has(key)) choices.set(key, tag)
+      if (choices.has(key)) continue
+      if (choices === base) choices = new Map(base)
+      choices.set(key, tag)
     }
     return choices
-  }, [profiles, removed])
-  const { options, canCreate, selected } = ssTagOptions(known, tags, query)
-  const shown = expanded || query.trim() ? options : options.slice(0, 10)
+  }, [open, profiles, removed])
+  const { options, count, canCreate, selected } = React.useMemo(() => known && !edit ? ssTagOptions(known, tags, query, !expanded) : { options: [] },
+    [known, tags, query, expanded, !!edit])
   const full = tags.length >= TAG_LIMIT
+  const editingChip = !!edit && edit.index < tags.length
+  const anchorIndex = editingChip ? edit.index : -1
   const text = ssTagName(query)
-  const active = ssTagCursor(shown.length, cursor, text, selected)
-  const pending = edit ? ssEditedTags(tags, edit) : ssSaveCandidate(tags, query, options, selected)
+  const active = ssTagCursor(options.length, cursor, text, selected)
+  const pending = React.useMemo(() => edit ? ssEditedTags(tags, edit) : ssSaveCandidate(tags, query, options, selected),
+    [tags, edit, query, options, selected])
   const issue = edit ? ssTagError(pending, edit.index) : text && canCreate ? ssTagError([{ name: query, color: ssNextColor(tags) }], 0) : ''
   const exact = text && options[0]?.key === ssTagKey(text) ? options[0] : null
   const reset = () => { setQuery(''); setCursor(-1); setEdit(null) }
   function focusSearch() { search.current?.focus({ preventScroll: true }) }
-  function add(item) {
-    if (full || !item || tags.some(tag => ssTagKey(tag.name) === ssTagKey(item.name))) return
-    onChange([...tags, { name: item.name, color: item.color }]); reset(); focusSearch()
+  function close(index = -1) {
+    restore.current = index
+    reset(); setExpanded(false); setOpen(false)
   }
+  const dismiss = useViewEvent(cancel => {
+    if (!open) return
+    // Losing focus must not erase a query or silently turn it into a tag.
+    // Keep the visible draft and its native validity until resolved or cancelled.
+    if (!cancel && (text || edit)) return
+    if (cancel && edit && !editingChip) { setEdit(null); return }
+    close(anchorIndex)
+    if (!cancel) restore.current = null
+  })
+  const add = React.useCallback(item => {
+    if (full || !item || tags.some(tag => ssTagKey(tag.name) === ssTagKey(item.name))) return
+    onChange([...tags, { name: item.name, color: item.color }])
+    if (tags.length + 1 === TAG_LIMIT) return close(tags.length)
+    reset(); focusSearch()
+  }, [tags, full, onChange])
   function startEdit(index) {
     const item = tags[index] || { name: text, color: ssNextColor(tags) }
-    setEdit({ index, ...item }); setCursor(-1)
+    setEdit({ index, ...item }); setCursor(-1); setOpen(true)
   }
   function endEdit(apply) {
     if (apply && issue) { nameField.current?.reportValidity(); return }
     if (apply) onChange(pending)
-    reset()
+    if (editingChip || (apply && pending.length === TAG_LIMIT)) return close(edit.index)
+    if (apply) reset()
+    else setEdit(null)
   }
   function remove(index) {
     setRemoved(items => [tags[index], ...items.filter(tag => ssTagKey(tag.name) !== ssTagKey(tags[index].name))].slice(0, TAG_LIMIT))
-    onChange(tags.filter((_, i) => i !== index)); reset(); focusSearch()
+    onChange(tags.filter((_, i) => i !== index))
+    if (open) focusSearch()
+    else restore.current = Math.min(index, tags.length - 2)
   }
   function create() {
     if (exact) return add(exact)
@@ -1166,38 +1488,67 @@ function TagEditor({ t, tags, onChange, profiles, draftRef, quick = false, profi
     if (issue || !pending) fail('badTags')
     return pending
   } }), [tags, pending, issue])
-  const wasEditing = useRef(false)
   useLayoutEffect(() => {
-    if (edit) { nameField.current?.focus(); nameField.current?.select() }
-    else if (wasEditing.current) focusSearch()
-    wasEditing.current = !!edit
-  }, [edit?.index])
+    if (!open) return
+    const anchor = anchorIndex < 0 ? trigger.current : chips.current.querySelectorAll('.ss-tagName')[anchorIndex]
+    picker.current = mountTagPicker(anchor, panel.current, dismiss)
+    return () => { picker.current.dispose(); picker.current = null }
+  }, [open, anchorIndex, dismiss])
   useLayoutEffect(() => {
-    if (edit || full) return
-    const list = search.current?.ownerDocument.getElementById(`${id}-options`)
+    if (!open) return
+    const field = nameField.current || search.current
+    field?.focus({ preventScroll: !quick && !!panel.current.showPopover })
+    if (edit) field?.select()
+  }, [open, edit?.index, quick])
+  useLayoutEffect(() => {
+    if (open) return picker.current.align()
+    if (restore.current == null) return
+    const next = chips.current.querySelectorAll('.ss-tagName')[restore.current] || trigger.current
+    restore.current = null
+    next.focus()
+  }, [open, tags])
+  const showOptions = open && !edit && !full && options.length > 0
+  const suggestionsList = React.useMemo(() => showOptions && options.map((item, i) =>
+    h('button', { type: 'button', key: item.key, id: `${id}-${i}`, tabIndex: -1, className: 'ss-btn ss-tagOption',
+      style: ssTagStyle(item.color), title: item.name, role: 'option', 'aria-selected': false,
+      onClick: () => add(item) }, ssTagDot(item.color), h('span', { dir: 'auto' }, item.name), icon('plus', 11))),
+  [showOptions, options, id, add])
+  // Do not scroll an expanded palette back to the top on every mouse pick.
+  // Only a changed query/cursor should move the list's viewport.
+  useLayoutEffect(() => {
+    const list = listRef.current
     if (!list) return
-    if (cursor < 0) { list.scrollTop = 0; return }
     const item = list.children[active]
-    if (!item) return
-    const top = item.getBoundingClientRect().top - list.getBoundingClientRect().top
-    if (top < 0) list.scrollTop += top
-    else if (top + item.offsetHeight > list.clientHeight) list.scrollTop += top + item.offsetHeight - list.clientHeight
-  }, [cursor, active, query, edit, full, id])
-  function keyDown(e) {
-    if (e.nativeEvent.isComposing || e.keyCode === 229) return
-    if (e.key === 'Escape' && (edit || query || expanded)) {
-      e.stopPropagation(); e.preventDefault(); reset(); setExpanded(false); return
+    if (cursor < 0) list.scrollTop = 0
+    else if (item) {
+      const top = item.getBoundingClientRect().top - list.getBoundingClientRect().top
+      const overflow = top + item.offsetHeight - list.clientHeight
+      if (top < 0 || overflow > 0) list.scrollTop += top < 0 ? top : overflow
     }
+  }, [cursor, active, query, showOptions])
+  useLayoutEffect(() => {
+    const item = listRef.current?.children[active]
+    if (!item) return
+    item.dataset.cursor = 'true'
+    return () => { delete item.dataset.cursor }
+  }, [active, showOptions, options])
+  function keyDown(e) {
+    if ((e.key === 'Escape' || e.key === 'Esc') && (open || e.repeat)) {
+      e.stopPropagation(); e.preventDefault()
+      if (!e.repeat && !e.nativeEvent.isComposing && e.keyCode !== 229) dismiss(true)
+      return
+    }
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
     if (e.target !== search.current && e.target !== nameField.current) return
     if (e.key === 'Enter') {
       e.preventDefault(); e.stopPropagation()
       if (e.repeat) return
       if (edit) endEdit(true)
-      else if (!full && active !== -1) add(shown[active])
+      else if (!full && active !== -1) add(options[active])
       else if (!full && text && !selected) create()
-    } else if (!edit && !full && shown.length && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
+    } else if (!edit && !full && options.length && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
       e.preventDefault()
-      setCursor(ssTagStep(shown.length, active, e.key))
+      setCursor(ssTagStep(options.length, active, e.key))
     } else if (!edit && e.key === 'Backspace' && !query && tags.length && !e.repeat) {
       e.preventDefault(); remove(tags.length - 1)
     }
@@ -1205,8 +1556,8 @@ function TagEditor({ t, tags, onChange, profiles, draftRef, quick = false, profi
   function selectedChip({ name, color }, i) {
     return h('span', { className: 'ss-tagChip', key: name, style: ssTagStyle(color), 'data-editing': edit?.index === i },
       button(h(Fragment, null, ssTagDot(color), h('span', { dir: 'auto' }, name)), () => startEdit(i),
-        'ss-tagName', !!edit, `${t('tgEdit')} · ${name}`),
-      button(icon('close', 11), () => remove(i), 'ss-tagClear', !!edit, `${t('tgRemove')} · ${name}`))
+        'ss-tagName', !!edit || !!text, `${t('tgEdit')} · ${name}`),
+      button(icon('close', 11), () => remove(i), 'ss-tagClear', !!edit || !!text, `${t('tgRemove')} · ${name}`))
   }
   const editor = edit && h('div', { className: 'ss-tagEdit' },
     h('div', { className: 'ss-tagLine' },
@@ -1222,42 +1573,46 @@ function TagEditor({ t, tags, onChange, profiles, draftRef, quick = false, profi
       ib('close', t('cancel'), () => endEdit(false))),
     h(TagPalette, { t, color: edit.color, setColor: color => setEdit({ ...edit, color, picked: true }) }),
     issue && edit.name && h('small', { role: 'alert', className: 'ss-tagError' }, t(issue)))
-  const suggestions = !edit && !full && h(Fragment, null,
+  const suggestions = open && !edit && !full && h(Fragment, null,
     h('div', { className: 'ss-tagLine' },
       h('div', { className: 'ss-tagText' }, icon('search', 14),
         input({ ref: el => { search.current = el; el?.setCustomValidity(issue ? t(issue) : !pending ? t('tgUnresolved') : '') },
           value: query, 'data-first': quick ? '' : undefined, placeholder: t('tgSearch'),
-          'aria-label': t('tgSearch'), role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': !!shown.length,
-          'aria-controls': shown.length ? `${id}-options` : undefined, 'aria-activedescendant': active < 0 ? undefined : `${id}-${active}`,
+          'aria-label': t('tgSearch'), role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': showOptions,
+          'aria-controls': showOptions ? `${id}-options` : undefined, 'aria-activedescendant': active < 0 ? undefined : `${id}-${active}`,
           onChange: e => { setQuery(e.currentTarget.value); setCursor(-1) } }),
         query && ib('close', t('tgClear'), () => { reset(); focusSearch() })),
       !selected && (text && !exact ? button(h(Fragment, null, ssTagDot(ssNextColor(tags)), t('tgChooseColor')),
         () => startEdit(tags.length), 'ss-small ss-tagNew', !!issue) :
         button(withIcon('plus', t(exact ? 'tgAdd' : 'tgNew'), 13), () => exact ? add(exact) : startEdit(tags.length),
-          'ss-small ss-tagNew', false, t(exact ? 'tgAdd' : 'tgNew')))),
+          'ss-small ss-tagNew', false, t(exact ? 'tgAdd' : 'tgNew'))),
+      !query && ib('close', t('close'), () => close())),
     issue && h('small', { role: 'alert', className: 'ss-tagError' }, t(issue)),
     selected && hint(t('tgDuplicate')),
-    shown.length > 0 && h('div', { className: 'ss-tagOptions', id: `${id}-options`, role: 'listbox', 'aria-label': t('tgAvailable'),
-      'data-expanded': expanded || !!text },
-      shown.map((item, i) => h('button', { type: 'button', key: item.key, id: `${id}-${i}`, tabIndex: -1, className: 'ss-btn ss-tagOption',
-        style: ssTagStyle(item.color), title: item.name, role: 'option', 'aria-selected': false, 'data-cursor': i === active,
-        onClick: () => add(item) }, ssTagDot(item.color), h('span', { dir: 'auto' }, item.name), icon('plus', 11)))),
+    showOptions && h('div', { className: 'ss-tagOptions', id: `${id}-options`, role: 'listbox', 'aria-label': t('tgAvailable'),
+      ref: listRef, 'data-expanded': expanded || !!text }, suggestionsList),
     !!text && canCreate && !issue && h('button', { className: 'ss-btn ss-tagCreate', type: 'button', onClick: create },
-      ssTagDot(ssNextColor(tags)), h('span', { dir: 'auto' }, `${t('tgCreate')} “${text}”`), !shown.length && h('kbd', null, '↵')),
-    !text && options.length > 10 && button(`${t(expanded ? 'tgLess' : 'tgMore')} · ${options.length}`,
+      ssTagDot(ssNextColor(tags)), h('span', { dir: 'auto' }, `${t('tgCreate')} “${text}”`), !options.length && h('kbd', null, '↵')),
+    !text && count > 10 && button(`${t(expanded ? 'tgLess' : 'tgMore')} · ${count}`,
       () => { setExpanded(!expanded); setCursor(-1) }, 'ss-text ss-tagExpand'))
   return h('section', { className: 'ss-tagEditor', 'aria-label': t('tags'), onKeyDown: keyDown },
     h('div', { className: 'ss-tagHead' }, h('span', { title: profileName, dir: 'auto' }, quick ? profileName : t('tags')),
       h('small', { role: 'status' }, full ? t('tgFull') : `${tags.length} / ${TAG_LIMIT}`)),
-    tags.length > 0 && h('div', { className: 'ss-tagChips' }, tags.map(selectedChip)), editor, suggestions)
-}
+    h('div', { ref: chips, className: 'ss-tagChips' }, tags.map(selectedChip),
+      h('button', { ref: trigger, type: 'button', className: 'ss-btn ss-small ss-tagAdd', disabled: full || !!edit,
+        'data-first': quick && !open && !full ? '' : undefined, 'aria-haspopup': quick ? undefined : 'dialog',
+        'aria-expanded': open && !editingChip, 'aria-controls': open && !editingChip ? id : undefined,
+        onClick() { if (!open) setOpen(true); else if (text) focusSearch(); else close() } }, withIcon('plus', t('tgAdd'), 13))),
+    open && h('div', { id, ref: panel, className: 'ss-tagPicker', role: quick ? 'group' : 'dialog',
+      popover: quick ? undefined : 'manual', 'aria-label': t(editingChip ? 'tgEdit' : 'tgAdd') }, editor, suggestions))
+})
 
 function QuickTags({ t, profile, profiles, busy, save }) {
   const [tags, setTags] = useState(profile.tags || [])
   const draftRef = useRef(null)
   return h('form', { onSubmit(e) { e.preventDefault(); if (!busy) save(draftRef.current) } },
     h('fieldset', { className: 'ss-stack', disabled: busy },
-      h(TagEditor, { t, profiles, tags, profileName: profile.name, onChange: setTags, draftRef, quick: true }),
+      h(TagEditor, { t, locale: t('tags'), profiles, tags, profileName: profile.name, onChange: setTags, draftRef, quick: true }),
       h('div', { className: 'ss-row ss-submitTools' }, submit(t('save'), busy))))
 }
 
@@ -1279,13 +1634,119 @@ function takeCredential(controls) {
   controls.credential.value = ''
   return value
 }
+
+// The fixed mask is never submitted. An untouched reveal is discarded on
+// hide, while actual edits remain in the native input until save or cancel.
+function LoginPassword({ t, id, saved, feed, version, busy, ...props }) {
+  const field = useRef(null), request = useRef(null), loaded = useRef(false)
+  const [edited, setEdited] = useState(false)
+  const [mode, setMode] = useState('hidden')
+  const [error, setError] = useState('')
+  const hide = React.useCallback(() => {
+    request.current?.abort()
+    request.current = null
+    if (loaded.current && field.current) field.current.value = ''
+    loaded.current = false
+    if (field.current) field.current.type = 'password'
+    setMode('hidden')
+  }, [])
+  useLayoutEffect(() => {
+    hide()
+    setError('')
+    return () => {
+      request.current?.abort()
+      request.current = null
+      if (loaded.current && field.current) field.current.value = ''
+      loaded.current = false
+    }
+  }, [hide, busy, version, saved?.id, saved?.revision])
+  useLayoutEffect(() => {
+    if (mode === 'hidden') return
+    const box = field.current.parentElement, doc = box.ownerDocument, view = doc.defaultView
+    const outside = e => { if (!box.contains(e.target)) hide() }
+    const timer = view.setTimeout(hide, 10000)
+    view.addEventListener('blur', hide)
+    view.addEventListener('pagehide', hide)
+    doc.addEventListener('visibilitychange', hide)
+    doc.addEventListener('pointerdown', outside, true)
+    doc.addEventListener('focusin', outside, true)
+    return () => {
+      view.clearTimeout(timer)
+      view.removeEventListener('blur', hide)
+      view.removeEventListener('pagehide', hide)
+      doc.removeEventListener('visibilitychange', hide)
+      doc.removeEventListener('pointerdown', outside, true)
+      doc.removeEventListener('focusin', outside, true)
+    }
+  }, [mode, hide])
+  async function toggle() {
+    const el = field.current
+    if (mode !== 'hidden' || request.current) return hide()
+    if (!el || el.matches(':disabled') || el.ownerDocument.hidden) return
+    setError('')
+    if (!saved || edited) { setMode('draft'); return }
+    if (!el.ownerDocument.hasFocus()) return
+    const current = feed.get()
+    if (!current.unlocked || current.catalogVersion !== version || !referencedProfile(current.profiles, saved)) return setError('stale')
+    const controller = request.current = new AbortController()
+    setMode('loading')
+    try {
+      const value = await feed.act('revealPassword', { ...refOf(saved), version, expectedProtection: current.protection }, controller.signal)
+      if (controller.signal.aborted || request.current !== controller) return
+      const latest = feed.get()
+      if (!latest.unlocked || latest.catalogVersion !== version || !referencedProfile(latest.profiles, saved) ||
+          !el.isConnected || el.matches(':disabled') || el.value || el.ownerDocument.hidden || !el.ownerDocument.hasFocus()) return hide()
+      if (typeof value !== 'string' || !value) fail('needSecret')
+      loaded.current = true
+      el.value = value
+      setMode('stored')
+      el.focus({ preventScroll: true })
+      el.select()
+    } catch (e) {
+      if (!controller.signal.aborted) { setError(errCode(e)); hide() }
+    } finally { if (request.current === controller) request.current = null }
+  }
+  function edit(el) {
+    request.current?.abort()
+    loaded.current = false
+    el.dataset.edited = 'true'
+    setEdited(true)
+    if (mode === 'loading') setMode('hidden')
+    if (error) setError('')
+  }
+  const masked = saved && !edited && mode !== 'stored'
+  const action = t(mode === 'loading' ? 'cancel' : mode === 'hidden' ? 'showLoginPassword' : 'hideLoginPassword')
+  return h(Fragment, null,
+    h('div', { className: 'ss-passwordBox', 'data-stored': mode === 'stored',
+      onBlur(e) { if (!e.currentTarget.contains(e.relatedTarget)) hide() },
+      onKeyDown(e) {
+        if (e.key === 'Escape' && mode !== 'hidden' && !e.nativeEvent.isComposing) {
+          e.preventDefault(); e.stopPropagation(); hide()
+        }
+      } },
+      password({ ...props, id, ref: field, name: 'credential', type: mode === 'draft' || mode === 'stored' ? 'text' : 'password',
+        placeholder: masked ? '********' : saved ? t('promptOnSave') : props.placeholder,
+        title: masked ? t('keepPassword') : undefined, autoCapitalize: 'none', autoCorrect: 'off',
+        onKeyDown(e) {
+          if (masked && !e.nativeEvent.isComposing && !e.currentTarget.value && ['Backspace', 'Delete'].includes(e.key)) {
+            e.preventDefault(); edit(e.currentTarget)
+          }
+        },
+        onInput: e => edit(e.currentTarget) }),
+      h('button', { type: 'button', className: 'ss-btn ss-icon ss-eye', disabled: props.disabled || !!busy,
+        'aria-label': action, title: action, 'aria-controls': id, 'aria-pressed': mode === 'stored' || mode === 'draft',
+        'aria-busy': mode === 'loading', onClick: toggle }, icon(mode === 'loading' ? 'recent' : mode === 'hidden' ? 'eye' : 'eyeOff', 17))),
+    error && alertBox(t(error)))
+}
+
 async function readKeyFile(controls) {
-  const file = controls.keyFile.files[0]
-  if (!file) fail('chooseKey')
-  if (file.size > 65536) fail('tooLarge')
+  const file = controls.keyFile?.files[0]
+  if (!file && !controls.keyText?.value.trim()) fail('chooseKey')
+  if (file?.size > 65536) fail('tooLarge')
   const passphrase = controls.credential ? takeCredential(controls) : ''
   let privateKey
-  try { privateKey = await file.text() } catch { fail('keyReadFailed') }
+  try { privateKey = file ? await file.text() : controls.keyText.value.trim() } catch { fail('keyReadFailed') }
+  if (new TextEncoder().encode(privateKey).length > 65536) fail('tooLarge')
   const kind = keyFileKind(privateKey)
   if (kind === 'invalid') fail('badKeyFile')
   if (kind === 'encrypted' && !passphrase) fail('keyEnterPhrase')
@@ -1294,43 +1755,86 @@ async function readKeyFile(controls) {
 
 // The menu value includes the revision. A refresh may invalidate a selection,
 // never silently replace the key a user chose (even one with the same name).
-function KeyPicker({ t, keys, choice, original, onChange, login = false, unlink = false }) {
-  const token = ref => `${ref.id}:${ref.revision}`
-  const current = keyByRef(keys, boundKeyRef(original))
-  const items = new Map(keys.filter(k => k !== current).map(k => [token(k), k]))
-  const options = [...(original ? ['keep'] : []), 'replace', ...items.keys(), ...(!login ? ['clear'] : [])]
-  const selected = choice.mode === 'useKey' ? token(choice.keyRef) : choice.mode
-  const label = value => {
+const keyToken = ref => `${ref.id}:${ref.revision}`
+const keyMarker = value => icon(value === 'replace' ? 'folderOpen' : value === 'clear' ? 'ssh' : 'key', 14)
+const KeyPicker = React.memo(function KeyPicker({ t, keys, choice, original, onChange, login = false, unlink = false, locale }) {
+  const { current, items, options } = React.useMemo(() => {
+    const current = keyByRef(keys, boundKeyRef(original))
+    const items = new Map(keys.filter(k => k !== current).map(k => [keyToken(k), k]))
+    const options = [...(original ? ['keep'] : []), 'replace', ...items.keys(), ...(!login ? ['clear'] : [])]
+    return { current, items, options }
+  }, [keys, original, login])
+  const selected = choice.mode === 'useKey' ? keyToken(choice.keyRef) : choice.mode
+  const label = React.useCallback(value => {
     if (items.has(value)) return keyCaption(t, items.get(value))
     if (value === 'keep') return current ? keyCaption(t, current) : original?.keyName || t('storedKey')
-    if (value === 'replace') return t(login ? 'keyFromFile' : 'keyImportFile')
+    if (value === 'replace') return t('keyImportFile')
     if (value === 'clear') return t(unlink ? 'keyUnlink' : 'unsaved')
     return t('keyChoose')
-  }
-  return h(Choice, { label: t('sshKeys'), keys: options, t: label, value: options.includes(selected) ? selected : 'choose',
-    leading: value => icon(value === 'replace' ? 'folderOpen' : value === 'clear' ? 'ssh' : 'key', 14),
+  }, [items, current, original, login, unlink, t, locale])
+  return h(Choice, { label: locale, keys: options, t: label, value: options.includes(selected) ? selected : 'choose',
+    leading: keyMarker,
     onChange: value => onChange(items.has(value) ? { mode: 'useKey', keyRef: refOf(items.get(value)) } : { mode: value }) })
-}
+})
+
+// A linked key is a concrete credential, not a menu of save operations. Keep
+// the revision-aware chooser for a deliberate change or first-time selection.
+const ProfileKey = React.memo(function ProfileKey(props) {
+  const { t, keys, original, choice, onChange, busy } = props
+  const [choosing, setChoosing] = useState(false)
+  const root = useRef(null), moveFocus = useRef(false)
+  const ref = choice.mode === 'keep' ? boundKeyRef(original) : choice.keyRef
+  const current = keyByRef(keys, ref)
+  function changePicker(next) {
+    moveFocus.current = true
+    setChoosing(next)
+  }
+  useLayoutEffect(() => {
+    if (!moveFocus.current) return
+    moveFocus.current = false
+    root.current?.querySelector('button')?.focus({ preventScroll: true })
+  })
+  if (current && !choosing) return h('div', { ref: root, className: 'ss-field' }, h('span', null, t('loginKey')),
+    h('div', { className: 'ss-keyLine ss-boundKey' }, icon('key', 16),
+      h('div', { className: 'ss-keyMeta' }, h('strong', { dir: 'auto' }, current.name), h('small', null, keyStatus(t, current))),
+      button(t('switchKey'), () => changePicker(true), 'ss-small ss-ghost ss-accent', busy)))
+  return h('div', { ref: root, className: 'ss-field' },
+    h(KeyPicker, { ...props, locale: t('loginKey'), onChange(next) { changePicker(false); onChange(next) } }),
+    current && button(t('cancel'), () => changePicker(false), 'ss-text', busy))
+})
 
 function KeyFileFields({ t, job, replacing = false, login = false, temporary = false }) {
+  const [typing, setTyping] = useState(true)
   const [filename, setFilename] = useState('')
   const [customName, setCustomName] = useState(null)
   const [remember, setRemember] = useState(!temporary)
   const [kind, setKind] = useState('')
   const [problem, setProblem] = useState('')
-  async function choose(e) {
-    const control = e.currentTarget, file = control.files[0]
+  function resetKey(control) {
     job.setError('')
-    const name = Array.from(file?.name || '').filter(c => !keyNameUnsafe.test(c)).join('')
-    setFilename(name.trim().slice(0, 64).replace(/[\uD800-\uDBFF]$/, '').trimEnd())
-    if (!customName?.trim()) setCustomName(null)
-    // A different file needs its own passphrase and its own confirmation.
     const controls = control.form.elements
     if (controls.credential) controls.credential.value = ''
     if (controls.confirmKey) controls.confirmKey.checked = false
     if (controls.rememberPassphrase) controls.rememberPassphrase.checked = false
     setKind(''); setProblem('')
     control.setCustomValidity('')
+  }
+  function typeKey(e) {
+    const control = e.currentTarget
+    resetKey(control)
+    const text = control.value.trim()
+    const detected = keyFileKind(text)
+    const error = text.length > 65536 || new TextEncoder().encode(text).length > 65536 ? 'tooLarge' : detected === 'invalid' ? 'badKeyFile' : ''
+    control.setCustomValidity(text && error ? t(error) : '')
+    if (!error) setKind(detected)
+    else if (text && (error === 'tooLarge' || e.nativeEvent.inputType === 'insertFromPaste')) setProblem(error)
+  }
+  async function choose(e) {
+    const control = e.currentTarget, file = control.files[0]
+    resetKey(control)
+    const name = Array.from(file?.name || '').filter(c => !keyNameUnsafe.test(c)).join('')
+    setFilename(name.trim().slice(0, 64).replace(/[\uD800-\uDBFF]$/, '').trimEnd())
+    if (!customName?.trim()) setCustomName(null)
     if (!file) return
     control.setCustomValidity(t('keyReading'))
     setKind('reading')
@@ -1346,14 +1850,24 @@ function KeyFileFields({ t, job, replacing = false, login = false, temporary = f
     setKind(error ? '' : detected)
   }
   return h(Fragment, null,
-    field(t('keyLabel'), input({ type: 'file', name: 'keyFile', required: true, onChange: choose,
-      'aria-invalid': !!problem, 'data-first': !replacing ? '' : undefined })),
+    h('div', { className: 'ss-field' },
+      bar(h('span', null, t('keyMaterial')), row(...[true, false].map(text => h('button', { key: String(text), type: 'button',
+        className: 'ss-btn ss-small ss-filter', 'aria-pressed': typing === text, onClick(e) {
+          if (typing === text) return
+          resetKey(e.currentTarget); setFilename(''); setTyping(text)
+        } }, t(text ? 'keyTypeText' : 'keyFromFile'))))),
+      typing ? h('textarea', { className: 'ss-control ss-keyText', name: 'keyText', rows: 4, dir: 'ltr', required: true,
+        spellCheck: false, autoComplete: 'off', autoCapitalize: 'none', autoCorrect: 'off', 'aria-label': t('keyMaterial'),
+        placeholder: t('keyTextHint'), 'data-first': !replacing ? '' : undefined, onInput: typeKey,
+        onBlur: e => { if (e.target.value && !e.target.validity.valid) setProblem(problem || 'badKeyFile') } }) :
+        input({ type: 'file', name: 'keyFile', required: true, onChange: choose, 'aria-label': t('keyLabel'),
+          'aria-invalid': !!problem, 'data-first': !replacing ? '' : undefined })),
     problem ? alertBox(t(problem)) : kind === 'reading' ? progress(t('keyReading')) :
       kind === 'plain' ? h('small', { role: 'status' }, t('keyNoPhrase')) : !kind && hint(t('keyHint')),
     login && !temporary && checkbox(t('keyRememberFile'), { name: 'remember', checked: remember,
       onChange: e => setRemember(e.currentTarget.checked) }),
     !replacing && remember && field(t('keyName'), input({ name: 'keyName', value: customName ?? filename,
-      required: true, maxLength: 64, placeholder: t('keyNameHint'), onChange: e => setCustomName(e.currentTarget.value) })),
+      required: true, maxLength: 64, placeholder: t(typing ? 'keyName' : 'keyNameHint'), onChange: e => setCustomName(e.currentTarget.value) })),
     kind === 'encrypted' && h(Fragment, null,
       field(t('passphrase'), password({ name: 'credential', autoComplete: 'off', required: true, placeholder: t('keyEnterPhrase'),
         onInput: () => { if (job.error === 'badKey') job.setError('') } })),
@@ -1365,7 +1879,7 @@ function KeyLinks({ t, profiles }) {
     h('li', { key: p.id }, icon('server', 14), h('span', { dir: 'auto' }, p.folder ? `${p.folder} / ${p.name}` : p.name), code(endpoint(p)))))
 }
 
-function KeyRow({ t, item, profiles, busy, edit, remove }) {
+const KeyRow = React.memo(function KeyRow({ t, item, profiles, busy, edit, remove }) {
   const [open, setOpen] = useState(false)
   const used = item.uses > 0
   const count = t('keyUses', { n: item.uses })
@@ -1376,29 +1890,37 @@ function KeyRow({ t, item, profiles, busy, edit, remove }) {
       used ? h('button', { className: 'ss-btn ss-text ss-accent ss-keyCount', type: 'button', 'aria-expanded': open,
         'aria-label': `${item.name} · ${count}`, onClick: () => setOpen(!open), disabled: busy }, count, icon(open ? 'down' : 'step', 13)) :
         h('small', { className: 'ss-keyCount' }, count),
-      ib('edit', `${t('keyEdit')} · ${item.name}`, edit, busy),
-      h('span', { title: removeHint }, ib('bin', `${removeHint} · ${item.name}`, remove, used || busy))),
+      ib('edit', `${t('keyEdit')} · ${item.name}`, () => edit(item), busy),
+      h('span', { title: removeHint }, ib('bin', `${removeHint} · ${item.name}`, () => remove(item), used || busy))),
     used && open && h(Fragment, null, h(KeyLinks, { t, profiles }), hint(t('keyInUse'))))
-}
+})
 
 function KeyList({ t, keys, profiles, query, setQuery, busy, edit, remove, openDataDir }) {
-  const links = new Map()
-  for (const p of profiles) if (p.keyId) {
-    if (!links.has(p.keyId)) links.set(p.keyId, [])
-    links.get(p.keyId).push(p)
-  }
+  const editKey = useViewEvent(edit), removeKey = useViewEvent(remove)
+  const locale = t('sshKeys')
+  const rows = React.useMemo(() => {
+    const links = new Map()
+    for (const p of profiles) if (p.keyId) {
+      if (!links.has(p.keyId)) links.set(p.keyId, [])
+      links.get(p.keyId).push(p)
+    }
+    const normalize = value => value.normalize('NFC').toLowerCase()
+    return keys.map(item => {
+      const linked = links.get(item.id) || []
+      return { item, linked, terms: [normalize(item.name), ...linked.map(p => normalize(`${p.folder} ${p.name} ${endpoint(p)}`))] }
+    })
+  }, [profiles, keys])
   const needle = query.trim().normalize('NFC').toLowerCase()
-  const match = value => value.normalize('NFC').toLowerCase().includes(needle)
-  const visible = keys.filter(k => match(k.name) || links.get(k.id)?.some(p => match(`${p.folder} ${p.name} ${endpoint(p)}`)))
+  const visible = needle ? rows.filter(row => row.terms.some(term => term.includes(needle))) : rows
   return h('div', { className: 'ss-stack ss-keyManager' }, hint(t('keyIntro')),
     bar(button(withIcon('folderOpen', t('openDataDir')), openDataDir, 'ss-small', busy),
       button(withIcon('plus', t('keyNew')), () => edit(), 'ss-primary', busy)),
     keys.length > 0 && h('label', { className: 'ss-search' }, icon('search', 15),
       input({ type: 'search', 'aria-label': t('keySearch'), placeholder: t('keySearch'), value: query, disabled: busy,
         'data-first': '', onChange: e => setQuery(e.currentTarget.value) })),
-    visible.length ? h('ul', { className: 'ss-keyList', 'aria-label': t('sshKeys') },
-      visible.map(item => h(KeyRow, { key: item.id, t, item, profiles: links.get(item.id) || [], busy,
-        edit: () => edit(item), remove: () => remove(item) }))) :
+    visible.length ? h('ul', { className: 'ss-keyList', 'aria-label': locale },
+      visible.map(({ item, linked }) => h(KeyRow, { key: item.id, t, locale, item, profiles: linked, busy,
+        edit: editKey, remove: removeKey }))) :
       h('div', { className: 'ss-noMatch' }, icon('key', 25), hint(t(keys.length ? 'keyNoMatch' : 'keyEmpty'))))
 }
 
@@ -1465,11 +1987,16 @@ function KeyManager({ t, state, feed, job, dialog, show, setNotice, openDataDir 
 
 function SshSettings({ t, state, busy, save, openDataDir }) {
   const [seconds, setSeconds] = useState(state.timeoutSec ?? DEFAULT_TIMEOUT_SEC)
-  return h('form', { className: 'ss-stack', onSubmit(e) { e.preventDefault(); save(Number(seconds)) } },
+  const [autoReconnect, setAutoReconnect] = useState(state.autoReconnect !== false)
+  const help = React.useId()
+  return h('form', { className: 'ss-stack', onSubmit(e) { e.preventDefault(); save({ timeoutSec: Number(seconds), autoReconnect }) } },
     field(t('timeout'), input({ type: 'number', min: 1, max: 300, step: 1, required: true, inputMode: 'numeric',
       disabled: busy, value: seconds, 'data-first': '', onChange: e => setSeconds(e.currentTarget.value) })),
     hint(t('timeoutHint')),
-    bar(button(t('resetTimeout'), () => setSeconds(DEFAULT_TIMEOUT_SEC), 'ss-text', busy), submit(t('save'), busy)),
+    checkbox(t('autoReconnect'), { checked: autoReconnect, disabled: busy, 'aria-describedby': help,
+      onChange: e => setAutoReconnect(e.currentTarget.checked) }),
+    h('p', { id: help, className: 'ss-hint' }, t('reconnectHint')),
+    bar(button(t('resetTimeout'), () => { setSeconds(DEFAULT_TIMEOUT_SEC); setAutoReconnect(true) }, 'ss-text', busy), submit(t('save'), busy)),
     h('div', { className: 'ss-settings' },
       button(withIcon('folderOpen', t('openDataDir')), openDataDir, 'ss-small ss-ghost ss-accent', busy)))
 }
@@ -1496,6 +2023,9 @@ function OrganizeProfile({ t, state, busy, source, folder, copy, save }) {
   const [to, setTo] = useState(folder)
   const [editedName, setEditedName] = useState(null)
   const [login, setLogin] = useState(false)
+  const destinations = React.useMemo(() => ['', ...state.folders], [state.folders])
+  const unfiled = t('ungrouped')
+  const folderLabel = React.useCallback(key => key || unfiled, [unfiled])
   const name = editedName ?? profileCopyName(state.profiles, source, to, t('copySuffix'))
   const current = referencedProfile(state.profiles, source) && (!to || state.folders.includes(to))
   return h('form', { className: 'ss-stack', onSubmit(e) {
@@ -1506,7 +2036,7 @@ function OrganizeProfile({ t, state, busy, source, folder, copy, save }) {
   row(icon('server'), title(source.name), code(endpoint(source))),
   copy && field(t('name'), input({ value: name, maxLength: 64, required: true, 'data-first': '', disabled: busy,
     onChange: e => setEditedName(e.currentTarget.value) })),
-  h('fieldset', { disabled: busy }, field(t('destination'), select(['', ...state.folders], key => key || t('ungrouped'), to, setTo))),
+  h('fieldset', { disabled: busy }, field(t('destination'), select(destinations, folderLabel, to, setTo))),
   copy && (source.saved || source.network?.proxyAuth) && checkbox(t('copyLogin'), { checked: login,
     disabled: busy, onChange: e => setLogin(e.currentTarget.checked) }),
   copy && hint(t('copyHint')),
@@ -1596,43 +2126,60 @@ function useOrganization({ state, a, view, t }) {
 }
 
 Object.assign(words, {
+  proxyDirect: ['直连', 'Direct'], proxySystem: ['系统', 'System'], proxyManual: ['手动', 'Manual'], socks4: ['SOCKS4', 'SOCKS4'],
+  proxyLoginToggle: ['使用账号密码', 'Use login'],
+  proxyHostOnly: ['请输入 http、https、socks4 或 socks5 地址，如 socks5://127.0.0.1:7890。账号密码请单独填写。', 'Use http, https, socks4 or socks5, e.g. socks5://127.0.0.1:7890. Enter credentials separately.'],
+  proxySaved: ['已存代理凭据', 'Saved proxy login'], proxyKeep: ['保留', 'Keep'],
+  proxyReplace: ['更换', 'Replace'], proxyClear: ['清除', 'Remove'],
   pfForward: ['转发端口', 'Forward a port'], pfAddress: ['本地地址', 'Local address'],
   pfRemote: ['远端', 'Remote'], pfLocal: ['本地', 'Local'], pfAssigned: ['自动分配', 'Auto-assign'],
   pfStatus: ['状态', 'Status'], pfMode: ['类型', 'Type'], pfActions: ['操作', 'Actions'],
   pfCopy: ['复制本地地址 {address}', 'Copy local address {address}'],
-  pfAuto: ['连接时自动开启', 'On connect'], pfRemove: ['移除', 'Remove'],
-  pfRemoveRule: ['移除第 {n} 条规则', 'Remove rule {n}'],
+  pfLocalRange: ['请填 0 自动分配，或使用 1024–65535。', 'Enter 0 for automatic assignment, or use 1024–65535.'],
+  pfDuplicate: ['此本地端口已被另一条规则使用。', 'Another rule uses this local port.'],
+  pfAutoNext: ['保存后，此规则将在下次连接时自动开启。', 'After saving, this rule will start on the next connection.'],
+  pfManualHint: ['此规则尚未自动开启。修改并保存后将在连接时开启。', 'Edit and save this manual rule to start it on connect.'], pfRemove: ['移除', 'Remove'],
+  pfRule: ['转发规则 {n}', 'Forwarding rule {n}'], pfRemoveRule: ['移除第 {n} 条规则', 'Remove rule {n}'],
 })
 Object.assign(glyphs, {
   pfStart: 'M6 4 20 12 6 20Z', pfStop: 'M5 5h14v14H5Z', pfDone: 'M4 12.5 9 18 20 6',
   pfWarn: 'M12 3 22 20H2L12 3ZM12 9v4m0 3v.4',
 })
 
-function emptyRule() { return { localPort: 0, remoteHost: '127.0.0.1', remotePort: '', auto: false } }
-function ruleFields(t, rule, update) {
+const forwardHosts = ['127.0.0.1', '0.0.0.0', '::1']
+const proxyTypes = [['direct', 'proxyDirect'], ['system', 'proxySystem'], ['manual', 'proxyManual']]
+
+function emptyRule(auto = false) { return { localPort: 0, remoteHost: '127.0.0.1', remotePort: '', auto } }
+function ruleFields(t, rule, update, duplicate = false) {
+  const local = Number(rule.localPort)
+  const invalid = local > 0 && local < 1024 ? t('pfLocalRange') : duplicate ? t('pfDuplicate') : ''
   const port = key => field(t(key), input({ type: 'number', inputMode: 'numeric', min: key === 'localPort' ? 0 : 1,
+    ...(key === 'localPort' && { ref: el => { el?.setCustomValidity(invalid) }, 'aria-invalid': invalid ? true : undefined }),
     autoFocus: key === 'remotePort' && rule.remotePort === '', max: 65535, required: true, value: rule[key],
     onChange: e => update({ ...rule, [key]: e.target.value }) }))
   return h('div', { className: 'ss-portFields' }, port('remotePort'), port('localPort'),
-    field(t('remoteHost'), select(['127.0.0.1', '::1'], k => k, rule.remoteHost, host => update({ ...rule, remoteHost: host }))))
+    field(t('remoteHost'), select(forwardHosts, k => k, rule.remoteHost, host => update({ ...rule, remoteHost: host }))))
 }
 function checkedRule(item) {
   const localPort = Number(item.localPort), remotePort = Number(item.remotePort)
   if (item.localPort === '' || !Number.isInteger(localPort) || localPort < 0 || (localPort && localPort < 1024) || localPort > 65535 ||
       !Number.isInteger(remotePort) || remotePort < 1 || remotePort > 65535 ||
-      !['127.0.0.1', '::1'].includes(item.remoteHost) || typeof item.auto !== 'boolean') fail('badForward')
+      !forwardHosts.includes(item.remoteHost) || typeof item.auto !== 'boolean') fail('badForward')
   return { localPort, remotePort, remoteHost: item.remoteHost, auto: item.auto }
 }
 function networkDraft(p) {
   const network = p?.network
   const proxy = network?.proxy || { type: 'direct' }
-  return { proxy, auth: network?.proxyAuth ? 'keepProxyAuth' : 'noProxyAuth',
-    reconnect: network?.reconnect ?? true, forwards: network?.forwards || [] }
+  return { proxy, auth: network?.proxyAuth ? 'keepProxyAuth' : 'noProxyAuth', forwards: network?.forwards || [] }
 }
 function networkPayload(net, controls) {
   if (net.auth === 'choose') fail('proxyChanged')
+  const forwards = net.forwards.map(checkedRule)
+  const ports = forwards.map(x => x.localPort).filter(Boolean)
+  if (new Set(ports).size !== ports.length) fail('badForward')
   const { type, host, port } = net.proxy
   const proxy = { type }
+  if (type === 'manual') fail('badProxy')
   const manual = !['direct', 'system'].includes(type)
   if (manual) {
     proxy.host = host
@@ -1643,61 +2190,105 @@ function networkPayload(net, controls) {
       controls.proxyPassword.value = ''
     }
   }
-  const forwards = net.forwards.map(checkedRule)
-  const ports = forwards.map(x => x.localPort).filter(Boolean)
-  if (new Set(ports).size !== ports.length) fail('badForward')
-  return { proxy, reconnect: net.reconnect, forwards,
-    ...(manual && net.auth === 'keepProxyAuth' ? { keepProxyAuth: true } : {}) }
+  return { proxy, forwards, ...(manual && net.auth === 'keepProxyAuth' ? { keepProxyAuth: true } : {}) }
 }
-function NetworkSettings({ t, net, set, original }) {
-  const { proxy, forwards, reconnect } = net
-  const manual = !['direct', 'system'].includes(proxy.type)
-  const canKeep = original?.proxyAuth && original.proxy.type === proxy.type && original.proxy.host === proxy.host && original.proxy.port === Number(proxy.port)
-  const update = (diff) => set(n => ({ ...n, ...diff }))
-  const setProxy = diff => {
-    const next = { ...proxy, ...diff }
-    const same = original?.proxy?.type === next.type && original?.proxy?.host === next.host && original?.proxy?.port === Number(next.port)
-    const auth = original?.proxyAuth ? (same ? 'keepProxyAuth' : 'choose') : 'noProxyAuth'
-    update({ proxy: next, auth })
-  }
+function NetworkSettings({ t, net, set, original, busy }) {
   return h(Fragment, null,
-    h('details', { className: 'ss-settings', onInvalidCapture: e => { e.currentTarget.open = true } },
-      h('summary', null, icon('network', 15), t('network'), h('small', null, t(proxy.type)), icon('step', 13)),
-      stack(field(t('proxy'), select(['direct', 'system', 'http', 'https', 'socks5'], t, proxy.type, type => {
-        setProxy({ type, host: '', port: { http: 8080, https: 443, socks5: 1080 }[type] || '' })
-      })),
-      proxy.type === 'system' && hint(t('systemHint')),
-      net.auth === 'choose' && hint(t('proxyChanged'), 'ss-warn'),
-      !manual && original?.proxyAuth && checkbox(t('clearProxy'), { checked: net.auth === 'noProxyAuth',
-        onChange: e => update({ auth: e.target.checked ? 'noProxyAuth' : 'choose' }) }),
-      manual && h(Fragment, null,
-        h('div', { className: 'ss-gridPort' },
-          field(t('proxyHost'), input({ value: proxy.host, required: true, maxLength: 253, placeholder: '127.0.0.1', onChange: e => setProxy({ host: e.target.value }) })),
-          field(t('proxyPort'), input({ type: 'number', value: proxy.port, min: 1, max: 65535, required: true, onChange: e => setProxy({ port: e.target.value }) }))),
-        field(t('auth'), select([...(canKeep ? ['keepProxyAuth'] : net.auth === 'choose' ? ['choose'] : []), 'noProxyAuth', 'newProxyAuth'],
-          k => t(k === 'noProxyAuth' && original?.proxyAuth ? 'clearProxy' : k), net.auth, auth => update({ auth }))),
-        net.auth === 'newProxyAuth' && h('div', { className: 'ss-grid2', key: JSON.stringify(proxy) },
-          field(t('proxyUser'), input({ name: 'proxyUser', required: true, maxLength: 255 })),
-          field(t('proxyPass'), password({ name: 'proxyPassword', required: true, maxLength: 255 }))),
-        net.auth !== 'noProxyAuth' && proxy.type !== 'https' && hint(t('proxyWarning'), 'ss-warn')),
-      h('div', { title: t('reconnectHint') }, checkbox(t('autoReconnect'), { checked: reconnect, onChange: e => update({ reconnect: e.target.checked }) })))),
-    h('details', { className: 'ss-settings', onInvalidCapture: e => { e.currentTarget.open = true } },
-      h('summary', null, icon('transfer', 15), t('forward'), h('small', null, `${forwards.length} / 8`), icon('step', 13)),
-      h('div', { className: 'ss-ports' },
-        forwards.map((r, i) => {
-          const replace = updated => update({ forwards: forwards.map((item, j) => i === j ? updated : item) })
-          return h('div', { className: 'ss-portSaved', key: i }, ruleFields(t, r, replace),
-            h('div', { className: 'ss-portOptions' },
-              h('label', { className: 'ss-field ss-portAuto', title: t('autoForward') }, h('span', null, t('pfAuto')),
-                h('input', { type: 'checkbox', role: 'switch', checked: r.auto, 'aria-checked': r.auto, 'aria-label': t('autoForward'),
-                  onChange: e => replace({ ...r, auto: e.target.checked }) })),
-              ib('bin', t('pfRemoveRule', { n: i + 1 }), () => update({ forwards: forwards.filter((_, j) => i !== j) }))))
-        }),
-        button(withIcon('plus', t('addForward')), () => update({ forwards: [...forwards, emptyRule()] }), 'ss-portAdd', forwards.length >= 8),
-        hint(t('forwardHint')), forwards.length > 0 && hint(t('zeroPort')))))
+    h(ProxySettings, { t, locale: t('proxy'), busy, proxy: net.proxy, auth: net.auth, original, set }),
+    h(SavedForwards, { t, locale: t('forward'), busy, forwards: net.forwards, set }))
 }
 
-function ForwardRow({ t, rule: r, busy, act }) {
+const ProxySettings = React.memo(function ProxySettings({ t, proxy, auth, original, set }) {
+  const [url, setUrl] = useState(() => proxy.host ? `${proxy.type}://${proxy.host.includes(':') ? '[' + proxy.host + ']' : proxy.host}:${proxy.port}` : '')
+  const [hostError, setHostError] = useState(false)
+  const manual = !['direct', 'system'].includes(proxy.type)
+  const group = manual ? 'manual' : proxy.type
+  const login = manual && proxy.type !== 'socks4'
+  const canKeep = p => original?.proxyAuth && original.proxy.type === p.type &&
+    original.proxy.host === p.host && original.proxy.port === Number(p.port)
+  const setAuth = auth => set(n => ({ ...n, auth }))
+  const option = (mode, label) => h('label', { className: 'ss-check' },
+    h('input', { type: 'radio', name: 'proxyLogin', value: mode, required: true, checked: auth === mode,
+      onChange: () => setAuth(mode) }), t(label))
+  function setProxy(next) {
+    let mode = next.type === proxy.type ? auth : 'noProxyAuth'
+    if (original?.proxyAuth) mode = canKeep(next) ? 'keepProxyAuth' : 'choose'
+    set(n => ({ ...n, proxy: next, auth: mode }))
+  }
+  function changeType(type) {
+    setHostError(false)
+    setProxy(type === 'manual' ? parseProxyAddress(url) || { type } : { type })
+  }
+  function changeHost(e) {
+    const text = e.target.value.trim()
+    if (/@|[?#]|:\/\/[^/]*:[^0-9]/.test(text.replace(/\[[^\]]*\]/, 'host'))) return setHostError(true)
+    setHostError(false)
+    setUrl(text)
+    setProxy(parseProxyAddress(text) || { type: 'manual' })
+  }
+  return h('section', { className: 'ss-settings ss-proxy' },
+    h('div', { className: 'ss-proxyHead' }, title(withIcon('network', t('proxy'))),
+      h('div', { className: 'ss-proxyModes', role: 'radiogroup', 'aria-label': t('proxy') },
+        proxyTypes.map(([type, label]) => h('label', { key: type },
+          h('input', { type: 'radio', name: 'proxyType', value: type, checked: group === type, onChange: () => changeType(type) }),
+          h('span', null, t(label)))))),
+    proxy.type === 'system' && hint(t('systemHint')),
+    !login && original?.proxyAuth && checkbox(t('clearProxy'), { required: true, checked: auth === 'noProxyAuth',
+      onChange: e => setAuth(e.target.checked ? 'noProxyAuth' : 'choose') }),
+    manual && h(Fragment, null,
+      input({ className: 'ss-control ss-proxyUrl', dir: 'ltr', inputMode: 'url', value: url, required: true, maxLength: 280,
+        'aria-label': t('proxyHost'), placeholder: 'http://127.0.0.1:7890  /  socks5://127.0.0.1:7890',
+        ref: el => { el?.setCustomValidity(hostError || proxy.type === 'manual' ? t('proxyHostOnly') : '') },
+        'aria-invalid': hostError || undefined, autoCapitalize: 'none', onChange: changeHost,
+        onBlur: () => { if (url && proxy.type === 'manual') setHostError(true) } }),
+      hostError && h('p', { className: 'ss-hint ss-bad', role: 'alert' }, t('proxyHostOnly')),
+      login && !original?.proxyAuth && checkbox(t('proxyLoginToggle'), { checked: auth === 'newProxyAuth',
+        onChange: e => setAuth(e.target.checked ? 'newProxyAuth' : 'noProxyAuth') }),
+      login && original?.proxyAuth && h('div', { className: 'ss-proxyLogin', role: 'radiogroup', 'aria-label': t('proxySaved') },
+        h('span', null, t('proxySaved')), canKeep(proxy) && option('keepProxyAuth', 'proxyKeep'),
+        option('newProxyAuth', 'proxyReplace'), option('noProxyAuth', 'proxyClear')),
+      auth === 'newProxyAuth' && h('div', { className: 'ss-grid2', key: JSON.stringify([proxy.type, proxy.host, proxy.port]) },
+        field(t('proxyUser'), input({ name: 'proxyUser', required: true, maxLength: 255 })),
+        field(t('proxyPass'), password({ name: 'proxyPassword', required: true, maxLength: 255 }))),
+      (auth === 'keepProxyAuth' || auth === 'newProxyAuth') && proxy.type !== 'https' && hint(t('proxyWarning'), 'ss-warn')),
+    auth === 'choose' && h('p', { className: 'ss-hint ss-warn', role: 'status' }, t('proxyChanged')))
+})
+
+const SavedForward = React.memo(function SavedForward({ t, rule, index, set, remove, duplicate }) {
+  // A copied/imported manual rule remains inert until deliberately configured.
+  const replace = next => set(n => ({ ...n, forwards: n.forwards.map((r, i) => i === index ? editedForward(r, next) : r) }))
+  return h('div', { className: 'ss-portSaved', role: 'group', 'aria-label': t('pfRule', { n: index + 1 }) },
+    ruleFields(t, rule, replace, duplicate),
+    h('div', { className: 'ss-portOptions' },
+      !rule.auto && h('small', { title: t('pfManualHint') }, t('manualRule')),
+      ib('bin', t('pfRemoveRule', { n: index + 1 }), () => remove(index))),
+    rule.manualOrigin && rule.auto && h('small', { role: 'status' }, t('pfAutoNext')))
+})
+
+const SavedForwards = React.memo(function SavedForwards({ t, locale, busy, forwards, set }) {
+  const section = useRef(null), removed = useRef(null)
+  const repeated = React.useMemo(() => duplicateForwardPorts(forwards), [forwards])
+  const remove = React.useCallback(index => {
+    removed.current = index
+    set(n => ({ ...n, forwards: n.forwards.filter((_, i) => i !== index) }))
+  }, [set])
+  useLayoutEffect(() => {
+    if (removed.current === null) return
+    const index = Math.min(removed.current, forwards.length - 1)
+    removed.current = null
+    const next = section.current.querySelectorAll('.ss-portOptions button')[index]
+    const target = next || section.current.querySelector('.ss-portHead button')
+    target?.focus()
+  }, [forwards.length])
+  return h('section', { className: 'ss-settings ss-ports', ref: section },
+    h('div', { className: 'ss-row ss-portHead' }, title(withIcon('transfer', t('forward'))),
+      button(withIcon('plus', t('addForward')), () => set(n => ({ ...n, forwards: [...n.forwards, emptyRule(true)] })),
+        'ss-small ss-accent', busy)),
+    forwards.map((rule, index) => h(SavedForward, { key: index, t, locale, busy, rule, index, set, remove,
+      duplicate: repeated.has(Number(rule.localPort)) })))
+})
+
+const ForwardRow = React.memo(function ForwardRow({ t, rule: r, busy, act }) {
   const [feedback, setFeedback] = useState('')
   useEffect(() => {
     if (!feedback) return
@@ -1735,14 +2326,13 @@ function ForwardRow({ t, rule: r, busy, act }) {
         !r.saved && !address && ib('bin', `${t('pfRemove')} · ${target}`, () => act('forwardStop', { id: r.id }), busy || pending))),
     r.error && warning(Object.hasOwn(words, r.error) ? r.error : 'bindFailed'),
     feedback === 'copyFailed' && warning('copyFailed'))
-}
+})
 
 function ForwardPanel({ t, entry, feed }) {
   // Never steal another pane's focus when a network request completes.
   const [draft, setDraft] = useState()
   const job = useJob()
   const { terminalId, generation, forwards = [] } = entry
-  const full = forwards.length >= 16
   function cancel() {
     if (job.busy) return
     job.setError('')
@@ -1762,13 +2352,15 @@ function ForwardPanel({ t, entry, feed }) {
       if (!signal.aborted) setDraft(null)
     })
   }
+  const rowAction = useViewEvent(act)
+  const locale = t('forward')
   return h('div', { className: 'ss-ports ss-portPanel' },
     h('table', { className: 'ss-portTable', 'aria-label': t('forward') },
       h('thead', null, h('tr', { className: 'ss-portLine' },
         h('th', { scope: 'col' }, t('remotePort')), h('th', { scope: 'col' }, t('pfAddress')),
         h('th', { scope: 'col', className: 'ss-portMeta' }, h('span', null, t('pfStatus')), h('span', null, t('pfMode'))),
         h('th', { scope: 'col', className: 'ss-portTools' }, t('pfActions')))),
-      h('tbody', null, forwards.map(rule => h(ForwardRow, { key: `${rule.id}:${rule.bound}`, t, rule, busy: !!job.busy, act })))),
+      h('tbody', null, forwards.map(rule => h(ForwardRow, { key: `${rule.id}:${rule.bound}`, t, locale, rule, busy: !!job.busy, act: rowAction })))),
     job.busy && progress(t(job.busy)),
     job.error && !forwards.some(r => r.error === job.error) && h('p', { role: 'alert', className: 'ss-bad' }, t(job.error)),
     draft ? h('form', { className: 'ss-portEdit', autoComplete: 'off',
@@ -1776,12 +2368,11 @@ function ForwardPanel({ t, entry, feed }) {
         if (e.key !== 'Escape' || e.repeat || e.nativeEvent.isComposing || e.target.getAttribute('aria-expanded') === 'true') return
         e.preventDefault(); e.stopPropagation(); cancel()
       },
-      onSubmit(e) { e.preventDefault(); if (!full) act('forwardAdd') } },
-      h('fieldset', { disabled: !!job.busy }, ruleFields(t, draft, setDraft), hint(t('zeroPort')),
-        h('div', { className: 'ss-portBtns' }, button(t('cancel'), cancel, 'ss-ghost'), submit(t('manualForward'), job.busy || full)))) :
-      h('button', { className: 'ss-btn ss-portAdd', type: 'button', disabled: !!job.busy || full,
-        onClick() { job.setError(''); setDraft(emptyRule()) } }, withIcon('plus', t('pfForward'))),
-    full && hint(t('forwardLimit')), hint(t('forwardHint')))
+      onSubmit(e) { e.preventDefault(); act('forwardAdd') } },
+      h('fieldset', { disabled: !!job.busy }, ruleFields(t, draft, setDraft),
+        h('div', { className: 'ss-portBtns' }, button(t('cancel'), cancel, 'ss-ghost'), submit(t('manualForward'), job.busy)))) :
+      h('button', { className: 'ss-btn ss-portAdd', type: 'button', disabled: !!job.busy,
+        onClick() { job.setError(''); setDraft(emptyRule()) } }, withIcon('plus', t('pfForward'))))
 }
 
 function Reconnect({ t, entry, feed, state }) {
@@ -1803,25 +2394,48 @@ function Reconnect({ t, entry, feed, state }) {
           h(Login, { t, key: p.revision + p.pin, profile: p, connect, job, reconnect: true })))
 }
 
+const ProfileNetwork = React.memo(NetworkSettings)
+
+// The folder draft does not change the login identity. Keep its keystrokes
+// inside the combobox and read the exact value on submit, without a timer.
+const ProfileFolder = React.memo(function ProfileFolder({ label, placeholder, initial, folders, draft }) {
+  const [value, setValue] = useState(initial)
+  return folderInput({ label, placeholder, folders, value, onChange: next => {
+    draft.current = next
+    setValue(next)
+  } })
+})
+
 function ProfileEditor({ t, feed, state, initial, folder, finish, job }) {
-  const tagDraft = useRef(null)
+  const tagDraft = useRef(null), passwordId = React.useId()
   const [network, setNetwork] = useState(() => networkDraft(initial))
   const [form, setForm] = useState(() => initial ? editable(initial) : {
     host: '', port: 22, username: '', name: '', auth: 'password', folder, tags: [],
   })
+  const folderDraft = useRef(form.folder)
   const keys = state.keys || []
   const [choice, setChoice] = useState({ mode: !initial ? 'replace' : initial.saved ? 'keep' : 'clear' })
+  const [clearLogin, setClearLogin] = useState(false)
+  const changeTags = React.useCallback(tags => setForm(f => ({ ...f, tags })), [])
+  const { setError } = job
+  const chooseKey = React.useCallback(next => { setError(''); setChoice(next) }, [setError])
   const key = form.auth === 'key'
   const changed = initial && (initial.host !== form.host || initial.username !== form.username ||
     initial.port !== Number(form.port) || initial.auth !== form.auth)
   const canKeep = !changed && initial?.saved
-  const actual = !canKeep && choice.mode === 'keep' ? 'choose' : choice.mode
-  const selected = actual === 'keep' && key ? boundKeyRef(initial) : choice.keyRef
-  const stale = selected && !keyByRef(keys, selected)
-  const disabled = job.busy || actual === 'choose' || stale
-  const loginKey = !initial && key ? 'new-key' : JSON.stringify([form.host, form.port, form.username, form.auth, actual])
+  const keyMode = !canKeep && choice.mode === 'keep' ? 'choose' : choice.mode
+  const stale = React.useMemo(() => {
+    if (!key) return false
+    const selected = keyMode === 'keep' ? boundKeyRef(initial) : choice.keyRef
+    return selected && !keyByRef(keys, selected)
+  }, [keyMode, key, initial, choice.keyRef, keys])
+  const disabled = job.busy || (key && keyMode === 'choose') || stale || network.auth === 'choose'
+  // A new draft may be filled out in any order. Existing identities must not
+  // carry a password or private-key file over to a different login target.
+  const loginKey = initial ? JSON.stringify([form.host, form.port, form.username, form.auth, keyMode, clearLogin]) : form.auth
   const set = (k, v) => {
     if (['host', 'port', 'username', 'auth'].includes(k)) {
+      setClearLogin(false)
       if (initial?.saved) setChoice({ mode: 'keep' }) // becomes “choose” if the target differs
       else if (k === 'auth') setChoice({ mode: v === 'key' && keys.length ? 'choose' : initial ? 'clear' : 'replace' })
       else if (initial && choice.mode === 'useKey') setChoice({ mode: 'choose' })
@@ -1836,21 +2450,31 @@ function ProfileEditor({ t, feed, state, initial, folder, finish, job }) {
     const connect = e.nativeEvent.submitter?.value === 'connect'
     job.run('working', async signal => {
       if (stale) fail('stale')
+      const { elements: controls } = el
+      const loginPassword = key ? null : controls.credential
+      const edited = !key && loginPassword.dataset.edited === 'true'
+      const actual = key ? keyMode : profilePasswordMode(initial?.saved, changed, clearLogin || (edited && !loginPassword.value),
+        (!canKeep || edited) && !!loginPassword.value)
       if (actual === 'choose') fail(changed && initial.saved ? 'credentialBound' : 'keyChoose')
       const tags = tagDraft.current.read()
-      const { elements: controls } = el
       const settings = networkPayload(network, controls)
-      const args = { profile: { ...form, tags, port: Number(form.port) }, mode: actual, network: settings,
+      const args = { profile: { ...form, name: controls.profileName.value, folder: folderDraft.current, tags, port: Number(form.port) },
+        mode: actual, network: settings,
         expectedProtection: state.protection }
       if (actual === 'useKey') args.keyRef = choice.keyRef
       else if (actual === 'replace' && key) {
         args.keyName = readKeyName(controls)
         args.rememberPassphrase = controls.rememberPassphrase?.checked === true
         args.secret = await readKeyFile(controls)
-      } else if (actual === 'replace') args.secret = { password: takeCredential(controls) }
+      } else if (actual === 'replace') {
+        // A validation/write failure must not silently turn a replacement into
+        // 'keep' or 'clear' on resubmit. The draft lives only in this input.
+        args.secret = { password: loginPassword.value }
+      }
       if (signal.aborted) return
       const data = await feed.act('save', args, signal)
       if (signal.aborted) return
+      if (loginPassword && actual === 'replace') loginPassword.value = ''
       const saved = data.profiles.find(p => p.id === data.selected)
       if (!saved || (data.selectedRevision && data.selectedRevision !== saved.revision)) fail('stale')
       // Reuse the verified password for this one explicit, already-pinned
@@ -1859,30 +2483,36 @@ function ProfileEditor({ t, feed, state, initial, folder, finish, job }) {
       await finish(saved, connect, signal, actual === 'replace' && key, once)
     })
   }
-  return h('form', { onSubmit: save, autoComplete: 'off' }, h('fieldset', { className: 'ss-stack', disabled: !!job.busy },
-    h('div', { className: 'ss-grid2' }, control('name', { placeholder: t('nameHint'), 'data-first': '', maxLength: 64 }),
-      folderInput({ label: t('folder'), placeholder: t('ungrouped'), folders: state.folders,
-        value: form.folder, onChange: value => set('folder', value) })),
+  return h('form', { className: 'ss-profileEditor', onSubmit: save, autoComplete: 'off' }, h('fieldset', { className: 'ss-stack', disabled: !!job.busy },
+    h('div', { className: 'ss-grid2' }, field(t('name'), input({ name: 'profileName', defaultValue: form.name,
+      required: true, placeholder: t('nameHint'), 'data-first': '', maxLength: 64 })),
+      h(ProfileFolder, { label: t('folder'), placeholder: t('ungrouped'), folders: state.folders,
+        initial: form.folder, draft: folderDraft, busy: !!job.busy })),
     h('div', { className: 'ss-gridPort' }, control('host', { placeholder: 'server.example.com', maxLength: 253 }),
       control('port', { type: 'number', min: 1, max: 65535 })),
     h('div', { className: 'ss-grid2' }, control('username', { maxLength: 96 }),
       field(t('auth'), select(['password', 'key'], t, form.auth, val => set('auth', val)))),
-    key ? h(KeyPicker, { t, keys, original: canKeep ? initial : null, unlink: !!initial?.keyId, choice,
-      onChange: next => { job.setError(''); setChoice(next) } }) :
-      field(t('secretMode'), select([...(canKeep ? ['keep'] : actual === 'choose' ? ['choose'] : []), 'replace', 'clear'],
-        k => t(k === 'clear' ? initial?.saved ? 'clearSecret' : 'unsaved' : k === 'replace' && !initial?.saved ? 'remember' : k),
-        actual, mode => setChoice({ mode }))),
+    key ? h(ProfileKey, { t, locale: t('sshKeys'), busy: !!job.busy, keys, original: canKeep ? initial : null,
+      unlink: !!initial?.keyId, choice, onChange: chooseKey }) :
+      h('div', { className: 'ss-field' },
+        bar(h('label', { htmlFor: passwordId }, t('loginPassword')),
+          initial?.saved && button(t(clearLogin ? 'undoClear' : initial.keyId ? 'unlinkLogin' : 'clearPassword'),
+            () => setClearLogin(value => !value), 'ss-text ' + (clearLogin ? 'ss-accent' : 'ss-danger'))),
+        h(LoginPassword, { key: loginKey, id: passwordId, t, feed, version: state.catalogVersion, busy: job.busy,
+          saved: canKeep && !clearLogin ? initial : null, disabled: clearLogin,
+          required: !clearLogin && !!changed && !!initial?.saved,
+          placeholder: t(clearLogin ? 'promptOnSave' : changed && initial.saved ? 'newPasswordRequired' : 'optionalPassword') })),
     changed && initial.saved && hint(t('bound'), 'ss-warn'),
     stale && alertBox(t('stale')),
-    actual === 'replace' && (key ? h(KeyFileFields, { key: loginKey, t, job }) :
-      field(t('password'), password({ key: loginKey, name: 'credential', required: true }))),
-    h(TagEditor, { t, tags: form.tags, onChange: tags => set('tags', tags), profiles: state.profiles, draftRef: tagDraft }),
-    h(NetworkSettings, { t, net: network, set: setNetwork, original: initial?.network }),
+    key && keyMode === 'replace' && h(KeyFileFields, { key: loginKey, t, job }),
+    h(TagEditor, { t, locale: t('tags'), tags: form.tags, onChange: changeTags, profiles: state.profiles, draftRef: tagDraft }),
+    h(ProfileNetwork, { t, locale: t('proxy'), busy: !!job.busy, net: network, set: setNetwork, original: initial?.network }),
     h('div', { className: 'ss-row ss-submitTools' }, submit(t('save'), disabled),
       state.session !== 'manager' && submit(t('saveAndConnect'), disabled, 'connect'))))
 }
 
 function Login({ t, profile: p, job, connect, keys = [], version, reconnect = false, freshLogin = false }) {
+  const passwordId = React.useId()
   const key = p.auth === 'key'
   const temporary = reconnect || freshLogin
   const [choice, setChoice] = useState(() => ({
@@ -1946,11 +2576,12 @@ function Login({ t, profile: p, job, connect, keys = [], version, reconnect = fa
     h('fieldset', { className: 'ss-stack', disabled: !!job.busy },
     row(icon('server'), title(p.name), code(endpoint(p))),
     h('details', { className: 'ss-settings' }, h('summary', null, t('pin')), code(p.pin)),
-    key && (p.saved || (!temporary && (keys.length > 0 || !file))) && h(KeyPicker, { t, choice, original: p.saved ? p : null,
+    key && (p.saved || (!temporary && (keys.length > 0 || !file))) && h(KeyPicker, { t, locale: t('sshKeys'), busy: !!job.busy, choice, original: p.saved ? p : null,
       keys: temporary ? [] : keys, onChange: choose, login: true }),
     stale && alertBox(t('stale')),
     !key ? h(Fragment, null,
-      field(t('password'), password({ name: 'credential', 'data-first': '', required: true })),
+      h('div', { className: 'ss-field' }, h('label', { htmlFor: passwordId }, t('loginPassword')),
+        h(LoginPassword, { id: passwordId, t, busy: job.busy, 'data-first': '', required: true })),
       !temporary && checkbox(t('remember'), { name: 'remember', defaultChecked: false })) :
       file ? h(KeyFileFields, { t, job, login: true, temporary }) :
       !stale && choice.mode !== 'choose' && h(Fragment, { key: ref ? `${ref.id}:${ref.revision}` : 'bound' },
@@ -2024,6 +2655,7 @@ function Backup({ t, feed, job, notice, protection }) {
 function useActions({ t, feed, state, onConnected, onSaved }) {
   const [dialog, setDialog] = useState(null)
   const [notice, setNotice] = useState('')
+  const [attempt, setAttempt] = useState(null)
   const job = useJob()
   function show(type, p, extra) {
     job.setError(''); setNotice('')
@@ -2037,26 +2669,27 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
   const openDataDir = () => handle('openDataDir', {}, () => setNotice(t('dataDirOpened')))
   async function connect(p, args, signal, origin = feed.get().board, freshLogin = false) {
     if (state.session === 'manager') fail('missingAgent')
-    if (!p.pin) {
-      const proof = await feed.act('probe', refOf(p), signal)
-      if (!signal.aborted) show('verifyTitle', p, { proof, origin, freshLogin })
-      return
-    }
-    if ((!p.saved || p.needsPassphrase || freshLogin) && !args.secret && !args.keyRef && args.passphrase === undefined) {
+    if (p.pin && (!p.saved || p.needsPassphrase || freshLogin) && !args.secret && !args.keyRef && args.passphrase === undefined) {
       return show('connect', p, { origin, freshLogin })
     }
+    setAttempt({ name: p.name, stage: p.pin ? 'connecting' : 'probeHost' })
     try {
+      if (!p.pin) {
+        const proof = await feed.act('probe', refOf(p), signal)
+        if (!signal.aborted) show('verifyTitle', p, { proof, origin, freshLogin })
+        return
+      }
       const data = await feed.act('connect', { ...refOf(p), pin: p.pin, ...args, expectedProtection: state.protection === 'none' ? 'device' : state.protection }, signal)
       if (signal.aborted) return
       dismiss()
       feed.show(data.terminalId, origin)
       onConnected?.(data.terminalId)
     } catch (e) {
-      if (!signal.aborted && ['badKey', 'authFailed', 'needSecret'].includes(errCode(e))) {
+      if (p.pin && !signal.aborted && ['badKey', 'authFailed', 'needSecret'].includes(errCode(e))) {
         show('connect', p, { origin, freshLogin })
       }
       throw e
-    }
+    } finally { setAttempt(null) }
   }
   const start = p => job.run('connecting', signal => connect(p, {}, signal))
   const pick = e => handle('select', { terminalId: e.terminalId }, () => {
@@ -2068,9 +2701,13 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
     dismiss(); onSaved?.(saved)
     setNotice(`${t(action === 'copy' ? 'pasted' : 'moved')} · ${saved.name} → ${saved.folder || t('ungrouped')}`)
   })
-  const message = (job.busy || job.error || notice) ? h('div', { className: 'ss-response' }, job.busy && h('div', { className: 'ss-row ss-between' },
-    progress(t(job.busy)), job.busy === 'connecting' && button(t('abort'), job.abort, 'ss-ghost')),
-    alertBox(job.error && t(job.error), ib('close', t('close'), () => job.setError(''))),
+  const connecting = job.busy && (attempt || job.busy === 'connecting')
+  const message = (job.busy || job.error || notice) ? h('div', { className: 'ss-response' },
+    connecting ? h(ConnectionStatus, { t, name: attempt?.name || dialog?.p?.name, abort: job.abort,
+      stage: attempt?.stage || (dialog?.type === 'verifyTitle' ? 'saveTrust' : 'connecting') }) : job.busy && progress(t(job.busy)),
+    job.error === 'connectCancelled' ? h('div', { className: 'ss-row ss-between ss-dim', role: 'status' },
+      h('small', null, t('connectCancelled')), ib('close', t('close'), () => job.setError(''))) :
+      alertBox(job.error && t(job.error), ib('close', t('close'), () => job.setError(''))),
     notice && h('div', { className: 'ss-success ss-feedback', role: 'status' }, notice)) : null
   useEffect(() => { if (!canBrowse(state)) dismiss() }, [state.unlocked, state.loading, state.error, state.elsewhere, state.configured])
   useEffect(() => {
@@ -2102,8 +2739,8 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
     else if (type === 'pasteProfile' || type === 'moveProfile') panel = h(OrganizeProfile, {
       t, state, busy: !!job.busy, source: p, folder, copy: type === 'pasteProfile',
       save: args => organize(type === 'pasteProfile' ? 'copy' : 'move', { ...args, version: dialog.version }) })
-    else if (type === 'settings') panel = h(SshSettings, { t, state, busy: !!job.busy, openDataDir, save: timeoutSec =>
-      handle('settings', { timeoutSec, expectedProtection: state.protection, version: dialog.version }, () => {
+    else if (type === 'settings') panel = h(SshSettings, { t, state, busy: !!job.busy, openDataDir, save: settings =>
+      handle('settings', { ...settings, expectedProtection: state.protection, version: dialog.version }, () => {
         dismiss(); setNotice(t('updated'))
       }) })
     else if (keyDialog) {
@@ -2117,7 +2754,7 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
           ...p.tags.map(tag => h(TagBadges, { t, key: tag.name, tags: [tag] }))),
         meta('folder', p.folder || t('ungrouped')), meta('auth', t(p.auth) + ' · ' + t(p.saved ? 'saved' : 'unsaved')),
         p.keyName && h(Fragment, null, meta('sshKeys', linked ? keyCaption(t, linked) : p.keyName), hint(t('keyIndependent'))),
-        meta('proxy', t(p.network?.proxy.type || 'direct')), meta('forward', String(p.network?.forwards.length || 0)),
+        meta('proxy', t(p.network?.proxy.type || 'direct')),
         p.pin && stack(bar(hint(t('pin')), button(t('forget'), () => show('forgetTitle', p), 'ss-text', active || !!job.busy)), code(p.pin)),
         organization && row(button(withIcon('copy', t('copyProfile')), () => organization.copy(p), 'ss-small', !!job.busy),
           !!state.folders.length && button(withIcon('move', t('moveProfile')), () => show('moveProfile', p, { folder: p.folder }), 'ss-small', !!job.busy)),
@@ -2160,61 +2797,51 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
   return { show, pick, start, lock, organize, dialog, dismiss, message, renderDialog, busy: !!job.busy }
 }
 
-function ProfileList({ t, state, a, compact, controls, organization }) {
-  const { q, section, folded, setFolded, root } = controls
-  const canConnect = state.session !== 'manager'
-  const terminals = new Map()
-  for (const e of state.terminals) {
-    if (!terminals.has(e.profileId)) terminals.set(e.profileId, [])
-    terminals.get(e.profileId).push(e)
-  }
-  function leaf(p, depth) {
-    const links = (terminals.get(p.id) || []).filter(e => profileMatchesTerminal(p, e))
-    const active = links.length > 0
-    const online = links.some(e => e.state === 'online')
+// Keep the drag/keyboard wrappers live, but reuse the contents of unchanged
+// rows when a query, folder, another terminal, or the dialog state changes.
+const ProfileContents = React.memo(function ProfileContents({ t, p, active, online, status, section, compact,
+  canConnect, movable, busy, show, start, copy }) {
     const proxy = p.network?.proxy.type || 'direct'
     const auth = [t(p.auth), p.keyName, t(p.needsPassphrase ? 'keyNeedsPhrase' : p.saved ? 'saved' : 'unsaved')].filter(Boolean).join(' · ')
     const address = endpoint(p)
-    const status = [...new Set(links.map(e => t(e.state)))].join(' / ')
     const note = [p.name, address, status, p.tags?.map(tag => tag.name).join(', '), p.folder, auth, t(proxy)].filter(Boolean).join(' · ')
     const summary = h(Fragment, null,
       h('span', { className: 'ss-alias' }, h('span', { className: 'ss-hostIcon' }, icon('server', 15),
         active && h('i', { className: 'ss-dot' + (online ? '' : ' ss-busy') })),
-        h('strong', { dir: 'auto', title: note }, p.name)),
-      h('span', { className: 'ss-address', dir: 'ltr', title: address }, address),
+        h('strong', { dir: 'auto', title: busy ? undefined : note }, p.name)),
+      h('span', { className: 'ss-address', dir: 'ltr', title: busy ? undefined : address }, address),
       compact && h(TagBadges, { t, tags: p.tags, compact }),
       compact && h('span', { className: 'ss-itemEnd', 'aria-hidden': true },
         !active && proxy !== 'direct' && h('small', { title: t(proxy) }, icon('network', 13)),
         active ? h('small', { className: 'ss-accent' }, t('another')) : icon('arrow', 14)))
     const tagTitle = `${t('tgEdit')} · ${p.name}`
-    const tagButton = !compact && h('button', { type: 'button', className: 'ss-btn ss-rowTags', disabled: a.busy,
+    const tagButton = !compact && h('button', { type: 'button', className: 'ss-btn ss-rowTags', disabled: busy,
       title: tagTitle, 'aria-label': tagTitle, 'aria-haspopup': 'dialog',
-      onClick: e => a.show('tgEdit', p, { anchor: e.currentTarget }) },
+      onClick: e => show('tgEdit', p, { anchor: e.currentTarget }) },
       p.tags?.length ? h(TagBadges, { t, tags: p.tags }) : h(Fragment, null, icon('tag', 13), h('span', null, t('tgAdd'))))
-    return h('li', { key: p.id, className: 'ss-profile', style: { '--ss-depth': depth },
-      ...(organization && organization.sourceProps(p)) },
-      organization && state.folders.length > 0 && h('button', { type: 'button', className: 'ss-btn ss-grip', disabled: a.busy,
+    return h(Fragment, null,
+      movable && h('button', { type: 'button', className: 'ss-btn ss-grip', disabled: busy,
         'aria-label': `${t('moveProfile')} · ${p.name}`, title: t('dragProfile'),
-        onClick: () => a.show('moveProfile', p, { folder: p.folder }) }, icon('drag', 14)),
-      h('button', { type: 'button', className: 'ss-btn ss-entry', title: note, disabled: a.busy,
-        'aria-keyshortcuts': organization ? 'Control+C Meta+C' : undefined,
+        onClick: () => show('moveProfile', p, { folder: p.folder }) }, icon('drag', 14)),
+      h('button', { type: 'button', className: 'ss-btn ss-entry', title: busy ? undefined : note, disabled: busy,
+        'aria-keyshortcuts': !compact ? 'Control+C Meta+C' : undefined,
         'aria-label': `${t(compact ? active ? 'another' : 'connect' : 'details')} · ${note}`,
-        onClick: () => compact ? a.start(p) : a.show('details', p) }, summary),
+        onClick: () => compact ? start(p) : show('details', p) }, summary),
       !compact && h(Fragment, null, tagButton, h('span', { className: 'ss-profileMeta' },
           section === 'recent' && p.folder && h('small', { className: 'ss-path', title: p.folder }, p.folder),
           proxy !== 'direct' && h('span', { title: t(proxy), 'aria-label': t(proxy) }, icon('network', 14)),
           h('span', { className: p.saved ? 'ss-auth' : 'ss-auth ss-unsaved', title: auth, 'aria-label': auth },
             icon(p.auth === 'key' ? 'key' : 'lock', 13), t(p.saved ? p.auth : 'unsaved'))),
         h('div', { className: 'ss-itemTools' },
-          ib('copy', `${t('copyProfile')} · ${p.name}`, () => organization.copy(p), a.busy),
-          ib('edit', `${t('edit')} · ${p.name}`, () => a.show('editTitle', p), a.busy),
-          ib('dots', `${t('details')} · ${p.name}`, () => a.show('details', p), a.busy),
+          ib('copy', `${t('copyProfile')} · ${p.name}`, () => copy(p), busy),
+          ib('edit', `${t('edit')} · ${p.name}`, () => show('editTitle', p), busy),
+          ib('dots', `${t('details')} · ${p.name}`, () => show('details', p), busy),
           canConnect && button(withIcon(active ? 'plus' : 'ssh', t(active ? 'another' : 'connect'), 14),
-            () => a.start(p), 'ss-connect', a.busy, `${t(active ? 'another' : 'connect')} · ${p.name} · ${address}`))))
-  }
-  function folder(node, depth) {
-    const { path, folders, items, name, count } = node
-    const open = !folded.has(path)
+            () => start(p), 'ss-connect', busy, `${t(active ? 'another' : 'connect')} · ${p.name} · ${address}`))))
+})
+
+const FolderContents = React.memo(function FolderContents({ t, path, name, count, open, setFolded, compact, depth,
+  busy, show, copied, paste }) {
     function toggle() {
       setFolded(old => {
         const next = new Set(old)
@@ -2222,10 +2849,8 @@ function ProfileList({ t, state, a, compact, controls, organization }) {
         return next
       })
     }
-    const action = (type, glyph, text = type) => ib(glyph, `${t(text)} · ${path}`, () => a.show(type, null, { folder: path }), a.busy)
-    return h('li', { key: 'folder:' + path, className: 'ss-branch', style: { '--ss-depth': depth } },
-      h('div', { className: 'ss-folderRow', ...organization?.dropProps(path),
-        onKeyDown: e => organization?.shortcuts(e, null, path) },
+    const action = (type, glyph, text = type) => ib(glyph, `${t(text)} · ${path}`, () => show(type, null, { folder: path }), busy)
+    return h(Fragment, null,
         h('button', { type: 'button', className: 'ss-btn ss-folder', 'aria-expanded': open, onClick: toggle,
           onKeyDown(e) {
             if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
@@ -2234,9 +2859,40 @@ function ProfileList({ t, state, a, compact, controls, organization }) {
           }, title: path }, icon(open ? 'down' : 'step', 13), icon(open ? 'folderOpen' : 'folder'),
         h('span', { dir: 'auto' }, name), h('small', null, count)),
         !compact && h('div', { className: 'ss-folderTools' },
-          organization.copied && ib('paste', `${t('pasteInto')} · ${path}`, () => organization.paste(path), a.busy),
+          copied && ib('paste', `${t('pasteInto')} · ${path}`, () => paste(path), busy),
           action('new', 'plus'),
-          depth < 5 && action('addFolder', 'folderAdd', 'addChild'), action('editFolder', 'edit'), action('removeFolder', 'bin', 'unfolder'))),
+          depth < 5 && action('addFolder', 'folderAdd', 'addChild'), action('editFolder', 'edit'), action('removeFolder', 'bin', 'unfolder')))
+})
+
+function ProfileList({ t, state, a, compact, controls, organization }) {
+  const { q, section, folded, setFolded, root } = controls
+  const show = useViewEvent(a.show), start = useViewEvent(a.start)
+  const copy = useViewEvent(organization?.copy), paste = useViewEvent(organization?.paste)
+  const locale = t('title'), busy = a.busy, canConnect = state.session !== 'manager'
+  const movable = !!organization && state.folders.length > 0
+  const terminals = React.useMemo(() => {
+    const byProfile = new Map()
+    for (const e of state.terminals) {
+      if (!byProfile.has(e.profileId)) byProfile.set(e.profileId, [])
+      byProfile.get(e.profileId).push(e)
+    }
+    return byProfile
+  }, [state.terminals])
+  function leaf(p, depth) {
+    const links = terminals.get(p.id)?.filter(e => profileMatchesTerminal(p, e))
+    const active = !!links?.length, online = active && links.some(e => e.state === 'online')
+    const status = active ? [...new Set(links.map(e => t(e.state)))].join(' / ') : ''
+    return h('li', { key: p.id, className: 'ss-profile', style: { '--ss-depth': depth },
+      ...(organization && organization.sourceProps(p)) },
+      h(ProfileContents, { t, locale, p, active, online, status, section, compact, canConnect, movable, busy, show, start, copy }))
+  }
+  function folder(node, depth) {
+    const { path, folders, items, name, count } = node
+    const open = !folded.has(path)
+    return h('li', { key: 'folder:' + path, className: 'ss-branch', style: { '--ss-depth': depth } },
+      h('div', { className: 'ss-folderRow', ...organization?.dropProps(path),
+        onKeyDown: e => organization?.shortcuts(e, null, path) },
+        h(FolderContents, { t, locale, path, name, count, open, setFolded, compact, depth, busy, show, copied: !!organization?.copied, paste })),
       open && h('ul', { className: 'ss-children' }, folders.map(f => folder(f, depth + 1)), items.map(p => leaf(p, depth + 1)),
         !count && !folders.length && h('li', { className: 'ss-emptyFolder' }, compact ? null :
           button(withIcon('plus', t('new')), () => a.show('new', null, { folder: path }), 'ss-text', a.busy))))
@@ -2244,24 +2900,26 @@ function ProfileList({ t, state, a, compact, controls, organization }) {
   if (!root.count && !root.folders.length) return h('div', { className: 'ss-noMatch' },
     hint(t(q || controls.tag || section !== 'all' ? 'noResults' : 'empty')),
     (q || controls.tag || section !== 'all') && button(t('clearFilter'), controls.clear, 'ss-text ss-accent'))
-  return h('ul', { className: 'ss-library', 'aria-label': t('title') },
+  return h('ul', { className: 'ss-library', 'aria-label': locale },
     root.folders.map(f => folder(f, 0)), root.items.map(p => leaf(p, 0)))
 }
 
-function useLibraryView(state, quick = false) {
+function useLibraryView(state, quick = false, visible = true) {
   const [q, setQuery] = useState('')
   const [section, setSection] = useState('all')
   const [tag, setTag] = useState('')
-  const known = React.useMemo(() => quick ? new Map() : ssKnownTags(state.profiles), [state.profiles, quick])
-  const activeTag = known.has(tag) ? tag : ''
+  const known = quick ? null : tagCatalog(state.profiles)
+  const activeTag = known?.has(tag) ? tag : ''
   useEffect(() => { if (tag && !activeTag) setTag('') }, [tag, activeTag])
   const [normal, setNormal] = useState(new Set())
   const [filtered, setFiltered] = useState(new Set())
   const searching = !!activeTag || q.trim() !== ''
-  const setQ = value => { setQuery(value); setFiltered(new Set()) }
+  const setQ = React.useCallback(value => { setQuery(value); setFiltered(old => old.size ? new Set() : old) }, [])
+  const selectTag = React.useCallback(name => { setTag(name); setFiltered(old => old.size ? new Set() : old) }, [])
   const selectSection = key => { setSection(key); setQ('') }
   const clear = () => { setTag(''); selectSection('all') }
-  const root = React.useMemo(() => libraryTree(state.profiles, state.folders, section, q, activeTag), [state.profiles, state.folders, section, q, activeTag])
+  const root = React.useMemo(() => visible ? libraryTree(state.profiles, state.folders, section, q, activeTag) : null,
+    [visible, state.profiles, state.folders, section, q, activeTag])
   const folded = searching ? filtered : normal
   const setFolded = searching ? setFiltered : setNormal
   const anyClosed = folded.size > 0
@@ -2277,7 +2935,7 @@ function useLibraryView(state, quick = false) {
       .map(([key, glyph]) => h('button', { type: 'button', key, onClick: () => selectSection(key), 'aria-pressed': section === key,
         ...(key === 'ungrouped' && organization && { ...organization.dropProps(''), onKeyDown: e => organization.shortcuts(e, null, '') }),
         className: 'ss-btn ss-filter', disabled: busy }, icon(glyph, 14), t(key), key === 'all' && h('small', null, state.profiles.length))),
-    !quick && known.size > 0 && h(TagFilter, { t, known, value: activeTag, onChange: name => { setTag(name); setFiltered(new Set()) } }))
+    !quick && known.size > 0 && h(TagFilter, { t, locale: t('filterTags'), known, value: activeTag, onChange: selectTag }))
   const collapse = t => root.folders.length > 0 && ib(anyClosed ? 'expandAll' : 'collapseAll', t(anyClosed ? 'expandAll' : 'collapseAll'),
     () => setFolded(anyClosed ? new Set() : new Set(state.folders)))
   return { q, setQ, section, tag, root, folded, setFolded, tabs, collapse, clear, reveal }
@@ -2293,7 +2951,7 @@ function Connections({ t, terminals, a }) {
 }
 
 function Manager({ t, session, pool, Portal, goChat, openBoard }) {
-  const [state, feed] = useFeed(pool, session)
+  const [state, feed] = useFeed(pool, session, 'library')
   const gate = useLibrary(state, feed, true)
   const view = useLibraryView(state)
   const a = useActions({ t, feed, state, onConnected: () => { goChat(); openBoard(session) }, onSaved: view.reveal })
@@ -2362,7 +3020,14 @@ function logLabel(event, t) {
   if (event.kind === 'connected') return `${t('connected')} · ${new Date(event.time).toLocaleTimeString()}\n`
   return event.text
 }
-function Activity({ t, session, id, displayError }) {
+const ActivityLine = React.memo(function ActivityLine({ event: e, t }) {
+  const className = e.kind === 'command' ? 'ss-accent' :
+    ['stderr', 'error', 'interrupted', 'retryFailed'].includes(e.kind) || (e.kind === 'exit' && e.exitCode !== 0) ? 'ss-bad' :
+    e.kind === 'stdout' ? '' : 'ss-dim'
+  return h('span', { className }, logLabel(e, t))
+})
+
+const Activity = React.memo(function Activity({ t, session, id, displayError, locale }) {
   const [events, setEvents] = useState([])
   const [lost, setLost] = useState(false)
   const log = useRef(null), pinned = useRef(true)
@@ -2395,10 +3060,8 @@ function Activity({ t, session, id, displayError }) {
     h('pre', { className: 'ss-log', ref: log, tabIndex: 0, dir: 'ltr', 'aria-label': t('activity'),
       onScroll(e) { const el = e.currentTarget; pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 35 } },
       (lost || events[0]?.seq > 1) && `${t('historyLost')}\n`,
-      events.map(e => h('span', { key: e.seq, className: e.kind === 'command' ? 'ss-accent' :
-        ['stderr', 'error', 'interrupted', 'retryFailed'].includes(e.kind) || (e.kind === 'exit' && e.exitCode !== 0) ? 'ss-bad' :
-        e.kind === 'stdout' ? '' : 'ss-dim' }, logLabel(e, t)))))
-}
+      events.map(e => h(ActivityLine, { key: e.seq, event: e, t, locale }))))
+})
 
 let TerminalClass
 function Shell({ t, session, entry, displayError, theme }) {
@@ -2596,7 +3259,7 @@ function ConsoleTab({ t, entry, state, feed, theme, onDisconnect, zoom, closePan
   const mode = state.views[tabKey]
   const shell = usable && shellId && mode === shellId
   const ports = usable && mode === 'ports'
-  const listening = entry.forwards?.filter(f => f.bound).length || 0
+  const listening = entry.forwards?.some(f => f.bound)
   const warning = entry.forwards?.some(f => f.error)
   useEffect(() => {
     if (!copied) return
@@ -2627,8 +3290,8 @@ function ConsoleTab({ t, entry, state, feed, theme, onDisconnect, zoom, closePan
     usable && h('div', { className: 'ss-modeBar' },
       switchMode('activity', !shell && !ports, () => feed.view(entry, 'activity'), entry.busy && h('i', { className: 'ss-dot ss-busy' })),
       switchMode('interactive', shell, toggleShell, shellId && !shell && h('i', { className: 'ss-dot' })),
-      switchMode('ports', ports, () => feed.view(entry, 'ports'), warning || entry.forwards?.length ?
-        h('small', { className: warning ? 'ss-warn' : '' }, warning ? '!' : `${listening}/${entry.forwards.length}`) : null),
+      switchMode('ports', ports, () => feed.view(entry, 'ports'), warning ? h('small', { className: 'ss-warn' }, '!') :
+        listening && h('i', { className: 'ss-dot', 'aria-label': t('listening') })),
       shell && button(icon('close', 14), () => job.run('working', async signal => {
         await feed.act('shellClose', { terminalId, generation, shellId }, signal); feed.view(entry, 'activity'); feed.refresh()
       }), 'ss-icon ss-danger', !!job.busy, t('closeShell'))),
@@ -2639,7 +3302,7 @@ function ConsoleTab({ t, entry, state, feed, theme, onDisconnect, zoom, closePan
     ports ? h('div', { className: 'ss-portView' }, h(ForwardPanel, { key: tabKey, t, entry, feed })) :
       shell ? h(Shell, { key: shellId, session: state.session, t, entry, theme, displayError: job.setError }) :
       h('div', { className: 'ss-logArea' + (usable ? ' ss-withCommand' : '') },
-        h(Activity, { session: state.session, t, id: terminalId, displayError: job.setError }),
+        h(Activity, { session: state.session, t, locale: t('activity'), id: terminalId, displayError: job.setError }),
         usable && h(CommandBox, { t, entry, feed, job })),
     h('div', { className: 'ss-statusLine' }, h('span', { title: terminalId }, terminalId),
       h('span', null, t(entry.route || 'direct')), h('span', null, t('generation', { n: generation }))))
@@ -2702,8 +3365,9 @@ function SplitHandle({ t, board, update }) {
 
 function TerminalPicker({ t, state, a, manage, pick }) {
   const view = useLibraryView(state, true)
+  const needle = view.q.trim().toLowerCase()
   const others = state.terminals.filter(e => !state.board.slots.includes(e.terminalId) &&
-    [terminalName(e), e.target, e.terminalId].join(' ').toLowerCase().includes(view.q.trim().toLowerCase()))
+    (!needle || [terminalName(e), e.target, e.terminalId].join(' ').toLowerCase().includes(needle)))
   return h('div', { className: 'ss-picker ss-popover' },
     bar(title(t('newTerminal')), row(ib('menu', t('manage'), manage, a.busy),
       button(withIcon('plus', t('new')), () => a.show('new'), 'ss-small ss-plain', a.busy))),
@@ -2798,7 +3462,7 @@ function TerminalWorkspace({ t, theme, state, feed, manage, Portal, requested })
       entry ? h(ConsoleTab, { key: terminalKey(entry), t, entry, state, feed, theme, onDisconnect: () => disconnect(entry), zoom, closePane }) :
         closed ? h(Fragment, null,
           bar(hint(`${terminalName(closed)} · ${t('disconnected')}`), ib('close', t('close'), () => feed.patch({ closed: null }))),
-          h(Activity, { t, session: state.session, id: closed.terminalId, displayError: job.setError })) :
+          h(Activity, { t, locale: t('activity'), session: state.session, id: closed.terminalId, displayError: job.setError })) :
           h(Fragment, null, split && h('div', { className: 'ss-blankBar' }, closePane),
             opening?.slots === board.slots ? h('div', { className: 'ss-noMatch' }, icon('ssh', 24), code(opening.target)) :
               h(TerminalPicker, { t, state, a, manage, pick })))
@@ -2837,20 +3501,21 @@ function TerminalWorkspace({ t, theme, state, feed, manage, Portal, requested })
 
 function Shortcut({ t, sessionId, useDocumentPortal, pool, manage, openBoard }) {
   const Portal = useDocumentPortal()
-  const [state, feed] = useFeed(pool, sessionId)
+  const [state, feed] = useFeed(pool, sessionId, 'library')
   const [open, setOpen] = useState(false)
   const gate = useLibrary(state, feed, open)
-  const view = useLibraryView(state, true)
+  const view = useLibraryView(state, true, open && !gate)
   const anchor = useRef(null)
   const close = () => { setOpen(false); view.clear() }
   const launch = () => { close(); openBoard(sessionId) }
   const a = useActions({ t, state, feed, onConnected: launch, onSaved: view.reveal })
   const { terminals, profiles, folders, error } = state
   const current = terminals.find(x => x.focused) || terminals[0]
-  const connected = terminals.filter(e => [terminalName(e), e.target, e.terminalId].join(' ').toLowerCase().includes(view.q.trim().toLowerCase()))
+  const needle = view.q.trim().toLowerCase()
+  const connected = open && needle ? terminals.filter(e => [terminalName(e), e.target, e.terminalId].join(' ').toLowerCase().includes(needle)) : terminals
   const locked = !state.loading && !state.unlocked && !state.canResume && state.configured
   const tooltip = [t('quick'), error ? t('uncertain') : current ? `${terminalName(current)} · ${current.target} · ${current.terminalId} · ${t(current.state)}` : locked ? t('locked') : ''].filter(Boolean).join(' · ')
-  const contents = gate ? h(Master, { t, state, feed, gate }) : h(Fragment, null,
+  const contents = !open || (a.dialog && !gate) ? null : gate ? h(Master, { t, state, feed, gate }) : h(Fragment, null,
     profiles.length + folders.length > 0 && h(Fragment, null, searchBox(t, view.q, view.setQ, true),
       h(Connections, { t, a, terminals: connected }), bar(view.tabs(t, a.busy), view.collapse(t)),
       h('div', { className: 'ss-quickList' }, h(ProfileList, { t, state, a, controls: view, compact: true }))),

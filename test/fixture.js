@@ -5,9 +5,9 @@ import ssh2 from '../vendor/index.cjs'
 
 // In-memory credentials only. Commands are recorded as strings and answered
 // by this fixture; the PTY is a byte echo, not a shell or command interpreter.
-export async function fixture(t, port = 0, algorithm = 'ed25519', acceptedIdentity) {
+export async function fixture(t, port = 0, algorithm = 'ed25519', acceptedIdentity, rsaHostSignatures) {
   const { utils, Server } = ssh2
-  const hostKey = utils.generateKeyPairSync('ed25519')
+  const hostKey = rsaHostSignatures ? utils.generateKeyPairSync('rsa', { bits: 2048 }) : utils.generateKeyPairSync('ed25519')
   const passphrase = 'test-only: 密钥 123!'
   const bits = algorithm === 'rsa' ? 2048 : algorithm === 'ecdsa' ? 256 : undefined
   const pair = acceptedIdentity ? null : utils.generateKeyPairSync(algorithm, { bits, passphrase, cipher: 'aes256-ctr', rounds: 2 })
@@ -50,16 +50,22 @@ export async function fixture(t, port = 0, algorithm = 'ed25519', acceptedIdenti
   pty.sessions = []
   pty.received = []
   pty.mode = 'accept'
-  const server = new Server({ hostKeys: [hostKey.private] }, client => {
+  const hostSignatures = []
+  const algorithms = rsaHostSignatures ? { serverHostKey: rsaHostSignatures } : undefined
+  const server = new Server({ hostKeys: [hostKey.private], algorithms }, client => {
     clients.add(client)
+    client.on('handshake', negotiated => hostSignatures.push(negotiated.serverHostKey))
     client.on('close', () => clients.delete(client))
     client.on('error', e => errors.push(e.message))
     client.on('tcpip', (accept, reject, data) => {
       forwarded.push(data)
       if (pty.emit('forwardRequest', data, accept, reject)) return
-      if (!allowed.has(data.destIP + ':' + data.destPort)) return reject()
+      // Preserve the SSH request. Only the fixture maps 0.0.0.0 to a registered
+      // IPv4 loopback service, independent of the platform's connect semantics.
+      const host = data.destIP === '0.0.0.0' ? '127.0.0.1' : data.destIP
+      if (!allowed.has(host + ':' + data.destPort)) return reject()
       let channel
-      const socket = track(connect({ host: data.destIP, port: data.destPort }))
+      const socket = track(connect({ host, port: data.destPort }))
       socket.once('connect', () => {
         if (client._sock.destroyed) return socket.destroy()
         channel = accept()
@@ -139,6 +145,6 @@ export async function fixture(t, port = 0, algorithm = 'ed25519', acceptedIdenti
   }
   t.after(close)
   const profile = { name: '本机测试', host: '127.0.0.1', port: server.address().port, username: 'tester', auth: 'password' }
-  return { profile, password, secret, pin, attempts, commands, errors, signatures,
+  return { profile, password, secret, pin, attempts, commands, errors, signatures, hostSignatures,
     pty, close, drop, echo, allowForward, forwarded }
 }

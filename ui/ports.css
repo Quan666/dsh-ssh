@@ -1,5 +1,36 @@
+/* These are fields in the profile editor, not disclosure buttons. */
+.ss .ss-proxy {container:ss-proxy / inline-size; display:flex; flex-direction:column; gap:8px}
+.ss .ss-proxyHead {display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:12px}
+.ss .ss-proxyHead h3,.ss .ss-portHead h3 {display:flex; align-items:center; gap:7px; font-size:13px; font-weight:560}
+.ss .ss-proxyHead h3 svg,.ss .ss-portHead h3 svg {color:var(--ss-ink)}
+.ss .ss-proxyModes {display:grid; grid-template-columns:repeat(3,1fr); gap:2px; padding:2px; border:1px solid var(--ss-edge2); border-radius:8px}
+.ss .ss-proxyUrl {font:12.5px/1.5 var(--ss-mono)}
+.ss .ss-proxyModes label {position:relative; display:grid; font-size:12px; text-align:center; overflow-wrap:anywhere}
+.ss .ss-proxyModes input {position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}
+.ss .ss-proxyModes span {display:grid; place-items:center; min-height:27px; border:1px solid transparent; border-radius:5px; color:var(--ss-muted)}
+.ss .ss-proxyModes input:enabled:not(:checked):hover+span {background:var(--ss-tint); color:var(--ss-text)}
+.ss .ss-proxyModes input:checked+span {background:var(--ss-active); color:var(--ss-ink); font-weight:600; border-color:var(--ss-focus)}
+.ss .ss-proxyModes input:focus-visible+span {outline:2px solid var(--ss-focus); outline-offset:1px}
+.ss .ss-proxyModes input:disabled {cursor:not-allowed}
+.ss .ss-proxyModes input:disabled+span {opacity:.6}
+.ss .ss-proxyOptions,.ss .ss-proxyLogin {display:flex; align-items:center; flex-wrap:wrap; gap:3px 14px; font-size:12px}
+.ss .ss-proxyOptions:empty {display:none}
+.ss .ss-proxyLogin>span {font-weight:520}
+.ss .ss-proxy .ss-check {min-height:24px}
+.ss .ss-proxy .ss-check input {cursor:inherit}
+@media (forced-colors:active) { .ss .ss-proxyModes input:checked+span {text-decoration:underline} }
+@media (pointer:coarse) { .ss .ss-proxyModes span {min-height:36px} }
+@container ss-proxy (max-width:360px) {
+  .ss .ss-proxyHead {grid-template-columns:1fr; gap:6px}
+}
+@container ss-proxy (max-width:330px) {
+  .ss .ss-proxyLogin>span {flex-basis:100%}
+  .ss .ss-proxy .ss-grid2 {grid-template-columns:1fr}
+}
+
 /* One surface for the port list and editor. The containing sidebar owns scrolling. */
 .ss .ss-ports {container:ss-ports / inline-size; width:100%; font-size:12px; overflow-wrap:anywhere}
+.ss .ss-portHead button {margin-inline-start:auto; max-width:100%; white-space:normal}
 .ss .ss-portPanel {background:var(--ss-bg)}
 .ss .ss-ports .ss-hint {padding-block-start:4px}
 .ss .ss-ports :is(button,input) {transition:none}
@@ -35,25 +66,17 @@
 .ss .ss-ports .ss-field {gap:3px}
 .ss .ss-ports .ss-field>:is(span,label):first-child {font-weight:500; color:var(--ss-muted)}
 .ss .ss-portFields .ss-control {font:12px/1.4 var(--ss-mono); padding:3px 6px; border-radius:5px; min-height:27px; gap:3px}
-.ss .ss-portSaved {display:grid; grid-template-columns:minmax(0,1fr) 114px; align-items:end; gap:6px;
-  padding-block:4px; border-block-end:1px solid var(--ss-edge)}
-.ss .ss-portOptions {display:flex; gap:4px; align-items:end; justify-content:space-between}
-.ss .ss-portOptions .ss-icon {margin-bottom:2px}
-.ss .ss-ports .ss-portAuto {flex:1; align-items:center; cursor:pointer}
-.ss .ss-portAuto input {appearance:none; padding:0; width:27px; height:15px; border:1px solid var(--ss-muted);
-  background:transparent; border-radius:10px; cursor:pointer; margin:6px 0; flex:none}
-.ss .ss-portAuto input:enabled:hover,.ss .ss-portAuto input:checked {border-color:var(--ss-focus)}
-.ss .ss-portAuto input:checked {background:var(--ss-focus)}
-.ss .ss-portAuto input::before {content:''; display:block; width:9px; height:9px; margin:2px; background:var(--ss-muted); border-radius:50%}
-.ss .ss-portAuto input:checked::before {margin-inline-start:14px; background:var(--ss-bg)}
-.ss .ss-portAuto input:focus-visible {outline:2px solid var(--ss-focus); outline-offset:2px}
-@media (forced-colors:active) {
-  .ss .ss-portAuto input {appearance:auto}
-  .ss .ss-portAuto input::before {display:none}
-}
+.ss .ss-portSaved {display:grid; grid-template-columns:minmax(0,1fr) 28px; align-items:end; gap:6px; padding-block:5px}
+.ss .ss-ports:has(.ss-portOptions small) .ss-portSaved {grid-template-columns:minmax(0,1fr) 78px}
+.ss .ss-portSaved+.ss-portSaved {border-block-start:1px solid var(--ss-edge)}
+.ss .ss-portSaved:last-child {padding-block-end:0}
+.ss .ss-portSaved>small {grid-column:1/-1; color:var(--ss-ink)}
+.ss .ss-portSaved:is(:hover,:focus-within) {background:var(--ss-tint)}
+.ss .ss-portOptions {display:flex; gap:4px; align-items:center; justify-content:flex-end}
+.ss .ss-portOptions .ss-icon {width:28px; height:28px}
+.ss .ss-portOptions .ss-icon:hover:not(:disabled) {color:var(--ss-bad)}
 @container ss-ports (min-width:535px) {
   .ss .ss-portEdit fieldset {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; column-gap:8px}
-  .ss .ss-portEdit .ss-hint {grid-column:1/-1; grid-row:2}
 }
 @container ss-ports (max-width:459px) {
   .ss .ss-portLine {grid-template-columns:1fr 1fr minmax(73px,.6fr) 49px; gap:5px}
@@ -65,10 +88,10 @@
   .ss .ss-portSaved+.ss-portSaved .ss-field>:is(span,label):first-child {
     position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
 }
-@container ss-ports (max-width:389px) {
-  .ss .ss-portSaved {grid-template-columns:1fr; gap:2px}
-  .ss .ss-ports .ss-portAuto {flex:none; max-width:100%; flex-direction:row-reverse; gap:6px}
-  .ss .ss-portOptions {align-items:center}
+@container ss-ports (max-width:355px) {
+  .ss .ss-ports:has(.ss-portOptions small) .ss-portSaved {grid-template-columns:1fr; gap:2px}
+  .ss .ss-portSaved .ss-portFields {grid-template-columns:1fr 1fr}
+  .ss .ss-portSaved .ss-portFields .ss-field:last-child {grid-column:1/-1}
 }
 @container ss-ports (width < 380px) {
   .ss .ss-portLine {grid-template-columns:1fr 1fr; gap:0 6px; padding-block:4px}
@@ -80,10 +103,13 @@
   .ss .ss-portLine td.ss-portTools {grid-area:2/2; justify-self:end}
 }
 @container ss-ports (max-width:279px) {
+  .ss .ss-portHead {gap:4px}
+  .ss .ss-portHead button {padding-inline:5px}
   .ss .ss-portFields {grid-template-columns:1fr 1fr}
   .ss .ss-portFields .ss-field:last-child {grid-column:1/-1}
 }
 @container ss-ports (width < 240px) {
+  .ss .ss-portHead svg {display:none}
   .ss .ss-portTable thead {display:none}
   .ss .ss-portLine {grid-template-columns:1fr auto}
   .ss .ss-portLine td[data-label] {grid-column:1/-1; display:flex; flex-wrap:wrap; gap:0 8px; justify-content:space-between}
@@ -92,4 +118,9 @@
 @container ss-ports (max-width:168px) {
   .ss .ss-portFields {grid-template-columns:1fr}
   .ss .ss-portOptions {flex-wrap:wrap}
+}
+@media (pointer:coarse) {
+  .ss .ss-proxy .ss-check,.ss .ss-portHead button,.ss .ss-portFields .ss-control,
+  .ss .ss-portOptions .ss-icon {min-height:36px}
+  .ss .ss-portOptions .ss-icon {width:32px}
 }

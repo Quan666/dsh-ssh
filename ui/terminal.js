@@ -25,7 +25,14 @@ function logLabel(event, t) {
   if (event.kind === 'connected') return `${t('connected')} · ${new Date(event.time).toLocaleTimeString()}\n`
   return event.text
 }
-function Activity({ t, session, id, displayError }) {
+const ActivityLine = React.memo(function ActivityLine({ event: e, t }) {
+  const className = e.kind === 'command' ? 'ss-accent' :
+    ['stderr', 'error', 'interrupted', 'retryFailed'].includes(e.kind) || (e.kind === 'exit' && e.exitCode !== 0) ? 'ss-bad' :
+    e.kind === 'stdout' ? '' : 'ss-dim'
+  return h('span', { className }, logLabel(e, t))
+})
+
+const Activity = React.memo(function Activity({ t, session, id, displayError, locale }) {
   const [events, setEvents] = useState([])
   const [lost, setLost] = useState(false)
   const log = useRef(null), pinned = useRef(true)
@@ -58,10 +65,8 @@ function Activity({ t, session, id, displayError }) {
     h('pre', { className: 'ss-log', ref: log, tabIndex: 0, dir: 'ltr', 'aria-label': t('activity'),
       onScroll(e) { const el = e.currentTarget; pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 35 } },
       (lost || events[0]?.seq > 1) && `${t('historyLost')}\n`,
-      events.map(e => h('span', { key: e.seq, className: e.kind === 'command' ? 'ss-accent' :
-        ['stderr', 'error', 'interrupted', 'retryFailed'].includes(e.kind) || (e.kind === 'exit' && e.exitCode !== 0) ? 'ss-bad' :
-        e.kind === 'stdout' ? '' : 'ss-dim' }, logLabel(e, t)))))
-}
+      events.map(e => h(ActivityLine, { key: e.seq, event: e, t, locale }))))
+})
 
 let TerminalClass
 function Shell({ t, session, entry, displayError, theme }) {
@@ -259,7 +264,7 @@ function ConsoleTab({ t, entry, state, feed, theme, onDisconnect, zoom, closePan
   const mode = state.views[tabKey]
   const shell = usable && shellId && mode === shellId
   const ports = usable && mode === 'ports'
-  const listening = entry.forwards?.filter(f => f.bound).length || 0
+  const listening = entry.forwards?.some(f => f.bound)
   const warning = entry.forwards?.some(f => f.error)
   useEffect(() => {
     if (!copied) return
@@ -290,8 +295,8 @@ function ConsoleTab({ t, entry, state, feed, theme, onDisconnect, zoom, closePan
     usable && h('div', { className: 'ss-modeBar' },
       switchMode('activity', !shell && !ports, () => feed.view(entry, 'activity'), entry.busy && h('i', { className: 'ss-dot ss-busy' })),
       switchMode('interactive', shell, toggleShell, shellId && !shell && h('i', { className: 'ss-dot' })),
-      switchMode('ports', ports, () => feed.view(entry, 'ports'), warning || entry.forwards?.length ?
-        h('small', { className: warning ? 'ss-warn' : '' }, warning ? '!' : `${listening}/${entry.forwards.length}`) : null),
+      switchMode('ports', ports, () => feed.view(entry, 'ports'), warning ? h('small', { className: 'ss-warn' }, '!') :
+        listening && h('i', { className: 'ss-dot', 'aria-label': t('listening') })),
       shell && button(icon('close', 14), () => job.run('working', async signal => {
         await feed.act('shellClose', { terminalId, generation, shellId }, signal); feed.view(entry, 'activity'); feed.refresh()
       }), 'ss-icon ss-danger', !!job.busy, t('closeShell'))),
@@ -302,7 +307,7 @@ function ConsoleTab({ t, entry, state, feed, theme, onDisconnect, zoom, closePan
     ports ? h('div', { className: 'ss-portView' }, h(ForwardPanel, { key: tabKey, t, entry, feed })) :
       shell ? h(Shell, { key: shellId, session: state.session, t, entry, theme, displayError: job.setError }) :
       h('div', { className: 'ss-logArea' + (usable ? ' ss-withCommand' : '') },
-        h(Activity, { session: state.session, t, id: terminalId, displayError: job.setError }),
+        h(Activity, { session: state.session, t, locale: t('activity'), id: terminalId, displayError: job.setError }),
         usable && h(CommandBox, { t, entry, feed, job })),
     h('div', { className: 'ss-statusLine' }, h('span', { title: terminalId }, terminalId),
       h('span', null, t(entry.route || 'direct')), h('span', null, t('generation', { n: generation }))))

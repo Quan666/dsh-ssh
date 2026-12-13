@@ -55,8 +55,9 @@ function SplitHandle({ t, board, update }) {
 
 function TerminalPicker({ t, state, a, manage, pick }) {
   const view = useLibraryView(state, true)
+  const needle = view.q.trim().toLowerCase()
   const others = state.terminals.filter(e => !state.board.slots.includes(e.terminalId) &&
-    [terminalName(e), e.target, e.terminalId].join(' ').toLowerCase().includes(view.q.trim().toLowerCase()))
+    (!needle || [terminalName(e), e.target, e.terminalId].join(' ').toLowerCase().includes(needle)))
   return h('div', { className: 'ss-picker ss-popover' },
     bar(title(t('newTerminal')), row(ib('menu', t('manage'), manage, a.busy),
       button(withIcon('plus', t('new')), () => a.show('new'), 'ss-small ss-plain', a.busy))),
@@ -151,7 +152,7 @@ function TerminalWorkspace({ t, theme, state, feed, manage, Portal, requested })
       entry ? h(ConsoleTab, { key: terminalKey(entry), t, entry, state, feed, theme, onDisconnect: () => disconnect(entry), zoom, closePane }) :
         closed ? h(Fragment, null,
           bar(hint(`${terminalName(closed)} · ${t('disconnected')}`), ib('close', t('close'), () => feed.patch({ closed: null }))),
-          h(Activity, { t, session: state.session, id: closed.terminalId, displayError: job.setError })) :
+          h(Activity, { t, locale: t('activity'), session: state.session, id: closed.terminalId, displayError: job.setError })) :
           h(Fragment, null, split && h('div', { className: 'ss-blankBar' }, closePane),
             opening?.slots === board.slots ? h('div', { className: 'ss-noMatch' }, icon('ssh', 24), code(opening.target)) :
               h(TerminalPicker, { t, state, a, manage, pick })))

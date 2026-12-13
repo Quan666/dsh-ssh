@@ -77,8 +77,36 @@
 .ss .ss-gridPort {grid-template-columns:1fr 86px}
 .ss .ss-card {border-inline-start:2px solid var(--ss-accent); padding:4px 10px}
 .ss .ss-alert {color:var(--ss-bad); font-size:12px; padding:6px 9px; border-radius:6px; background:color-mix(in srgb,var(--ss-bad) 7%,transparent); overflow-wrap:anywhere}
+.ss .ss-alert>span {flex:1 1 0; min-width:0}
 .ss .ss-progress {display:flex; align-items:center; gap:8px; flex:1; min-height:25px}
-.ss progress {flex:1; max-width:132px; accent-color:var(--ss-accent); height:5px}
+.ss .ss-progress>i {flex:none; width:13px; height:13px; border:2px solid var(--ss-edge2); border-top-color:var(--ss-focus);
+  border-inline-end-color:var(--ss-focus); border-radius:50%; animation:ss-progress-spin .85s linear infinite}
+@keyframes ss-progress-spin {to {transform:rotate(1turn)}}
+.ss .ss-connectionStatus {position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center; gap:10px; padding:9px 10px 11px; background:var(--ss-tint); border-radius:10px;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ss-ok) 16%,transparent); overflow:hidden}
+.ss .ss-connectionGlyph {width:32px; height:32px; border-radius:9px; display:grid; place-items:center;
+  background:var(--ss-active); color:var(--ss-ink)}
+.ss .ss-connectionText {display:grid; gap:1px; line-height:1.35}
+.ss .ss-connectionText strong {white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; text-align:start}
+.ss .ss-connectionText small {font-size:11.5px; color:var(--ss-ink)}
+.ss .ss-cancelConnect {gap:3px; border-color:var(--ss-edge2); background:var(--ss-paper); color:var(--ss-text);
+  min-height:27px; padding:0 8px 0 6px; border-radius:7px; font-size:12px; font-weight:500}
+.ss .ss-cancelConnect:hover:not(:disabled) {border-color:var(--ss-focus); background:var(--ss-paper)}
+.ss .ss-connectionTrack {position:absolute; inset:auto 0 0; height:3px; overflow:hidden;
+  background:color-mix(in srgb,var(--ss-ok) 14%,transparent)}
+.ss .ss-connectionTrack::after {content:''; display:block; width:44%; height:100%; border-radius:3px;
+  background:linear-gradient(90deg,transparent,var(--ss-focus) 45%,var(--ss-ok) 70%,transparent);
+  animation:ss-connection-slide 1.55s ease-in-out infinite}
+@keyframes ss-connection-slide {from {transform:translateX(-100%)} to {transform:translateX(230%)}}
+@media (prefers-reduced-motion:reduce) {
+  .ss .ss-progress>i,.ss .ss-connectionTrack::after {animation:none}
+  .ss .ss-connectionTrack::after {width:100%; background:repeating-linear-gradient(120deg,var(--ss-focus) 0 6px,transparent 6px 10px)}
+}
+@media (forced-colors:active) {
+  .ss .ss-connectionStatus {outline:1px solid CanvasText; outline-offset:-1px}
+  .ss .ss-connectionTrack::after {background:Highlight; forced-color-adjust:none}
+}
 .ss .ss-search {display:flex; align-items:center; position:relative; flex:1; color:var(--ss-muted)}
 .ss .ss-search>svg {position:absolute; inset-inline-start:10px; pointer-events:none}
 .ss .ss-search .ss-control {padding-inline:31px 8px; min-height:30px; font-size:12px}
@@ -186,8 +214,13 @@
 .ss.ss-dialog {position:fixed; inset:0; margin:auto; max-width:none; max-height:calc(100dvh - 56px); width:min(455px,calc(100vw - 24px)); border:1px solid var(--ss-edge); border-radius:14px; background:var(--ss-paper); padding:16px 18px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain; box-shadow:0 16px 64px color-mix(in srgb,var(--ss-ink) 12%,transparent),0 4px 18px color-mix(in srgb,var(--ss-text) 8%,transparent)}
 .ss-dialog[open] {display:flex; flex-direction:column; gap:12px}
 .ss-dialog[open]>* {flex-shrink:0}
+.ss.ss-dialog:has(>.ss-profileEditor) {width:min(500px,calc(100vw - 24px)); scroll-padding-block:12px 64px}
+.ss .ss-profileEditor .ss-submitTools {position:sticky; bottom:-1px; z-index:1; padding:10px 0 1px; background:var(--ss-paper)}
+.ss .ss-profileEditor fieldset {min-inline-size:0}
 .ss-dialog[open]>.ss-row:first-child svg:not(button svg) {color:var(--ss-ink)}
-.ss-dialog::backdrop {background:color-mix(in srgb,var(--ss-bg) 36%,transparent); backdrop-filter:blur(2px)}
+/* A live terminal behind the dialog should not force a full-window blur
+   for every input, caret blink or line of output. Keep the same theme veil. */
+.ss-dialog::backdrop {background:color-mix(in srgb,var(--ss-bg) 36%,transparent); backdrop-filter:none}
 .ss.ss-dialog.ss-popover {inset:auto; margin:0; width:min(380px,calc(100vw - 20px)); max-height:min(490px,calc(100dvh - 45px)); padding:11px 13px; gap:8px; border-radius:12px}
 .ss-popover h2 {font-size:14px}
 .ss-popover::backdrop {background:transparent; backdrop-filter:none}

@@ -603,7 +603,7 @@ class Client extends EventEmitter {
               }
               break;
             case 'direct-tcpip':
-              if ((data.destIP === '127.0.0.1' || data.destIP === '::1')
+              if (['127.0.0.1', '0.0.0.0', '::1'].includes(data.destIP)
                   && data.srcIP === '127.0.0.1' && info.packetSize > 0
                   && data.destPort > 0 && data.destPort <= 65535
                   && listenerCount(this, 'tcpip') && reserveChannel()) {

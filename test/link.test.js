@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
+import { createHash } from 'node:crypto'
+import ssh2 from '../vendor/index.cjs'
 import { Link } from '../lib/link.js'
 import { fixture } from './fixture.js'
 
@@ -179,6 +181,81 @@ test('an unresponsive PTY request times out in 10 seconds without dropping the S
     await link.close('idle')
     assert.equal(ends, 1)
   } finally { await link.close() }
+})
+
+test('RSA host probes accept SHA-2 or legacy SHA-1 by default with the same SHA-256 pin and no authentication', { timeout: 15000 }, async t => {
+  const pair = ssh2.utils.generateKeyPairSync('rsa', { bits: 2048 })
+  const pin = 'SHA256:' + createHash('sha256').update(ssh2.utils.parseKey(pair.public).getPublicSSH()).digest('base64').slice(0, -1)
+  for (const signature of ['ssh-rsa', 'rsa-sha2-256', 'rsa-sha2-512']) {
+    let attempts = 0
+    const server = new ssh2.Server({ hostKeys: [pair.private], algorithms: { serverHostKey: [signature] } }, client => {
+      client.on('error', noop)
+      client.on('authentication', ctx => { attempts++; ctx.reject() })
+    })
+    const link = new Link(noop)
+    try {
+      server.listen(0, '127.0.0.1')
+      await once(server, 'listening', { signal: t.signal })
+      const probe = link.open({ host: '127.0.0.1', port: server.address().port, username: 'tester' }, undefined, undefined, t.signal)
+      assert.equal(await probe, pin)
+      assert.equal(attempts, 0)
+    } finally {
+      await link.close()
+      await new Promise(resolve => server.close(resolve))
+    }
+  }
+})
+
+test('default host policy prefers SHA-2 even when the server offers ssh-rsa first', { timeout: 15000 }, async t => {
+  const f = await fixture(t, 0, 'ed25519', undefined, ['ssh-rsa', 'rsa-sha2-256', 'rsa-sha2-512'])
+  const link = new Link(noop)
+  try {
+    await link.open(f.profile, f.pin, { password: f.password }, t.signal)
+    assert.deepEqual(f.hostSignatures, ['rsa-sha2-512'])
+    assert.deepEqual(f.attempts, ['password'])
+  } finally { await link.close() }
+})
+
+test('ssh-rsa host support still enforces pins before login and only signs RSA user authentication with SHA-2', { timeout: 15000 }, async t => {
+  const f = await fixture(t, 0, 'rsa', undefined, ['ssh-rsa'])
+  async function open(pin) {
+    const link = new Link(noop)
+    try { return await link.open(f.profile, pin, pin ? f.secret : undefined, t.signal) }
+    finally { await link.close() }
+  }
+  assert.equal(await open(null), f.pin)
+  await assert.rejects(open('SHA256:' + 'x'.repeat(43)), { code: 'changed' })
+  assert.deepEqual(f.attempts, [])
+  assert.equal(await open(f.pin), true)
+  assert.equal(f.hostSignatures.at(-1), 'ssh-rsa')
+  assert.equal(f.signatures.length, 1)
+  assert.ok(['sha256', 'sha512'].includes(f.signatures[0]))
+})
+
+test('host compatibility does not enable SHA-1 key exchange, CBC or SHA-1 MACs; report only fixed mismatch codes', { timeout: 15000 }, async t => {
+  const key = ssh2.utils.generateKeyPairSync('ed25519')
+  for (const [algorithms, code] of [
+    [{ kex: ['diffie-hellman-group14-sha1'] }, 'kexMismatch'],
+    [{ cipher: ['aes128-cbc'] }, 'cipherMismatch'],
+    [{ cipher: ['aes128-ctr'], hmac: ['hmac-sha1'] }, 'macMismatch'],
+  ]) {
+    let attempted = false
+    const server = new ssh2.Server({ hostKeys: [key.private], algorithms }, client => {
+      client.on('error', noop)
+      client.on('authentication', ctx => { attempted = true; ctx.reject() })
+    })
+    const link = new Link(noop)
+    try {
+      server.listen(0, '127.0.0.1')
+      await once(server, 'listening', { signal: t.signal })
+      await assert.rejects(link.open({ host: '127.0.0.1', port: server.address().port, username: 'tester' },
+        undefined, undefined, t.signal), { code, message: code })
+      assert.equal(attempted, false)
+    } finally {
+      await link.close()
+      await new Promise(resolve => server.close(resolve))
+    }
+  }
 })
 
 for (const algo of ['rsa', 'ecdsa']) {

@@ -3,6 +3,7 @@
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ss-text) 21%,transparent)}
 .ss .ss-tagBadges,.ss .ss-tagBadge,.ss .ss-tagMarks,.ss .ss-choiceCaption {display:inline-flex; align-items:center; gap:5px; min-width:0}
 .ss .ss-tagMarks {flex:none; gap:0; padding-inline-start:1px}
+.ss .ss-tagMarks.ss-tagDot {margin-inline-start:1px; padding:0}
 .ss .ss-tagMarks .ss-tagDot+.ss-tagDot {margin-inline-start:-2px; outline:1px solid var(--ss-bg)}
 .ss .ss-choiceCaption {gap:8px; vertical-align:middle}
 .ss .ss-choiceButton .ss-choiceCaption {display:inline-flex}
@@ -44,7 +45,16 @@
 
 /* One compact picker for the full profile and the row shortcut. */
 .ss.ss-dialog.ss-tagDialog {width:min(398px,calc(100vw - 24px)); padding:14px; gap:10px; max-height:min(530px,calc(100dvh - 24px))}
-.ss .ss-tagEditor {display:flex; flex-direction:column; gap:7px; container:ss-tags / inline-size}
+.ss .ss-tagEditor,.ss .ss-tagPicker {display:flex; flex-direction:column; gap:7px; container:ss-tags / inline-size}
+.ss .ss-tagPicker[popover] {inset:auto; margin:0; height:auto; padding:10px; border:1px solid var(--ss-edge2); border-radius:11px;
+  background:var(--ss-paper); color:var(--ss-text); pointer-events:auto; overflow:auto; overscroll-behavior:contain;
+  scrollbar-width:thin; box-shadow:0 6px 24px color-mix(in srgb,var(--ss-text) 14%,transparent)}
+.ss .ss-tagPicker:popover-open {position:fixed}
+.ss .ss-tagPicker::backdrop {background:transparent; pointer-events:none}
+.ss .ss-tagPicker>:not(.ss-tagOptions) {flex-shrink:0}
+.ss .ss-tagPicker .ss-tagOptions {min-height:28px}
+.ss .ss-tagAdd {gap:4px; color:var(--ss-ink); border-style:dashed}
+.ss .ss-tagAdd:is(:hover,[aria-expanded=true]):not(:disabled) {border-color:var(--ss-focus); background:var(--ss-tint)}
 .ss .ss-tagHead,.ss .ss-tagLine,.ss .ss-tagChips,.ss .ss-tagOptions,.ss .ss-tagChip,.ss .ss-tagPalette,.ss .ss-tagCustom {display:flex; align-items:center; gap:6px}
 .ss .ss-tagHead {justify-content:space-between; font-weight:520; font-size:12px; line-height:18px}
 .ss .ss-tagHead small {font-size:11px; font-weight:400; font-variant-numeric:tabular-nums}

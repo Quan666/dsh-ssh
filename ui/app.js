@@ -1,19 +1,20 @@
 function Shortcut({ t, sessionId, useDocumentPortal, pool, manage, openBoard }) {
   const Portal = useDocumentPortal()
-  const [state, feed] = useFeed(pool, sessionId)
+  const [state, feed] = useFeed(pool, sessionId, 'library')
   const [open, setOpen] = useState(false)
   const gate = useLibrary(state, feed, open)
-  const view = useLibraryView(state, true)
+  const view = useLibraryView(state, true, open && !gate)
   const anchor = useRef(null)
   const close = () => { setOpen(false); view.clear() }
   const launch = () => { close(); openBoard(sessionId) }
   const a = useActions({ t, state, feed, onConnected: launch, onSaved: view.reveal })
   const { terminals, profiles, folders, error } = state
   const current = terminals.find(x => x.focused) || terminals[0]
-  const connected = terminals.filter(e => [terminalName(e), e.target, e.terminalId].join(' ').toLowerCase().includes(view.q.trim().toLowerCase()))
+  const needle = view.q.trim().toLowerCase()
+  const connected = open && needle ? terminals.filter(e => [terminalName(e), e.target, e.terminalId].join(' ').toLowerCase().includes(needle)) : terminals
   const locked = !state.loading && !state.unlocked && !state.canResume && state.configured
   const tooltip = [t('quick'), error ? t('uncertain') : current ? `${terminalName(current)} · ${current.target} · ${current.terminalId} · ${t(current.state)}` : locked ? t('locked') : ''].filter(Boolean).join(' · ')
-  const contents = gate ? h(Master, { t, state, feed, gate }) : h(Fragment, null,
+  const contents = !open || (a.dialog && !gate) ? null : gate ? h(Master, { t, state, feed, gate }) : h(Fragment, null,
     profiles.length + folders.length > 0 && h(Fragment, null, searchBox(t, view.q, view.setQ, true),
       h(Connections, { t, a, terminals: connected }), bar(view.tabs(t, a.busy), view.collapse(t)),
       h('div', { className: 'ss-quickList' }, h(ProfileList, { t, state, a, controls: view, compact: true }))),

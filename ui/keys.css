@@ -17,6 +17,17 @@
 .ss .ss-keyList {max-height:min(47dvh,410px); border-top:1px solid var(--ss-edge)}
 .ss .ss-keyRow {padding:9px 0; border-bottom:1px solid var(--ss-edge)}
 .ss .ss-keyLine,.ss .ss-keyLinks li {display:flex; align-items:center; gap:6px}
+.ss .ss-boundKey {padding:6px 8px; border:1px solid var(--ss-edge2); border-radius:7px; background:var(--ss-bg)}
+.ss .ss-boundKey strong {overflow-wrap:anywhere}
+.ss .ss-profileEditor .ss-field>.ss-row>label,.ss .ss-keyLogin .ss-field>label {font-size:12px; font-weight:520}
+.ss .ss-passwordBox {position:relative; display:flex; align-items:center}
+.ss .ss-passwordBox>.ss-control {padding-inline-end:38px}
+.ss .ss-passwordBox>.ss-control::-ms-reveal {display:none}
+.ss .ss-passwordBox>.ss-control[title]::placeholder {letter-spacing:2px; color:var(--ss-text); opacity:.85}
+.ss textarea.ss-keyText {resize:vertical; min-height:78px; max-height:35dvh; overflow-wrap:anywhere; white-space:pre-wrap}
+.ss .ss-passwordBox>.ss-eye {position:absolute; inset-inline-end:3px; height:26px; min-height:26px; padding:0}
+.ss .ss-eye[aria-pressed=true] {color:var(--ss-ink); background:var(--ss-active)}
+.ss .ss-eye[aria-busy=true] {cursor:progress}
 .ss .ss-keyLine>svg {color:var(--ss-ink); margin-inline:3px}
 .ss .ss-keyMeta {display:flex; flex-direction:column; flex:1; gap:1px}
 .ss .ss-keyCount {font-variant-numeric:tabular-nums; margin-inline-end:3px}

@@ -19,6 +19,7 @@ const result = [
   read('tag-model.js').replace(/^export (function|const) /gm, '$1 '),
   read('tree.js').replace(/^export function /gm, 'function '),
   read('workbench.js').replace(/^export function /gm, 'function '),
+  read('feed-model.js').replace(/^export (function|const) /gm, '$1 '),
   ...['words', 'common', 'choices', 'tags', 'keys', 'organize', 'port-words', 'network', 'profiles', 'terminal', 'sidebar', 'app'].map(n => read(n + '.js')),
   'return plugin', '}})', '',
 ].join('\n')

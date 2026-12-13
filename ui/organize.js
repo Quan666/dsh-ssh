@@ -1,10 +1,15 @@
 function SshSettings({ t, state, busy, save, openDataDir }) {
   const [seconds, setSeconds] = useState(state.timeoutSec ?? DEFAULT_TIMEOUT_SEC)
-  return h('form', { className: 'ss-stack', onSubmit(e) { e.preventDefault(); save(Number(seconds)) } },
+  const [autoReconnect, setAutoReconnect] = useState(state.autoReconnect !== false)
+  const help = React.useId()
+  return h('form', { className: 'ss-stack', onSubmit(e) { e.preventDefault(); save({ timeoutSec: Number(seconds), autoReconnect }) } },
     field(t('timeout'), input({ type: 'number', min: 1, max: 300, step: 1, required: true, inputMode: 'numeric',
       disabled: busy, value: seconds, 'data-first': '', onChange: e => setSeconds(e.currentTarget.value) })),
     hint(t('timeoutHint')),
-    bar(button(t('resetTimeout'), () => setSeconds(DEFAULT_TIMEOUT_SEC), 'ss-text', busy), submit(t('save'), busy)),
+    checkbox(t('autoReconnect'), { checked: autoReconnect, disabled: busy, 'aria-describedby': help,
+      onChange: e => setAutoReconnect(e.currentTarget.checked) }),
+    h('p', { id: help, className: 'ss-hint' }, t('reconnectHint')),
+    bar(button(t('resetTimeout'), () => { setSeconds(DEFAULT_TIMEOUT_SEC); setAutoReconnect(true) }, 'ss-text', busy), submit(t('save'), busy)),
     h('div', { className: 'ss-settings' },
       button(withIcon('folderOpen', t('openDataDir')), openDataDir, 'ss-small ss-ghost ss-accent', busy)))
 }
@@ -31,6 +36,9 @@ function OrganizeProfile({ t, state, busy, source, folder, copy, save }) {
   const [to, setTo] = useState(folder)
   const [editedName, setEditedName] = useState(null)
   const [login, setLogin] = useState(false)
+  const destinations = React.useMemo(() => ['', ...state.folders], [state.folders])
+  const unfiled = t('ungrouped')
+  const folderLabel = React.useCallback(key => key || unfiled, [unfiled])
   const name = editedName ?? profileCopyName(state.profiles, source, to, t('copySuffix'))
   const current = referencedProfile(state.profiles, source) && (!to || state.folders.includes(to))
   return h('form', { className: 'ss-stack', onSubmit(e) {
@@ -41,7 +49,7 @@ function OrganizeProfile({ t, state, busy, source, folder, copy, save }) {
   row(icon('server'), title(source.name), code(endpoint(source))),
   copy && field(t('name'), input({ value: name, maxLength: 64, required: true, 'data-first': '', disabled: busy,
     onChange: e => setEditedName(e.currentTarget.value) })),
-  h('fieldset', { disabled: busy }, field(t('destination'), select(['', ...state.folders], key => key || t('ungrouped'), to, setTo))),
+  h('fieldset', { disabled: busy }, field(t('destination'), select(destinations, folderLabel, to, setTo))),
   copy && (source.saved || source.network?.proxyAuth) && checkbox(t('copyLogin'), { checked: login,
     disabled: busy, onChange: e => setLogin(e.currentTarget.checked) }),
   copy && hint(t('copyHint')),

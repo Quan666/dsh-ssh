@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { TAG_LIMIT } from '../lib/protocol.js'
 import { profile } from '../lib/validation.js'
 import { libraryTree } from '../ui/tree.js'
-import { ssTagPresets, ssNextColor, ssKnownTags, ssTagOptions, ssEditedTags, ssSaveCandidate,
-  ssTagError, ssTagCursor, ssTagStep } from '../ui/tag-model.js'
+import { ssTagPresets, ssNextColor, ssKnownTags, tagCatalog, ssTagOptions, ssEditedTags, ssSaveCandidate,
+  ssTagError, ssTagCursor, ssTagStep, ssTagPlacement } from '../ui/tag-model.js'
 
 const tag = (name, color = '#157673') => ({ name, color })
 const item = (lastUsed, ...tags) => ({ name: 'example', host: 'host.example', username: 'tester', port: 22,
@@ -50,6 +50,52 @@ test('keyboard matching, wraparound and empty results stay inside the suggestion
   assert.equal(ssTagStep(3, 2, 'ArrowDown'), 0)
   assert.equal(ssTagStep(3, 0, 'ArrowUp'), 2)
   assert.equal(ssTagStep(3, -1, 'ArrowDown'), 0)
+})
+
+test('picker pins to its trigger and remains in the visual viewport when scrolling or opening a keyboard', () => {
+  const desktop = { width: 900, height: 720 }
+  const above = ssTagPlacement({ left: 210, top: 400, bottom: 426 }, desktop)
+  assert.deepEqual(above, { width: '350px', left: '210px', top: '394px', maxHeight: '386px', transform: 'translateY(-100%)' })
+  const below = ssTagPlacement({ left: 800, top: 48, bottom: 74 }, desktop)
+  assert.deepEqual(below, { width: '350px', left: '542px', top: '80px', maxHeight: '632px', transform: '' })
+  const phone = { width: 320, height: 220, offsetLeft: 16, offsetTop: 90 }
+  for (const top of [-100, 95, 182, 260, 400]) {
+    const box = ssTagPlacement({ left: 140, top, bottom: top + 26 }, phone)
+    assert.equal(box.left, '24px')
+    assert.equal(box.width, '304px')
+    const h = parseFloat(box.maxHeight), y = parseFloat(box.top) - (box.transform ? h : 0)
+    assert.ok(h >= 120 && y >= 98 && y + h <= 302)
+  }
+})
+
+test('tag preview stops after ten available entries without losing counts, colors or full search matches', () => {
+  const profiles = Array.from({ length: 200 }, (_, i) => item(0, ...Array.from({ length: 16 }, (_, j) => tag(`node${(i * 16 + j) * 313 % 3200}`))))
+  const known = tagCatalog(profiles)
+  assert.equal(tagCatalog(profiles), known)
+  const replaced = profiles.with(0, item(100, tag('New')))
+  assert.equal(tagCatalog(replaced).has('new'), true)
+  assert.equal(known.has('new'), false)
+  assert.equal(known.size, 3200)
+  assert.deepEqual([...known.keys()].slice(0, 12), Array.from({ length: 12 }, (_, i) => `node${i}`))
+  const used = [tag('NODE1'), tag('node10'), tag('unsaved')]
+  const all = ssTagOptions(known, used, '')
+  let visited = 0
+  const counted = { size: known.size, has: key => known.has(key), *[Symbol.iterator]() {
+    for (const entry of known) { visited++; yield entry }
+  } }
+  const preview = ssTagOptions(counted, used, '  ', true)
+  assert.equal(visited, 12)
+  assert.equal(preview.count, 3198)
+  assert.deepEqual(preview.options, all.options.slice(0, 10))
+  assert.equal(all.options.length, preview.count)
+  for (const q of ['node', 'node1', '23', 'NODE98', 'missing']) {
+    const matches = ssTagOptions(known, used, q, true)
+    const needle = q.toLowerCase()
+    const rank = key => key === needle ? 0 : key.startsWith(needle) ? 1 : 2
+    const expected = all.options.filter(x => x.key.includes(needle)).sort((a, b) => rank(a.key) - rank(b.key))
+    assert.deepEqual(matches.options, expected)
+    assert.equal(matches.count, expected.length)
+  }
 })
 
 test('pending edits preserve other colors and never alter the profile or reuse catalog', () => {

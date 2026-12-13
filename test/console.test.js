@@ -383,7 +383,8 @@ test('online edits keep the command, PTY and listeners intact; new connections u
   f.drop()
   const restored = await waitFor(s, terminalId, e => e?.generation === 2)
   await checkEcho(restored.forwards[0].bound)
-  assert.equal((await waitFor(s, other, e => e?.state === 'offline')).attempt, 0)
+  // Even a legacy client sending reconnect:false cannot override the global policy.
+  assert.equal((await waitFor(s, other, e => e?.generation === 2)).state, 'online')
   assert.deepEqual(f.commands, ['in-progress'])
   publicOnly(tab, edited, restored, s.service.links.get(terminalId).profile)
 })
@@ -630,6 +631,88 @@ test('one persistent default timeout applies to manual and AI commands, explicit
   assert.equal((await s.ui('unlock', { master })).timeoutSec, 88)
   const first = await setup(t, { create: false, options: { device: mockDevice() } })
   assert.equal((await first.ui('settings', { expectedProtection: 'none', version: null, timeoutSec: 12 })).timeoutSec, 12)
+})
+
+test('global recovery is on by default, saves atomically, cancels retries and preserves manual reconnect', timeout, async t => {
+  const s = await setup(t, { options: { retries: [30000] } })
+  const f = await fixture(t)
+  const p = await s.prepare(f)
+  const a = await s.connect(p), b = await s.connect(p)
+  const view = await s.ui('list')
+  assert.equal(view.autoReconnect, true)
+  const options = { version: view.catalogVersion, timeoutSec: 41, autoReconnect: false }
+  for (const autoReconnect of [null, 'false', 0, []]) {
+    await assert.rejects(s.ui('settings', { ...options, autoReconnect }), { code: 'invalid' })
+  }
+  await assert.rejects(s.invoke({ action: 'settings', timeoutSec: 41, autoReconnect: false }), /invalid/)
+  f.drop()
+  for (const id of [a, b]) await waitFor(s, id, e => e?.state === 'waiting')
+  s.store.beforeCommit = () => { throw Error('write failed') }
+  await assert.rejects(s.ui('settings', options), { code: 'vaultStorage' })
+  assert.equal((await s.ui('list')).autoReconnect, true)
+  assert.ok((await s.ui('status')).terminals.every(e => e.state === 'waiting'))
+  s.store.beforeCommit = undefined
+  const off = await s.ui('settings', options)
+  assert.equal(off.autoReconnect, false)
+  assert.equal(off.timeoutSec, 41)
+  assert.ok(off.terminals.every(e => e.state === 'offline' && e.retryAt === null))
+  await assert.rejects(s.ui('settings', { ...options, autoReconnect: true }), { code: 'stale' })
+  await s.invoke({ action: 'settings', timeoutSec: 64 })
+  assert.equal((await s.ui('list')).autoReconnect, false)
+  await s.ui('reconnect', { terminalId: a, generation: 1 })
+  f.drop()
+  assert.equal((await waitFor(s, a, e => e?.state === 'offline')).attempt, 0)
+  await s.ui('lock')
+  assert.ok(!('autoReconnect' in await s.ui('list')))
+  const restored = await s.ui('unlock', { master })
+  assert.equal(restored.autoReconnect, false)
+  assert.equal(restored.timeoutSec, 64)
+  const id = await s.connect(p)
+  f.drop()
+  assert.equal((await waitFor(s, id, e => e?.state === 'offline')).attempt, 0)
+  await s.ui('reconnect', { terminalId: id, generation: 1 })
+  const current = await s.ui('list')
+  const on = await s.ui('settings', { ...options, version: current.catalogVersion, autoReconnect: true })
+  assert.equal(on.terminals[0].state, 'online')
+  s.service.retries = [15]
+  f.drop()
+  await waitFor(s, id, e => e?.state === 'online' && e.generation === 3)
+  assert.deepEqual(f.commands, [])
+  sealed(s.store)
+})
+
+test('a committed global opt-out aborts a queued automatic login before authentication', timeout, async t => {
+  const s = await setup(t, { options: { retries: [10, 20] } })
+  const f = await fixture(t)
+  const id = await s.connect(await s.prepare(f))
+  const { catalogVersion: version } = await s.ui('list')
+  const entered = Promise.withResolvers(), gate = Promise.withResolvers()
+  s.store.beforeCommit = () => { entered.resolve(); return gate.promise }
+  const change = s.ui('settings', { version, timeoutSec: 44, autoReconnect: false })
+  await entered.promise
+  try {
+    f.drop()
+    await waitFor(s, id, e => e?.state === 'reconnecting')
+  } finally { gate.resolve() }
+  await change
+  const tab = await waitFor(s, id, e => e?.state === 'offline')
+  assert.equal(tab.retryAt, null)
+  assert.equal(tab.generation, 1)
+  assert.deepEqual(f.attempts, ['password'])
+})
+
+test('first settings save persists recovery; importing a backup does not change the local preference', timeout, async t => {
+  const s = await setup(t, { create: false, options: { device: mockDevice() } })
+  const first = await s.ui('settings', { expectedProtection: 'none', version: null, timeoutSec: 12, autoReconnect: false })
+  assert.equal(first.autoReconnect, false)
+  const source = await setup(t)
+  await source.save(basic)
+  const { backup } = await source.ui('export')
+  const imported = await s.ui('import', { backup, master })
+  assert.equal(imported.autoReconnect, false)
+  assert.equal(imported.timeoutSec, 12)
+  await s.ui('lock')
+  assert.equal((await s.ui('unlockDevice')).autoReconnect, false)
 })
 
 test('no tool path can authorize connections, read secrets or bypass approval; storage failures preserve the last commit', timeout, async t => {
@@ -1652,6 +1735,56 @@ test('encrypted backup merges by id, never overwrites saved data or imports trus
   sealed(s.store)
 })
 
+test('password visibility: exact unlocked profile only, never a key, proxy, tool action or catalog field', timeout, async t => {
+  const s = await setup(t)
+  const profile = { ...basic, auth: 'password' }
+  const p = await s.save(profile, { mode: 'replace', secret: { password: 'test-only: login' },
+    network: { proxy: { type: 'https', host: 'proxy.example', port: 443, username: 'tester', password: 'test-only: proxy' } } })
+  const empty = await s.save(profile)
+  const other = await s.save(basic)
+  const view = await s.ui('list')
+  const payload = { ...ref(p), expectedProtection: 'master', version: view.catalogVersion }
+  const reveal = (diff, context) => s.ui('revealPassword', { ...payload, ...diff }, context)
+  const writes = s.store.commits.length
+  assert.equal(await reveal(), 'test-only: login')
+  assert.equal(s.store.commits.length, writes)
+  for (const item of [empty, other]) await assert.rejects(reveal(ref(item)), { code: 'needSecret' })
+  await assert.rejects(reveal({ revision: randomUUID() }), { code: 'stale' })
+  await assert.rejects(reveal({ expectedProtection: undefined }), { code: 'vaultMode' })
+  await assert.rejects(reveal({ expectedProtection: 'device' }), { code: 'vaultMode' })
+  await assert.rejects(reveal({ version: undefined }), { code: 'stale' })
+  await assert.rejects(reveal({ proxy: true }), { code: 'invalid' })
+  await assert.rejects(reveal({}, { scope: { ...s.scope, peer: randomUUID() } }), { code: 'vaultLocked' })
+  await assert.rejects(reveal({}, { signal: AbortSignal.abort() }), { code: 'cancelled' })
+  await assert.rejects(s.invoke({ action: 'revealPassword', ...ref(p) }), /invalid/)
+  publicOnly(view, await s.ui('status'), await s.invoke({ action: 'list' }), s.requests)
+  const rotated = await s.ui('change', { master, next: otherMaster })
+  assert.notEqual(rotated.catalogVersion, payload.version)
+  await assert.rejects(reveal(), { code: 'stale' })
+  payload.version = rotated.catalogVersion
+  assert.equal(await reveal(), 'test-only: login')
+  await s.save({ ...profile, ...ref(p) }, { mode: 'replace', secret: { password: 'test-only: rotated' } })
+  await assert.rejects(reveal(), { code: 'stale' })
+  await s.ui('lock')
+  await assert.rejects(reveal(), { code: 'vaultLocked' })
+  await s.ui('unlock', { master: otherMaster })
+  await assert.rejects(reveal(), { code: 'stale' })
+  sealed(s.store)
+})
+
+test('locking during a pending saved-password read blocks the late result', timeout, async t => {
+  const s = await setup(t)
+  const p = await s.save({ ...basic, auth: 'password' }, { mode: 'replace', secret: { password: 'test-only' } })
+  const version = (await s.ui('list')).catalogVersion
+  const gate = Promise.withResolvers(), reached = Promise.withResolvers()
+  const check = s.service.vault.assertCurrent.bind(s.service.vault)
+  s.service.vault.assertCurrent = async () => { await check(); reached.resolve(); await gate.promise }
+  const read = s.ui('revealPassword', { ...ref(p), expectedProtection: 'master', version })
+  await reached.promise
+  try { await s.ui('lock') } finally { gate.resolve() }
+  await assert.rejects(read, { code: 'vaultLocked' })
+})
+
 test('HTTP: owner-only, same-origin, strict JSON and size gates, sealed persistence, real SSH exec and journal', timeout, async t => {
   const s = await setup(t, { create: false })
   const f = await fixture(t)
@@ -1705,6 +1838,18 @@ test('HTTP: owner-only, same-origin, strict JSON and size gates, sealed persiste
   const library = await post('keySave', { name: 'example', secret: f.secret, rememberPassphrase: true, expectedProtection: 'master' })
   assert.ok(library.value.keys[0].hasPassphrase)
   const { value: { profiles: [p] } } = await post('save', { profile: f.profile, mode: 'replace', secret: { password: f.password } })
+  const reveal = { ...ref(p), expectedProtection: 'master', version: (await post('list')).value.catalogVersion }
+  const revealHeader = { 'x-local-ssh-reveal': '1' }
+  assert.equal((await post('revealPassword', reveal)).error, 'invalid')
+  assert.equal((await post('list', {}, { headers: revealHeader })).error, 'invalid')
+  assert.equal((await post('revealPassword', reveal, { headers: { ...revealHeader, origin: 'https://example.org' } })).error, 'forbidden')
+  who = { ...peer, interactions: 'none' }
+  assert.equal((await post('revealPassword', reveal, { headers: revealHeader })).error, 'forbidden')
+  who = peer
+  const visible = await fetch(origin + api.path, { method: 'POST', headers: { ...headers, ...revealHeader },
+    signal: t.signal, body: JSON.stringify({ session: s.scope.session, action: 'revealPassword', ...reveal }) })
+  assert.equal(visible.headers.get('cache-control'), 'no-store')
+  assert.deepEqual(await visible.json(), { value: f.password })
   const { value: proof } = await post('probe', ref(p))
   await post('trust', { ...ref(p), ...proof })
   const { value: { terminalId } } = await post('connect', { ...ref(p), pin: f.pin })
@@ -1853,6 +1998,57 @@ test('disconnect mid-AI-command: same tab, new generation, scoped notice and no 
   assert.equal(s.service.context(s.agent.session), '')
 })
 
+test('legacy RSA host signatures work by default through probe, trust, login and recovery', timeout, async t => {
+  const s = await setup(t, { options: { retries: [15] } })
+  const f = await fixture(t, 0, 'ed25519', undefined, ['ssh-rsa'])
+  const plain = await s.save(f.profile, { mode: 'replace', secret: { password: f.password } })
+  await assert.rejects(s.ui('probe', { ...ref(plain), allowLegacyRsaHostKey: true }), { code: 'invalid' })
+  const pinned = await s.trust(plain)
+  assert.equal(pinned.pin, f.pin)
+  assert.deepEqual(f.attempts, [])
+  await s.ui('lock')
+  const restored = byId(await s.ui('unlock', { master }), pinned.id)
+  assert.equal(restored.network, undefined)
+  const terminalId = await s.connect(restored)
+  assert.deepEqual(f.attempts, ['password'])
+  f.drop()
+  await waitFor(s, terminalId, e => e?.generation === 2 && e.state === 'online')
+  assert.deepEqual(f.attempts, ['password', 'password'])
+  assert.equal(f.hostSignatures.at(-1), 'ssh-rsa')
+  assert.deepEqual(f.commands, [])
+  sealed(s.store)
+})
+
+test('old RSA and reconnect flags are validated but retired on read, copy, import and edit', timeout, async t => {
+  const s = await setup(t)
+  const network = { proxy: { type: 'direct' }, allowLegacyRsaHostKey: true, reconnect: false }
+  const old = { version: 4, keys: [], folders: [], pins: {}, profiles: [{ ...basic, id: randomUUID(), revision: randomUUID(), network }] }
+  const upgraded = validateCatalog(old)
+  assert.equal(upgraded.autoReconnect, true)
+  assert.deepEqual(upgraded.profiles[0].network, { proxy: network.proxy, forwards: [] })
+  for (const flag of ['true', 1, null, {}, ['ssh-rsa']]) {
+    await assert.rejects(s.save(basic, { network: { ...network, allowLegacyRsaHostKey: flag } }), { code: 'invalid' })
+  }
+  await assert.rejects(s.invoke({ action: 'save', profile: basic, network }), /invalid/)
+  await assert.rejects(s.invoke({ action: 'save', profile: { ...basic, allowLegacyRsaHostKey: true } }), /invalid/)
+  const p = await s.save(basic, { network })
+  const renamed = await s.save({ ...basic, ...ref(p), name: 'legacy' })
+  assert.equal(renamed.network.allowLegacyRsaHostKey, undefined)
+  assert.equal(renamed.network.reconnect, undefined)
+  assert.equal(s.service.publicList().profiles[0].network, undefined)
+  const { backup } = await s.ui('export')
+  const other = await setup(t)
+  const imported = await other.ui('import', { backup, master })
+  assert.equal(imported.profiles[0].network.allowLegacyRsaHostKey, undefined)
+  const version = (await s.ui('list')).catalogVersion
+  const view = await s.ui('copy', { ...ref(renamed), to: '', version, name: 'new' })
+  assert.equal(byId(view, view.selected).network.allowLegacyRsaHostKey, undefined)
+  assert.equal(byId(view, p.id).network.allowLegacyRsaHostKey, undefined)
+  const moved = await s.save({ ...basic, ...ref(renamed), port: 2222 })
+  assert.equal(moved.network.allowLegacyRsaHostKey, undefined)
+  sealed(s.store)
+})
+
 test('manual reconnect with unsaved credential never reuses an older secret; host key changes block all retries', timeout, async t => {
   const s = await setup(t)
   const f = await fixture(t)
@@ -1911,7 +2107,7 @@ test('automatic and manual loopback forwarding: end-to-end TCP, pinned reconnect
   const f = await fixture(t)
   const remotePort = await f.echo()
   const rule = { localPort: 0, remoteHost: '127.0.0.1', remotePort }
-  const network = { reconnect: true, proxy: { type: 'direct' }, forwards: [{ ...rule, auto: true }, rule] }
+  const network = { reconnect: true, proxy: { type: 'direct' }, forwards: [rule, { ...rule, auto: false }] }
   const p = await s.trust(await s.save(f.profile, { mode: 'replace', secret: { password: f.password }, network }))
   const terminalId = await s.connect(p)
   const control = { terminalId, generation: 1 }
@@ -1922,7 +2118,10 @@ test('automatic and manual loopback forwarding: end-to-end TCP, pinned reconnect
   await checkEcho(manual.bound)
   await s.ui('forwardStart', { ...control, id: second.id })
   await s.ui('forwardStop', { ...control, id: first.id })
-  await assert.rejects(s.ui('forwardAdd', { ...control, rule: { ...rule, remoteHost: '0.0.0.0' } }), { code: 'badForward' })
+  await assert.rejects(s.ui('forwardAdd', { ...control, rule: { ...rule, remoteHost: '0.0.0.1' } }), { code: 'badForward' })
+  const wildcard = (await s.ui('forwardAdd', { ...control, rule: { ...rule, remoteHost: '0.0.0.0' } })).terminals[0].forwards.at(-1)
+  assert.equal(wildcard.remoteHost, '0.0.0.0')
+  await s.ui('forwardStop', { ...control, id: wildcard.id })
   await assert.rejects(s.invoke({ action: 'forwardAdd', ...control, rule }), /invalid/)
   const model = await s.invoke({ action: 'status' })
   assert.doesNotMatch(JSON.stringify(model), /localPort|forwards|remotePort|proxy/)

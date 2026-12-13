@@ -1,6 +1,29 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { libraryTree, profileCopyName, referencedProfile } from '../ui/tree.js'
+import { libraryTree, profileCopyName, referencedProfile, profilePasswordMode, editedForward, duplicateForwardPorts } from '../ui/tree.js'
+
+test('configured rules start by default, undo restores a manual rule and only repeated fixed ports conflict', () => {
+  const manual = { remoteHost: '127.0.0.1', localPort: 0, remotePort: 80, auto: false }
+  const edited = editedForward(manual, { ...manual, remotePort: '443' })
+  assert.equal(edited.auto, true)
+  const restored = editedForward(edited, { ...edited, remotePort: '80', localPort: '0' })
+  assert.equal(restored.auto, false)
+  assert.equal(manual.auto, false)
+  assert.equal(editedForward({ ...manual, auto: true }, { ...manual, localPort: '8080' }).auto, true)
+  const rules = [0, '0', '', '1024', 8080, 1024, '8080', '9000'].map(localPort => ({ localPort }))
+  assert.deepEqual([...duplicateForwardPorts(rules)], [1024, 8080])
+})
+
+test('one password input distinguishes retention, replacement, clearing and an explicit choice on retarget', () => {
+  assert.equal(profilePasswordMode(false, false, false, false), 'clear')
+  assert.equal(profilePasswordMode(true, false, false, false), 'keep')
+  assert.equal(profilePasswordMode(true, true, false, false), 'choose')
+  for (const saved of [true, false]) for (const changed of [true, false]) {
+    assert.equal(profilePasswordMode(saved, changed, false, true), 'replace')
+    assert.equal(profilePasswordMode(saved, changed, true, true), 'clear')
+    assert.equal(profilePasswordMode(saved, changed, true, false), 'clear')
+  }
+})
 
 const profile = (name, folder, tag, lastUsed = 0) => ({ name, folder, host: '::1', port: 2208, username: 'Test',
   tags: tag ? [{ name: tag, color: '#3165bb' }] : [], lastUsed })
@@ -39,6 +62,15 @@ test('tag search allows substrings, while the selector matches one tag exactly i
   assert.deepEqual(libraryTree(items, folders, 'recent', '', 'db').items, [items[0]])
   assert.equal(libraryTree(items, folders, 'ungrouped', '', 'db').count, 0)
   assert.equal(libraryTree(items, folders, 'all', '', 'missing').folders.length, 0)
+})
+
+test('numeric, multilingual and empty folders retain their original ordering on successive searches', () => {
+  const input = ['db100', 'DB2', 'db3', '备份11', '备份2', '测试', 'Café', 'Cafe\u0301', 'A-1']
+  const sorted = input.slice().sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+  for (const q of ['', 'Db', '备份', '']) {
+    const result = libraryTree([], input, 'all', q)
+    assert.deepEqual(result.folders.map(f => f.name), sorted.filter(name => name.toLowerCase().includes(q.toLowerCase())))
+  }
 })
 
 test('copies use a unique bounded name in the destination; stale clipboard IDs never select a different revision', () => {

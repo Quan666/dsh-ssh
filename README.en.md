@@ -31,7 +31,7 @@ Use DSH Desktop on this machine or sign in as the owner through a local loopback
 > [!IMPORTANT]
 > **Full access permits direct AI commands, including writes and deletions, on terminals you connect to this chat.** If you want to review each command, choose a chat mode that requests human approval before connecting. Use a least-privilege account.
 
-1. Open **SSH sessions → New profile** in the left sidebar. Enter a profile name, host, port and username. Choose password authentication or select an existing SSH key or a private key file. Click **Save**. Never enter secrets in chat.
+1. Open **SSH sessions → New profile** in the left sidebar. Enter a profile name, host, port and username. Choose password authentication, select a saved SSH key, type or paste a private key, or choose a file. Click **Save**. Never enter secrets in chat.
 2. Click **SSH** beside the composer and choose the saved profile. Verify the host fingerprint through a trusted console or administrator before accepting it.
 3. Find the terminal number in the right sidebar. Use **Interactive shell** yourself or ask the AI, replacing `#2` with the actual terminal number:
 
@@ -41,14 +41,17 @@ Use DSH Desktop on this machine or sign in as the owner through a local loopback
 
 | Task | Where to start |
 | --- | --- |
-| Share an SSH key | Select a private key file in **SSH keys** or the profile editor. An encrypted file requires its existing passphrase to unlock it. Remembering the passphrase is a separate choice. Reuse the key in other profiles. Server passwords stay per profile. |
+| Share an SSH key | Type or paste a private key or choose a file in **SSH keys** or the profile editor. Encrypted keys require their existing passphrase. Remembering the passphrase is a separate choice. Reuse the key in other profiles. Server passwords stay per profile. |
 | Find the encrypted data | Use **SSH settings → Open data folder** in Windows Explorer or macOS Finder. Use **Import / export** to migrate; do not share files from the data folder. |
 | Organize profiles | Drag a profile to a folder or **Unfiled**. Use the copy icon and **Paste profile** to duplicate it. Focus a row to use `Ctrl+C` / `Ctrl+V` (`⌘` on macOS). |
-| Tag a profile | Click the tags or **Add tag** next to the address. Pick existing tags, or type to search and create one. Click a selected tag to rename or recolor it. The filter shows tag colors. |
+| Tag a profile | Click **＋ Add tag** to open a compact picker. Search, select or create a tag. Click a selected tag to edit it, or × to remove it. |
 | Work on the same server twice | **Split right** or **Split down** opens a second connection to the current host. Sign in if the login cannot be reused. Use **＋** or a tab to switch hosts. |
 | Edit a command | Drag the top edge of the command box upward. Set the default timeout (60 seconds) under **SSH sessions → SSH settings**. Use **Interactive shell** to keep the working directory between commands. |
-| Forward a port | In **Ports → Forward a port**, map a service on remote loopback port `8080` to local port `18080`, then open `http://127.0.0.1:18080`. |
-| Connect through a proxy | **Network and recovery** supports system proxies, HTTP(S) CONNECT and SOCKS5. Reconnecting never replays commands or restores a shell. |
+| Forward a port | New rules saved in the profile start at the next connection. For temporary use, open **Ports → Forward a port** and map remote port `8080` to local port `18080`. |
+| Change a login | Type over the mask to replace the password, or click the eye to reveal and edit it. Clear the field and save to remove the password. For key authentication, use **Change key**. |
+| Connect through a proxy | Choose Direct, System or Manual in **Proxy**. Enter a full HTTP, HTTPS, SOCKS4 or SOCKS5 address. Enter proxy credentials separately. |
+| Manage automatic recovery | In **SSH settings**, below the default timeout. Enabled by default across profiles; only reusable saved credentials are used. Commands and shells are never replayed. |
+| Connect to an older device that only offers `ssh-rsa` | No checkbox needed. Modern host signatures are preferred, with `ssh-rsa` (RSA/SHA-1) last. Verify the host fingerprint as usual. |
 | Disconnect | Use the power button. Hiding the sidebar keeps the connection open. **Lock now** disconnects all SSH terminals and forwards across chats. |
 
 ## AI permissions

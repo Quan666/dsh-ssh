@@ -1083,10 +1083,10 @@ class Client extends EventEmitter {
   }
 
   forwardOut(srcIP, srcPort, dstIP, dstPort, cb) {
-    // Local policy: authenticated, loopback-to-loopback TCP only.
+    // Local policy: authenticated, loopback source and exact TCP destinations.
     if (!this._sock || !isWritable(this._sock) || !this._protocol._authenticated)
       throw new Error('Not authenticated');
-    if (srcIP !== '127.0.0.1' || (dstIP !== '127.0.0.1' && dstIP !== '::1')
+    if (srcIP !== '127.0.0.1' || !['127.0.0.1', '0.0.0.0', '::1'].includes(dstIP)
         || !Number.isInteger(srcPort) || srcPort < 1 || srcPort > 65535
         || !Number.isInteger(dstPort) || dstPort < 1 || dstPort > 65535
         || typeof cb !== 'function')

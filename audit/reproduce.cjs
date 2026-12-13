@@ -82,10 +82,10 @@ const patches = {
     [841, 842], [896, 902], [960, 971], [1048, 1057], [1083, 1110],
     [1209, 1243, '      reqExec(chan, cmd, opts, cb);'], [1249, 1304, localShell],
     [1310, 1397], [1399, 1400, [
-      '    // Local policy: authenticated, loopback-to-loopback TCP only.',
+      '    // Local policy: authenticated, loopback source and exact TCP destinations.',
       '    if (!this._sock || !isWritable(this._sock) || !this._protocol._authenticated)',
       "      throw new Error('Not authenticated');",
-      "    if (srcIP !== '127.0.0.1' || (dstIP !== '127.0.0.1' && dstIP !== '::1')",
+      "    if (srcIP !== '127.0.0.1' || !['127.0.0.1', '0.0.0.0', '::1'].includes(dstIP)",
       '        || !Number.isInteger(srcPort) || srcPort < 1 || srcPort > 65535',
       '        || !Number.isInteger(dstPort) || dstPort < 1 || dstPort > 65535',
       "        || typeof cb !== 'function')",
@@ -98,7 +98,7 @@ const patches = {
   ],
   'ssh2/lib/server.js': [
     [31, 32], [408], [609, 609, [
-      "              if ((data.destIP === '127.0.0.1' || data.destIP === '::1')",
+      "              if (['127.0.0.1', '0.0.0.0', '::1'].includes(data.destIP)",
       "                  && data.srcIP === '127.0.0.1' && info.packetSize > 0",
       '                  && data.destPort > 0 && data.destPort <= 65535',
       "                  && listenerCount(this, 'tcpip') && reserveChannel()) {",

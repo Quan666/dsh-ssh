@@ -5,6 +5,7 @@ import net from 'node:net'
 import test from 'node:test'
 import tls from 'node:tls'
 import { normalizeProxy, resolveProxy } from '../lib/proxy.js'
+import { parseProxyAddress } from '../ui/tree.js'
 import transport from '../lib/proxy-socket.cjs'
 import ssh2 from '../vendor/index.cjs'
 import { fixture } from './fixture.js'
@@ -58,7 +59,7 @@ test('manual settings: strict addresses, no injected socket/header options, no i
   assert.deepEqual(await resolveProxy(direct, target), direct)
   assert.equal((await resolveProxy({ ...config, ...auth }, target)).password, auth.password)
   for (const input of [null, {}, [], { type: 'direct', host: 'x' }, { type: 'system', ...auth },
-    { ...config, type: 'socks4' }, { ...config, host: 'proxy.example\r\nFoo: deny' }, { ...config, host: 'x\n' },
+    { ...config, type: 'socks4', ...auth }, { ...config, host: 'proxy.example\r\nFoo: deny' }, { ...config, host: 'x\n' },
     { ...config, host: 'user:pass@proxy' }, { ...config, host: '-option' }, { ...config, port: 0 },
     { ...config, host: 'http://foo' }, { ...config, port: '8090' }, { ...config, port: 65536 },
     { ...config, rejectUnauthorized: false }, { ...config, ...auth, username: 'a:b' },
@@ -169,6 +170,31 @@ async function readBanner(socket) {
     assert.equal(data.toString(), banner)
   } finally { socket.destroy() }
 }
+
+test('single proxy address round trips all four schemes without credentials or implicit downgrades', () => {
+  for (const type of ['http', 'https', 'socks4', 'socks5']) {
+    const result = parseProxyAddress(`${type}://127.0.0.1:7890`)
+    assert.deepEqual(normalizeProxy(result), { type, host: localhost, port: 7890 })
+  }
+  assert.deepEqual(parseProxyAddress('HTTPS://[::1]:443/'), { type: 'https', host: '::1', port: 443 })
+  for (const text of ['http://a:0', 'https://b:65536', 'socks5://a:b@host:99', 'ftp://host:10', 'http://host:80/path']) {
+    assert.equal(parseProxyAddress(text), null)
+  }
+})
+
+test('SOCKS4 and SOCKS4a preserve the SSH banner and delegate hostname resolution', limits, async t => {
+  for (const host of [localhost, target.host]) {
+    let request
+    const proxy = await listener(t, stream => stream.once('data', bytes => {
+      request = bytes
+      stream.write(Buffer.from([0, 90]))
+      setImmediate(() => stream.write(Buffer.concat([Buffer.alloc(6), Buffer.from(banner)])))
+    }))
+    await readBanner(await proxySocket({ type: 'socks4', ...proxy }, { host, port: 22 }))
+    const dest = host === localhost ? [127, 0, 0, 1, 0] : [0, 0, 0, 1, 0, ...Buffer.from(host), 0]
+    assert.deepEqual([...request], [4, 1, 0, 22, ...dest])
+  }
+})
 
 test('HTTP CONNECT: preserve fragmented headers and coalesced SSH banner; send only proxy credentials and target', limits, async t => {
   let seen
