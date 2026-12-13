@@ -4,15 +4,23 @@ function ProfileEditor({ t, feed, state, initial, folder, finish, job }) {
   const [form, setForm] = useState(() => initial ? editable(initial) : {
     host: '', port: 22, username: '', name: '', auth: 'password', folder, tags: [],
   })
-  const [mode, setMode] = useState(!initial ? 'replace' : initial.saved ? 'keep' : 'clear')
+  const keys = state.keys || []
+  const [choice, setChoice] = useState({ mode: !initial ? 'replace' : initial.saved ? 'keep' : 'clear' })
   const key = form.auth === 'key'
   const changed = initial && (initial.host !== form.host || initial.username !== form.username ||
     initial.port !== Number(form.port) || initial.auth !== form.auth)
   const canKeep = !changed && initial?.saved
-  const actual = !canKeep && ['passphrase', 'keep'].includes(mode) ? 'choose' : mode
-  const loginKey = JSON.stringify([form.host, form.port, form.username, form.auth, actual])
+  const actual = !canKeep && choice.mode === 'keep' ? 'choose' : choice.mode
+  const selected = actual === 'keep' && key ? boundKeyRef(initial) : choice.keyRef
+  const stale = selected && !keyByRef(keys, selected)
+  const disabled = job.busy || actual === 'choose' || stale
+  const loginKey = !initial && key ? 'new-key' : JSON.stringify([form.host, form.port, form.username, form.auth, actual])
   const set = (k, v) => {
-    if (initial?.saved && ['host', 'port', 'username', 'auth'].includes(k)) setMode('keep')
+    if (['host', 'port', 'username', 'auth'].includes(k)) {
+      if (initial?.saved) setChoice({ mode: 'keep' }) // becomes “choose” if the target differs
+      else if (k === 'auth') setChoice({ mode: v === 'key' && keys.length ? 'choose' : initial ? 'clear' : 'replace' })
+      else if (initial && choice.mode === 'useKey') setChoice({ mode: 'choose' })
+    }
     setForm(f => ({ ...f, [k]: v }))
   }
   const control = (name, extra = {}) => field(t(name), input({ value: form[name], required: true,
@@ -22,25 +30,28 @@ function ProfileEditor({ t, feed, state, initial, folder, finish, job }) {
     const el = e.currentTarget
     const connect = e.nativeEvent.submitter?.value === 'connect'
     job.run('working', async signal => {
-      if (actual === 'choose') fail('credentialBound')
+      if (stale) fail('stale')
+      if (actual === 'choose') fail(changed && initial.saved ? 'credentialBound' : 'keyChoose')
       const tags = tagDraft.current.read()
       const { elements: controls } = el
       const settings = networkPayload(network, controls)
-      let secret
-      if (actual === 'replace' && key) {
-        const f = controls.keyFile.files[0]
-        if (!f) fail('chooseKey')
-        if (f.size > 65536) fail('tooLarge')
-        secret = { privateKey: await f.text(), passphrase: controls.credential.value }
-      } else if (actual === 'replace') secret = { password: controls.credential.value }
-      else if (actual === 'passphrase') secret = { passphrase: controls.credential.value }
-      if (controls.credential) controls.credential.value = ''
-      const data = await feed.act('save', { profile: { ...form, tags, port: Number(form.port) }, mode: actual, secret, network: settings,
-        expectedProtection: state.protection }, signal)
+      const args = { profile: { ...form, tags, port: Number(form.port) }, mode: actual, network: settings,
+        expectedProtection: state.protection }
+      if (actual === 'useKey') args.keyRef = choice.keyRef
+      else if (actual === 'replace' && key) {
+        args.keyName = readKeyName(controls)
+        args.rememberPassphrase = controls.rememberPassphrase?.checked === true
+        args.secret = await readKeyFile(controls)
+      } else if (actual === 'replace') args.secret = { password: takeCredential(controls) }
+      if (signal.aborted) return
+      const data = await feed.act('save', args, signal)
       if (signal.aborted) return
       const saved = data.profiles.find(p => p.id === data.selected)
       if (!saved || (data.selectedRevision && data.selectedRevision !== saved.revision)) fail('stale')
-      await finish(saved, connect, signal)
+      // Reuse the verified password for this one explicit, already-pinned
+      // login. Never put it in a dialog, saved profile or pending trust state.
+      const once = connect && saved.pin && saved.needsPassphrase ? args.secret?.passphrase : undefined
+      await finish(saved, connect, signal, actual === 'replace' && key, once)
     })
   }
   return h('form', { onSubmit: save, autoComplete: 'off' }, h('fieldset', { className: 'ss-stack', disabled: !!job.busy },
@@ -51,49 +62,102 @@ function ProfileEditor({ t, feed, state, initial, folder, finish, job }) {
       control('port', { type: 'number', min: 1, max: 65535 })),
     h('div', { className: 'ss-grid2' }, control('username', { maxLength: 96 }),
       field(t('auth'), select(['password', 'key'], t, form.auth, val => set('auth', val)))),
-    field(t('secretMode'), select([...(canKeep ? ['keep'] : actual === 'choose' ? ['choose'] : []), 'replace', ...(canKeep && key ? ['passOnly'] : []), 'clearSecret'],
-      k => t(k === 'clearSecret' && !initial?.saved ? 'unsaved' : k === 'replace' && !initial?.saved ? key ? 'rememberKey' : 'remember' : k),
-      actual === 'passphrase' ? 'passOnly' : actual === 'clear' ? 'clearSecret' : actual,
-      val => setMode(({ passOnly: 'passphrase', clearSecret: 'clear' })[val] || val))),
+    key ? h(KeyPicker, { t, keys, original: canKeep ? initial : null, unlink: !!initial?.keyId, choice,
+      onChange: next => { job.setError(''); setChoice(next) } }) :
+      field(t('secretMode'), select([...(canKeep ? ['keep'] : actual === 'choose' ? ['choose'] : []), 'replace', 'clear'],
+        k => t(k === 'clear' ? initial?.saved ? 'clearSecret' : 'unsaved' : k === 'replace' && !initial?.saved ? 'remember' : k),
+        actual, mode => setChoice({ mode }))),
     changed && initial.saved && hint(t('bound'), 'ss-warn'),
-    actual === 'replace' && key && field(t('keyLabel'), input({ key: loginKey, type: 'file', name: 'keyFile', required: true })),
-    key && actual === 'replace' && hint(t('keyHint')),
-    ['replace', 'passphrase'].includes(actual) && field(t(key ? 'passphrase' : 'password'),
-      password({ key: loginKey, name: 'credential', required: !key, placeholder: key ? t('optional') : '' })),
+    stale && alertBox(t('stale')),
+    actual === 'replace' && (key ? h(KeyFileFields, { key: loginKey, t, job }) :
+      field(t('password'), password({ key: loginKey, name: 'credential', required: true }))),
     h(TagEditor, { t, tags: form.tags, onChange: tags => set('tags', tags), profiles: state.profiles, draftRef: tagDraft }),
     h(NetworkSettings, { t, net: network, set: setNetwork, original: initial?.network }),
-    h('div', { className: 'ss-row ss-submitTools' }, submit(t('save'), job.busy || actual === 'choose'),
-      state.session !== 'manager' && submit(t('saveAndConnect'), job.busy || actual === 'choose', 'connect'))))
+    h('div', { className: 'ss-row ss-submitTools' }, submit(t('save'), disabled),
+      state.session !== 'manager' && submit(t('saveAndConnect'), disabled, 'connect'))))
 }
 
-function Login({ t, profile: p, job, connect, reconnect = false, freshLogin = false }) {
+function Login({ t, profile: p, job, connect, keys = [], version, reconnect = false, freshLogin = false }) {
   const key = p.auth === 'key'
-  const [useSaved, setUseSaved] = useState(key && p.saved && !freshLogin)
+  const temporary = reconnect || freshLogin
+  const [choice, setChoice] = useState(() => ({
+    mode: key && p.saved && (!freshLogin || p.needsPassphrase) ? 'keep' : key && !temporary && keys.length ? 'choose' : 'replace' }))
+  const [link, setLink] = useState(false)
+  // Consent covers the profiles that used this key when the box was checked.
+  // A new catalog invalidates it without discarding the temporary login.
+  const [consent, setConsent] = useState(null)
+  const scopeChanged = consent !== null && consent !== version
+  const bound = choice.mode === 'keep'
+  const file = choice.mode === 'replace'
+  const ref = bound ? boundKeyRef(p) : choice.keyRef
+  const selected = keyByRef(keys, ref)
+  const stale = !temporary && ref && !selected
+  const savedPhrase = bound ? p.hasPassphrase : selected?.hasPassphrase
+  const needs = bound ? p.needsPassphrase || (temporary && savedPhrase) : selected?.encrypted && !savedPhrase
+  const prompt = needs || savedPhrase
+  const passwordRequired = !!needs || (consent != null && !scopeChanged)
+  const disabled = job.busy || stale || choice.mode === 'choose'
+  function choose(next) {
+    setChoice(next)
+    setLink(false)
+    setConsent(null)
+    job.setError('')
+  }
   function send(e) {
     e.preventDefault()
+    if (disabled) return
     const controls = e.currentTarget.elements
     job.run('connecting', async signal => {
-      const file = controls.keyFile?.files[0]
-      if (key && !useSaved && !file) fail('chooseKey')
-      if (file?.size > 65536) fail('tooLarge')
-      const value = controls.credential.value
-      controls.credential.value = ''
-      const payload = { remember: controls.remember?.checked === true }
-      if (useSaved) payload.passphrase = value
-      else payload.secret = key ? { privateKey: await file.text(), passphrase: value } : { password: value }
-      await connect(p, payload, signal)
+      const payload = {}
+      const remember = !temporary && controls.remember?.checked === true
+      const rememberPassphrase = !temporary && controls.rememberPassphrase?.checked === true
+      if (!key) {
+        payload.secret = { password: takeCredential(controls) }
+        if (remember) payload.remember = true
+      } else if (file) {
+        if (remember) Object.assign(payload, { remember, rememberPassphrase, keyName: readKeyName(controls) })
+        payload.secret = await readKeyFile(controls)
+      } else {
+        if (prompt) {
+          const passphrase = takeCredential(controls)
+          if (!passphrase && passwordRequired) fail('keyEnterPhrase')
+          if (passphrase) payload.passphrase = passphrase
+        }
+        // Explicitly choose the bound unencrypted key for a manual retry.
+        if (temporary && bound && !prompt) payload.passphrase = ''
+        if (!temporary) {
+          if (!bound || rememberPassphrase) payload.keyRef = ref
+          if (remember || rememberPassphrase) Object.assign(payload, { remember: true, rememberPassphrase })
+          if (rememberPassphrase) {
+            if (scopeChanged || consent == null) fail('keyConfirmRequired')
+            payload.version = consent
+          }
+        }
+      }
+      if (!signal.aborted) await connect(p, payload, signal)
     })
   }
-  return h('form', { className: 'ss-stack', onSubmit: send, autoComplete: 'off' },
+  return h('form', { className: 'ss-keyLogin', onSubmit: send, autoComplete: 'off' },
+    h('fieldset', { className: 'ss-stack', disabled: !!job.busy },
     row(icon('server'), title(p.name), code(endpoint(p))),
     h('details', { className: 'ss-settings' }, h('summary', null, t('pin')), code(p.pin)),
-    key && p.saved && checkbox(t('storedKey'), { checked: useSaved, onChange: e => setUseSaved(e.target.checked) }),
-    key && !useSaved && field(t('keyLabel'), input({ type: 'file', name: 'keyFile', required: true })),
-    key && !useSaved && hint(t('keyHint')),
-    field(t(key ? 'passphrase' : 'password'), password({ key: String(useSaved), name: 'credential', 'data-first': '', required: !key, placeholder: key ? t('optional') : '' })),
-    !reconnect && !freshLogin && checkbox(t(key ? useSaved ? 'rememberPhrase' : 'rememberKey' : 'remember'),
-      { key: String(useSaved), name: 'remember', defaultChecked: false }),
-    submit(t('connect'), job.busy))
+    key && (p.saved || (!temporary && (keys.length > 0 || !file))) && h(KeyPicker, { t, choice, original: p.saved ? p : null,
+      keys: temporary ? [] : keys, onChange: choose, login: true }),
+    stale && alertBox(t('stale')),
+    !key ? h(Fragment, null,
+      field(t('password'), password({ name: 'credential', 'data-first': '', required: true })),
+      !temporary && checkbox(t('remember'), { name: 'remember', defaultChecked: false })) :
+      file ? h(KeyFileFields, { t, job, login: true, temporary }) :
+      !stale && choice.mode !== 'choose' && h(Fragment, { key: ref ? `${ref.id}:${ref.revision}` : 'bound' },
+        prompt && field(t('passphrase'), password({ name: 'credential', autoComplete: 'off', 'data-first': '', required: passwordRequired,
+          placeholder: t(passwordRequired ? 'keyEnterPhrase' : 'keyRetryPhrase') })),
+        !temporary && !bound && checkbox(t('keyRememberLink'), { name: 'remember', checked: link,
+          onChange: e => { setLink(e.currentTarget.checked); setConsent(null) } }),
+        !temporary && prompt && ref && (bound || link) && checkbox(t('keyRememberShared'), { name: 'rememberPassphrase',
+          checked: consent != null && !scopeChanged, disabled: version == null,
+          onChange: e => { setConsent(e.currentTarget.checked ? version : null); job.setError('') } }),
+        scopeChanged && h('p', { role: 'status', className: 'ss-hint ss-warn' }, t('keyScopeChanged'))),
+    submit(t('connect'), disabled)))
 }
 
 function Backup({ t, feed, job, notice, protection }) {
@@ -134,15 +198,15 @@ function Backup({ t, feed, job, notice, protection }) {
       try { backup = JSON.parse(await file.text()) } catch { fail('vaultFormat') }
       const master = form.elements.master.value
       form.elements.master.value = ''
-      const { imported, skipped } = await feed.act('import', { backup, master, expectedProtection: protection }, signal)
+      const { imported, skipped, importedKeys = 0 } = await feed.act('import', { backup, master, expectedProtection: protection }, signal)
       form.reset()
-      notice(`${t('imported')} ${imported} · ${t('skipped')} ${skipped}`)
+      notice(`${t('imported')} ${imported} · ${t('skipped')} ${skipped} · ${t('keyImported')} ${importedKeys}`)
     })
   }
   return stack(protection !== 'none' && row(
     button(t('export'), () => setRestore(false), restoreMode ? 'ss-ghost' : 'ss-selected', !!job.busy),
     button(t('import'), () => setRestore(true), restoreMode ? 'ss-selected' : 'ss-ghost', !!job.busy)),
-    !restoreMode ? h(Fragment, null, portable && h(Fragment, null, hint(t('portable')),
+    !restoreMode ? h(Fragment, null, hint(t('keyBackupHint')), portable && h(Fragment, null, hint(t('portable')),
       field(t('portablePass'), password({ ref: passwordRef, maxLength: 1024 })),
       field(t('confirmBackup'), password({ ref: confirmRef, maxLength: 1024 }))),
     row(button(withIcon('transfer', t('download')), () => job.run('working', signal => saveBackup(signal, false)), 'ss-primary', !!job.busy),
@@ -165,6 +229,7 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
     const value = await feed.act(action, args, signal)
     if (!signal.aborted) success(value)
   })
+  const openDataDir = () => handle('openDataDir', {}, () => setNotice(t('dataDirOpened')))
   async function connect(p, args, signal, origin = feed.get().board, freshLogin = false) {
     if (state.session === 'manager') fail('missingAgent')
     if (!p.pin) {
@@ -172,7 +237,9 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
       if (!signal.aborted) show('verifyTitle', p, { proof, origin, freshLogin })
       return
     }
-    if ((!p.saved || freshLogin) && !args.secret && args.passphrase === undefined) return show('connect', p, { origin, freshLogin })
+    if ((!p.saved || p.needsPassphrase || freshLogin) && !args.secret && !args.keyRef && args.passphrase === undefined) {
+      return show('connect', p, { origin, freshLogin })
+    }
     try {
       const data = await feed.act('connect', { ...refOf(p), pin: p.pin, ...args, expectedProtection: state.protection === 'none' ? 'device' : state.protection }, signal)
       if (signal.aborted) return
@@ -182,7 +249,6 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
     } catch (e) {
       if (!signal.aborted && ['badKey', 'authFailed', 'needSecret'].includes(errCode(e))) {
         show('connect', p, { origin, freshLogin })
-        if (p.auth === 'key' && p.saved && !p.hasPassphrase && args.passphrase === undefined && !args.secret && errCode(e) === 'badKey') return
       }
       throw e
     }
@@ -210,12 +276,13 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
   function renderDialog(organization) {
     if (!dialog || !canBrowse(state)) return null
     const { type, p, proof, folder = '' } = dialog
+    const keyDialog = ['sshKeys', 'keyNew', 'keyEdit', 'keyRemove'].includes(type)
     let panel
     if (type === 'new' || type === 'editTitle') {
-      panel = h(ProfileEditor, { t, initial: p, state, folder, job, feed, async finish(saved, launch, signal) {
+      panel = h(ProfileEditor, { t, initial: p, state, folder, job, feed, async finish(saved, launch, signal, importedFile, once) {
         dismiss(); onSaved?.(saved)
-        if (launch) await connect(saved, {}, signal, dialog.origin)
-        else setNotice(t('updated'))
+        if (launch) await connect(saved, once ? { passphrase: once } : {}, signal, dialog.origin)
+        else setNotice(importedFile && saved.keyName ? `${t('updated')} · ${t('sshKeys')}: ${saved.keyName}` : t('updated'))
       } })
     } else if (type === 'tgEdit') panel = h(QuickTags, { t, profile: p, profiles: state.profiles, busy: !!job.busy,
       save: draft => job.run('working', async signal => {
@@ -225,21 +292,26 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
         if (!signal.aborted) { dismiss(); setNotice(t('updated')) }
       }) })
     else if (type === 'connect') panel = h(Login, { key: p.revision + p.pin + state.protection, t, profile: p, job,
+      keys: state.keys || [], version: state.catalogVersion,
       freshLogin: dialog.freshLogin, connect: (item, args, signal) => connect(item, args, signal, dialog.origin, dialog.freshLogin) })
     else if (type === 'pasteProfile' || type === 'moveProfile') panel = h(OrganizeProfile, {
       t, state, busy: !!job.busy, source: p, folder, copy: type === 'pasteProfile',
       save: args => organize(type === 'pasteProfile' ? 'copy' : 'move', { ...args, version: dialog.version }) })
-    else if (type === 'settings') panel = h(SshSettings, { t, state, busy: !!job.busy, save: timeoutSec =>
+    else if (type === 'settings') panel = h(SshSettings, { t, state, busy: !!job.busy, openDataDir, save: timeoutSec =>
       handle('settings', { timeoutSec, expectedProtection: state.protection, version: dialog.version }, () => {
         dismiss(); setNotice(t('updated'))
       }) })
-    else if (type === 'details') {
+    else if (keyDialog) {
+      panel = h(KeyManager, { t, state, feed, job, dialog, show, setNotice, openDataDir })
+    } else if (type === 'details') {
       const active = state.terminals.some(e => e.profileId === p.id)
+      const linked = keyByRef(state.keys || [], boundKeyRef(p))
       const meta = (label, text) => bar(hint(t(label)), code(text))
       panel = stack(row(icon('server'), title(p.name)), code(endpoint(p)),
         row(button(withIcon('tag', t('tgEdit')), () => show('tgEdit', p), 'ss-small ss-ghost ss-accent', !!job.busy),
           ...p.tags.map(tag => h(TagBadges, { t, key: tag.name, tags: [tag] }))),
         meta('folder', p.folder || t('ungrouped')), meta('auth', t(p.auth) + ' · ' + t(p.saved ? 'saved' : 'unsaved')),
+        p.keyName && h(Fragment, null, meta('sshKeys', linked ? keyCaption(t, linked) : p.keyName), hint(t('keyIndependent'))),
         meta('proxy', t(p.network?.proxy.type || 'direct')), meta('forward', String(p.network?.forwards.length || 0)),
         p.pin && stack(bar(hint(t('pin')), button(t('forget'), () => show('forgetTitle', p), 'ss-text', active || !!job.busy)), code(p.pin)),
         organization && row(button(withIcon('copy', t('copyProfile')), () => organization.copy(p), 'ss-small', !!job.busy),
@@ -277,6 +349,7 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
     } }, field(t('folderPath'), input({ name: 'path', required: true, maxLength: 240, 'data-first': '',
       defaultValue: type === 'addFolder' && folder ? folder + '/' : folder, placeholder: t('folderHint') })), submit(t('save'), job.busy))
     return h(Modal, { t, key: type + ':' + state.protection, label: t(type), close: dismiss, busy: job.busy,
+      ...(keyDialog ? { glyph: 'key' } : {}),
       ...(type === 'tgEdit' ? { anchor: dialog.anchor, glyph: 'tag' } : {}) }, message, panel)
   }
   return { show, pick, start, lock, organize, dialog, dismiss, message, renderDialog, busy: !!job.busy }
@@ -295,7 +368,7 @@ function ProfileList({ t, state, a, compact, controls, organization }) {
     const active = links.length > 0
     const online = links.some(e => e.state === 'online')
     const proxy = p.network?.proxy.type || 'direct'
-    const auth = `${t(p.auth)} · ${t(p.saved ? 'saved' : 'unsaved')}`
+    const auth = [t(p.auth), p.keyName, t(p.needsPassphrase ? 'keyNeedsPhrase' : p.saved ? 'saved' : 'unsaved')].filter(Boolean).join(' · ')
     const address = endpoint(p)
     const status = [...new Set(links.map(e => t(e.state)))].join(' / ')
     const note = [p.name, address, status, p.tags?.map(tag => tag.name).join(', '), p.folder, auth, t(proxy)].filter(Boolean).join(' · ')
@@ -432,13 +505,16 @@ function Manager({ t, session, pool, Portal, goChat, openBoard }) {
   } }, h('style', null, css),
     h('div', { className: 'ss-shell' },
       h('header', { className: 'ss-pageHead' },
-        h('div', { className: 'ss-hgroup' }, ib('back', t('back'), goChat), heading(t('title'))),
+        h('div', { className: 'ss-hgroup' }, ib('back', t('back'), goChat), heading(t('title')),
+          !gate && h('button', { type: 'button', className: 'ss-btn ss-keyLaunch', 'aria-haspopup': 'dialog',
+            onClick: () => a.show('sshKeys'), disabled: a.busy }, withIcon('key', t('sshKeys')))),
         !gate && h('div', { className: 'ss-tools' }, ib('settings', t('settings'), () => a.show('settings'), a.busy),
           ib('transfer', t('backup'), backup, a.busy),
           ib('shield', t('protect'), () => a.show('protect'), a.busy),
           state.unlocked && ib('lock', t('lock'), a.lock, a.busy),
           !empty && h(Fragment, null, h('span', { className: 'ss-divider' }), folderButton(), newButton()))),
-      gate ? h('section', { className: 'ss-locked' }, icon('lock', 23), h(Master, { t, state, feed, gate })) :
+      gate ? h('section', { className: 'ss-locked' }, icon('lock', 23), h(Master, { t, state, feed, gate }),
+        compatibleHost(state) && gate !== 'working' && !state.elsewhere && h(LockedDataFolder, { t, feed })) :
         h('section', { className: 'ss-listPane' },
           state.cleanupWarning && alertBox(t('cleanupWarning')), state.migrationWarning && alertBox(t('migrationWarning')),
           !a.dialog && a.message,

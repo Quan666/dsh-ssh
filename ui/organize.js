@@ -1,10 +1,30 @@
-function SshSettings({ t, state, busy, save }) {
+function SshSettings({ t, state, busy, save, openDataDir }) {
   const [seconds, setSeconds] = useState(state.timeoutSec ?? DEFAULT_TIMEOUT_SEC)
   return h('form', { className: 'ss-stack', onSubmit(e) { e.preventDefault(); save(Number(seconds)) } },
     field(t('timeout'), input({ type: 'number', min: 1, max: 300, step: 1, required: true, inputMode: 'numeric',
       disabled: busy, value: seconds, 'data-first': '', onChange: e => setSeconds(e.currentTarget.value) })),
     hint(t('timeoutHint')),
-    bar(button(t('resetTimeout'), () => setSeconds(DEFAULT_TIMEOUT_SEC), 'ss-text', busy), submit(t('save'), busy)))
+    bar(button(t('resetTimeout'), () => setSeconds(DEFAULT_TIMEOUT_SEC), 'ss-text', busy), submit(t('save'), busy)),
+    h('div', { className: 'ss-settings' },
+      button(withIcon('folderOpen', t('openDataDir')), openDataDir, 'ss-small ss-ghost ss-accent', busy)))
+}
+
+// Keep the folder available when the storage document is unavailable or the
+// vault is locked. Never reuse a notice containing a previously visible name.
+function LockedDataFolder({ t, feed }) {
+  const job = useJob()
+  const [opened, setOpened] = useState(false)
+  function open() {
+    setOpened(false)
+    job.run('working', async signal => {
+      await feed.act('openDataDir', {}, signal)
+      if (!signal.aborted) setOpened(true)
+    })
+  }
+  return h('div', { className: 'ss-stack ss-settings' },
+    button(withIcon('folderOpen', t('openDataDir')), open, 'ss-small ss-ghost ss-accent', !!job.busy),
+    job.busy && progress(t('working')), alertBox(job.error && t(job.error)),
+    opened && h('small', { role: 'status' }, t('dataDirOpened')))
 }
 
 function OrganizeProfile({ t, state, busy, source, folder, copy, save }) {

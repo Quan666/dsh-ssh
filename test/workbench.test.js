@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { terminalLayout, showTerminal, splitTerminal, splitLogin, profileMatchesTerminal, terminalLoginProfile, mergeTerminals, reconcileTerminals, terminalKey,
-  reconcileViews, clampSplit, sidebarOpener, placeConnected, commandBounds, commandHeight } from '../ui/workbench.js'
+  reconcileViews, clampSplit, sidebarOpener, placeConnected, commandBounds, commandHeight, handleDialogCancel } from '../ui/workbench.js'
 
 const entry = (terminalId, focused = false, generation = 1) => ({ terminalId, focused, generation, state: 'online', shellId: `pty-${terminalId}` })
 
@@ -144,6 +144,20 @@ test('shell and port views are isolated by connection generation, shell identity
   assert.deepEqual(reconcileViews(views, [{ ...a, shellId: 'new' }, b]), { 'B:1': 'ports' })
   assert.deepEqual(reconcileViews(views, [entry('A', true, 2), { ...b, state: 'reconnecting' }]), {})
   assert.deepEqual(reconcileViews(views, []), {})
+})
+
+test('file picker cancellation leaves the parent open; only an idle dialog handles its own Escape', () => {
+  const dialog = Symbol('dialog'), picker = Symbol('file input')
+  const actions = []
+  const cancel = (target, busy) => handleDialogCancel({ target, currentTarget: dialog,
+    preventDefault: () => actions.push('prevent') }, busy, () => actions.push('close'))
+  cancel(picker, false)
+  cancel(picker, true)
+  assert.deepEqual(actions, [])
+  cancel(dialog, true)
+  assert.deepEqual(actions, ['prevent'])
+  cancel(dialog, false)
+  assert.deepEqual(actions, ['prevent', 'prevent', 'close'])
 })
 
 test('sidebar navigation waits for its own session, reveals an existing tab and never takes over a different session', () => {

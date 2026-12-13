@@ -1,0 +1,39 @@
+/* Group the key library with the page title so it stays visible even before
+   creating the first profile, and keep its label on narrow layouts. */
+.ss .ss-pageHead>.ss-hgroup {flex:1 0 auto; max-width:100%; flex-wrap:wrap}
+.ss .ss-pageHead>.ss-tools {flex-wrap:wrap; margin-inline-start:auto}
+.ss .ss-keyLaunch {margin-inline-start:6px; color:var(--ss-ink); font-weight:540; border-color:var(--ss-edge2)}
+.ss .ss-keyLaunch:hover:not(:disabled) {border-color:var(--ss-focus)}
+@container (max-width:660px) {
+  .ss .ss-keyLaunch {margin-inline-start:auto; padding-inline:8px; font-size:12px}
+  .ss .ss-pageHead>.ss-tools {justify-content:flex-end}
+}
+
+.ss.ss-dialog:has(>.ss-keyManager) {width:min(506px,calc(100vw - 24px))}
+.ss .ss-keyManager {container:ss-keys / inline-size}
+.ss .ss-keyManager .ss-search {flex:auto}
+.ss .ss-keyManager .ss-noMatch {color:var(--ss-muted)}
+.ss .ss-keyList,.ss .ss-keyLinks {overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}
+.ss .ss-keyList {max-height:min(47dvh,410px); border-top:1px solid var(--ss-edge)}
+.ss .ss-keyRow {padding:9px 0; border-bottom:1px solid var(--ss-edge)}
+.ss .ss-keyLine,.ss .ss-keyLinks li {display:flex; align-items:center; gap:6px}
+.ss .ss-keyLine>svg {color:var(--ss-ink); margin-inline:3px}
+.ss .ss-keyMeta {display:flex; flex-direction:column; flex:1; gap:1px}
+.ss .ss-keyCount {font-variant-numeric:tabular-nums; margin-inline-end:3px}
+.ss .ss-keyLine>span:last-child {display:flex}
+.ss .ss-keyLine>span:last-child .ss-icon:hover:not(:disabled) {color:var(--ss-bad)}
+.ss .ss-keyLinks {max-height:min(24dvh,165px); border-inline-start:2px solid var(--ss-edge2); padding-inline-start:9px}
+.ss .ss-keyLinks li {gap:4px 7px; padding-block:3px; flex-wrap:wrap; color:var(--ss-muted); font-size:12px}
+.ss .ss-keyLinks li span {color:var(--ss-text); flex:1 1 110px}
+.ss .ss-keyLinks code {font-size:11.5px; overflow-wrap:anywhere}
+.ss .ss-keyRow .ss-keyLinks,.ss .ss-keyRow .ss-hint {margin:6px 4px 0 28px}
+.ss .ss-keyManager .ss-check,.ss .ss-keyLogin .ss-check {display:grid; grid-template-columns:14px 1fr; align-items:start}
+.ss .ss-keyManager .ss-check input,.ss .ss-keyLogin .ss-check input {margin-top:2px}
+.ss .ss-keyLogin .ss-check+.ss-check {margin-top:-3px}
+@container ss-keys (max-width:335px) {
+  .ss .ss-keyLine {display:grid; grid-template-columns:1fr auto auto; gap:3px}
+  .ss .ss-keyLine>svg {display:none}
+  .ss .ss-keyCount {grid-area:2 / 1 / 3 / -1; justify-self:start; padding:0}
+  .ss .ss-keyRow .ss-keyLinks,.ss .ss-keyRow .ss-hint {margin-inline:0}
+  .ss .ss-keyManager>.ss-row {gap:6px; align-items:stretch}
+}

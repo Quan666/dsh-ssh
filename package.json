@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-ssh",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Connect to SSH servers from DeepSeek Harness, use split terminals and run commands with your chat's permissions.",
   "repository": { "type": "git", "url": "git+https://github.com/Quan666/dsh-ssh.git" },
   "homepage": "https://github.com/Quan666/dsh-ssh#readme",

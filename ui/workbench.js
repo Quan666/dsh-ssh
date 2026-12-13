@@ -105,6 +105,14 @@ export function reconcileViews(views, terminals) {
   return next
 }
 
+// Cancelling a file picker (or reselecting the same file) bubbles a cancel
+// event from the input. Only the dialog's own cancel, e.g. Esc, dismisses it.
+export function handleDialogCancel(event, busy, close) {
+  if (event.target !== event.currentTarget) return
+  event.preventDefault()
+  if (!busy) close()
+}
+
 // Switching back from the manager may require a render before DSH adopts
 // the selected conversation's sidebar store. Never open in a different chat.
 export function sidebarOpener(sidebar, kind, frame = requestAnimationFrame, cancel = cancelAnimationFrame) {

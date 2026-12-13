@@ -5,13 +5,14 @@ import ssh2 from '../vendor/index.cjs'
 
 // In-memory credentials only. Commands are recorded as strings and answered
 // by this fixture; the PTY is a byte echo, not a shell or command interpreter.
-export async function fixture(t, port = 0, algorithm = 'ed25519') {
+export async function fixture(t, port = 0, algorithm = 'ed25519', acceptedIdentity) {
   const { utils, Server } = ssh2
   const hostKey = utils.generateKeyPairSync('ed25519')
   const passphrase = 'test-only: 密钥 123!'
   const bits = algorithm === 'rsa' ? 2048 : algorithm === 'ecdsa' ? 256 : undefined
-  const pair = utils.generateKeyPairSync(algorithm, { bits, passphrase, cipher: 'aes256-ctr', rounds: 2 })
-  const key = utils.parseKey(pair.public)
+  const pair = acceptedIdentity ? null : utils.generateKeyPairSync(algorithm, { bits, passphrase, cipher: 'aes256-ctr', rounds: 2 })
+  const secret = acceptedIdentity || { privateKey: pair.private, passphrase }
+  const key = acceptedIdentity ? utils.parseKey(secret.privateKey, secret.passphrase) : utils.parseKey(pair.public)
   const password = 'test-only: $pa ss 中文'
   const pin = 'SHA256:' + createHash('sha256').update(utils.parseKey(hostKey.public).getPublicSSH()).digest('base64').slice(0, -1)
   const clients = new Set()
@@ -138,6 +139,6 @@ export async function fixture(t, port = 0, algorithm = 'ed25519') {
   }
   t.after(close)
   const profile = { name: '本机测试', host: '127.0.0.1', port: server.address().port, username: 'tester', auth: 'password' }
-  return { profile, password, secret: { privateKey: pair.private, passphrase }, pin, attempts, commands, errors, signatures,
+  return { profile, password, secret, pin, attempts, commands, errors, signatures,
     pty, close, drop, echo, allowForward, forwarded }
 }

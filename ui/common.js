@@ -90,7 +90,7 @@ function createFeed(session) {
   let controller, retry, turn = 0
   let settling, wanted
   const drafts = new Map()
-  let value = { loading: true, terminals: [], profiles: [], folders: [], session,
+  let value = { loading: true, terminals: [], profiles: [], folders: [], keys: [], session,
     board: terminalLayout(), views: {}, closed: null, renderer: null }
   function patch(diff) {
     value = { ...value, ...diff }
@@ -101,10 +101,13 @@ function createFeed(session) {
     const active = data.terminals || []
     const reset = !data.unlocked
     const updated = { ...data, terminals: active, error: '', loading: false, views: reconcileViews(value.views, active) }
+    // Action-specific feedback belongs to the submitting dialog, not to the feed.
+    delete updated.selectedKey
+    delete updated.reusedKey
     for (const key of drafts.keys()) if (!active.some(e => e.state === 'online' && terminalKey(e) === key)) drafts.delete(key)
     if (reset) {
       wanted = undefined
-      Object.assign(updated, { profiles: [], folders: [], timeoutSec: DEFAULT_TIMEOUT_SEC, board: terminalLayout(), closed: null })
+      Object.assign(updated, { profiles: [], folders: [], keys: [], timeoutSec: DEFAULT_TIMEOUT_SEC, board: terminalLayout(), closed: null })
     }
     else {
       updated.board = reconcileTerminals(value.board, active)
@@ -149,7 +152,7 @@ function createFeed(session) {
     } catch (error) {
       if (generation !== turn || c.signal.aborted) return
       drafts.clear()
-      patch({ error: errCode(error), loading: false, profiles: [], folders: [], terminals: [], closed: null,
+      patch({ error: errCode(error), loading: false, profiles: [], folders: [], keys: [], terminals: [], closed: null,
         views: {}, board: terminalLayout(), unlocked: false })
       retry = setTimeout(refresh, 4000)
     }
@@ -282,7 +285,7 @@ function Modal({ t, label, close, children, anchor, busy, glyph = 'ssh' }) {
     modal.current?.querySelector('[data-first]')?.focus({ preventScroll: true })
   }, [label])
   return h('dialog', { ...guard, ref: modal, className: 'ss ss-dialog' + (anchor ? ' ss-popover' : '') + (glyph === 'tag' ? ' ss-tagDialog' : ''),
-    'aria-label': label, 'data-shortcut-modal': panelKey, onCancel(e) { e.preventDefault(); if (!busy) close() },
+    'aria-label': label, 'data-shortcut-modal': panelKey, onCancel: e => handleDialogCancel(e, busy, close),
     onMouseDown(e) {
       if (busy || e.target !== e.currentTarget) return
       const r = e.currentTarget.getBoundingClientRect()
