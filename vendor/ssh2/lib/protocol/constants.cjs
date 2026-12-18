@@ -7,15 +7,13 @@ const { CIPHER_INFO, MAC_INFO } = require('./crypto.cjs');
 const eddsaSupported = (() => {
   if (typeof crypto.sign === 'function'
       && typeof crypto.verify === 'function') {
-    const key =
-      '-----BEGIN PRIVATE KEY-----\r\nMC4CAQAwBQYDK2VwBCIEIHKj+sVa9WcD'
-      + '/q2DJUJaf43Kptc8xYuUQA4bOFj9vC8T\r\n-----END PRIVATE KEY-----';
     const data = Buffer.from('a');
     let sig;
     let verified;
     try {
-      sig = crypto.sign(null, data, key);
-      verified = crypto.verify(null, data, key, sig);
+      const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
+      sig = crypto.sign(null, data, privateKey);
+      verified = crypto.verify(null, data, publicKey, sig);
     } catch {}
     return (Buffer.isBuffer(sig) && sig.length === 64 && verified === true);
   }

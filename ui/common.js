@@ -96,6 +96,7 @@ async function rpc(session, action, data = {}, signal) {
   const headers = { 'content-type': 'application/json', 'x-local-ssh': '1' }
   if (action === 'import' || action === 'importProfiles') headers['x-local-ssh-import'] = '1'
   if (action === 'revealPassword') headers['x-local-ssh-reveal'] = '1'
+  if (action === 'viewPublicKey' || action === 'previewPublicKey') headers['x-local-ssh-public-key'] = '1'
   const response = await fetch(RPC_PATH, { method: 'POST', mode: 'same-origin', redirect: 'error',
     cache: 'no-store', headers, signal, body: JSON.stringify({ ...data, session, action }) })
   if ([401, 403].includes(response.status)) fail('forbidden')
@@ -224,7 +225,7 @@ function createFeed(session) {
         throw e
       }
       // Reveals are single-use UI responses, never input to a shared feed.
-      if (action !== 'revealPassword') acceptAction(data)
+      if (!['revealPassword', 'viewPublicKey', 'previewPublicKey'].includes(action)) acceptAction(data)
       return data
     },
   }

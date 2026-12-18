@@ -129,6 +129,16 @@ const patches = {
   ],
   'ssh2/lib/protocol/constants.js': [
     [5, 10, "const { CIPHER_INFO, MAC_INFO } = require('./crypto.js');"],
+    // Do not ship upstream's fixed test private key, even as a feature probe.
+    [15, 23, [
+      "    const data = Buffer.from('a');",
+      '    let sig;',
+      '    let verified;',
+      '    try {',
+      "      const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');",
+      '      sig = crypto.sign(null, data, privateKey);',
+      '      verified = crypto.verify(null, data, publicKey, sig);',
+    ].join('\n')],
     [93, 105], [146, 152, "const DEFAULT_COMPRESSION = ['none'];"],
   ],
   'ssh2/lib/protocol/Protocol.js': [

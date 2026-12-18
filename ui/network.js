@@ -243,5 +243,5 @@ function Reconnect({ t, entry, feed, state }) {
     entry.state === 'reconnecting' || job.busy ? progress(t('reconnecting')) : reason === 'changed' || !p ? null :
       reusable ? button(t('reconnect'), () => job.run('reconnecting', signal => connect(p, {}, signal))) :
         h('details', { className: 'ss-settings' }, h('summary', null, t('retryLogin')),
-          h(Login, { t, key: p.revision + p.pin, profile: p, connect, job, reconnect: true })))
+          h(KeyFeed.Provider, { value: feed }, h(Login, { t, key: p.revision + p.pin, profile: p, connect, job, reconnect: true }))))
 }

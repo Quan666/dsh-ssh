@@ -4,7 +4,8 @@
 const boundKeyRef = p => p?.keyId && p.keyRevision ? { id: p.keyId, revision: p.keyRevision } : null
 const keyByRef = (keys, ref) => ref && keys.find(k => k.id === ref.id && k.revision === ref.revision)
 const keyStatus = (t, item) => t(item.hasPassphrase ? 'keyHasPhrase' : item.encrypted ? 'keyNeedsPhrase' : 'keyNoPhrase')
-const keyCaption = (t, item) => `${item.name} · ${keyStatus(t, item)}`
+const keyCaption = (t, item) => `${keyTypeText(t, item)} · ${item.name} · ${keyStatus(t, item)}`
+const keyHeading = (t, item) => row(h('strong', { dir: 'auto' }, item.name), keyBadge(t, item))
 const keyNameUnsafe = /[\\/\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u
 function readKeyName(controls) {
   const name = controls.keyName.value.trim()
@@ -127,7 +128,7 @@ async function readKeyFile(controls, { suppliedPhrase = false, keepDraft = false
   if (file?.size > 65536) fail('tooLarge')
   const passphrase = controls.credential ? (keepDraft ? controls.credential.value : takeCredential(controls)) : ''
   let privateKey
-  try { privateKey = file ? await file.text() : controls.keyText.value.trim() } catch { fail('keyReadFailed') }
+  try { privateKey = privateKeyInput(file ? await privateKeyFileText(file) : controls.keyText.value) } catch { fail('keyReadFailed') }
   if (new TextEncoder().encode(privateKey).length > 65536) fail('tooLarge')
   const kind = keyFileKind(privateKey)
   if (kind === 'invalid') fail('badKeyFile')
@@ -139,24 +140,26 @@ async function readKeyFile(controls, { suppliedPhrase = false, keepDraft = false
 // never silently replace the key a user chose (even one with the same name).
 const keyToken = ref => `${ref.id}:${ref.revision}`
 const keyMarker = value => icon(value === 'replace' ? 'folderOpen' : value === 'clear' ? 'ssh' : 'key', 14)
-const KeyPicker = React.memo(function KeyPicker({ t, keys, choice, original, onChange, login = false, unlink = false, locale }) {
+const KeyPicker = React.memo(function KeyPicker({ t, keys, choice, original, onChange, login = false, temporary = false, unlink = false, locale }) {
   const { current, items, options } = React.useMemo(() => {
-    const current = keyByRef(keys, boundKeyRef(original))
+    const current = keyByRef(keys, boundKeyRef(original)) || (temporary && profileKeyInfo(original))
     const items = new Map(keys.filter(k => k !== current).map(k => [keyToken(k), k]))
     const options = [...(original ? ['keep'] : []), 'replace', ...items.keys(), ...(!login ? ['clear'] : [])]
     return { current, items, options }
-  }, [keys, original, login])
+  }, [keys, original, login, temporary])
   const selected = choice.mode === 'useKey' ? keyToken(choice.keyRef) : choice.mode
   const label = React.useCallback(value => {
     if (items.has(value)) return keyCaption(t, items.get(value))
-    if (value === 'keep') return current ? keyCaption(t, current) : original?.keyName || t('storedKey')
+    if (value === 'keep') return current ? keyCaption(t, current) : t('storedKey')
     if (value === 'replace') return t('keyImportFile')
     if (value === 'clear') return t(unlink ? 'keyUnlink' : 'unsaved')
     return t('keyChoose')
   }, [items, current, original, login, unlink, t, locale])
-  return h(Choice, { label: locale, keys: options, t: label, value: options.includes(selected) ? selected : 'choose',
+  const item = selected === 'keep' ? current : items.get(selected)
+  return h(Fragment, null, h(Choice, { label: locale, keys: options, t: label, value: options.includes(selected) ? selected : 'choose',
     leading: keyMarker,
-    onChange: value => onChange(items.has(value) ? { mode: 'useKey', keyRef: refOf(items.get(value)) } : { mode: value }) })
+    onChange: value => onChange(items.has(value) ? { mode: 'useKey', keyRef: refOf(items.get(value)) } : { mode: value }) }),
+    item && h(PublicKey, { t, item, key: keyToken(item), showType: !item.keyType, label: temporary ? t('keyDefault') : null }))
 })
 
 // A linked key is a concrete credential, not a menu of save operations. Keep
@@ -178,8 +181,9 @@ const ProfileKey = React.memo(function ProfileKey(props) {
   })
   if (current && !choosing) return h('div', { ref: root, className: 'ss-field' }, h('span', null, t('loginKey')),
     h('div', { className: 'ss-keyLine ss-boundKey' }, icon('key', 16),
-      h('div', { className: 'ss-keyMeta' }, h('strong', { dir: 'auto' }, current.name), h('small', null, keyStatus(t, current))),
-      button(t('switchKey'), () => changePicker(true), 'ss-small ss-ghost ss-accent', busy)))
+      h('div', { className: 'ss-keyMeta' }, keyHeading(t, current), h('small', null, keyStatus(t, current))),
+      button(t('switchKey'), () => changePicker(true), 'ss-small ss-ghost ss-accent', busy)),
+    h(PublicKey, { t, item: current, key: keyToken(current), busy }))
   return h('div', { ref: root, className: 'ss-field' },
     h(KeyPicker, { ...props, locale: t('loginKey'), onChange(next) { changePicker(false); onChange(next) } }),
     current && button(t('cancel'), () => changePicker(false), 'ss-text', busy))
@@ -191,6 +195,8 @@ function KeyFileFields({ t, job, replacing = false, login = false, temporary = f
   const [customName, setCustomName] = useState(null)
   const [remember, setRemember] = useState(!temporary)
   const [kind, setKind] = useState('')
+  const [info, setInfo] = useState(null)
+  const source = useRef(null)
   const [problem, setProblem] = useState('')
   function resetKey(control) {
     job.setError('')
@@ -199,18 +205,18 @@ function KeyFileFields({ t, job, replacing = false, login = false, temporary = f
     if (controls.credential) controls.credential.value = ''
     if (controls.confirmKey) controls.confirmKey.checked = false
     if (controls.rememberPassphrase) controls.rememberPassphrase.checked = false
-    setKind(''); setProblem('')
+    setKind(''); setProblem(''); setInfo(null)
     control.setCustomValidity('')
   }
   function typeKey(e) {
     const control = e.currentTarget
     resetKey(control)
-    const text = control.value.trim()
+    const text = privateKeyInput(control.value)
     const detected = keyFileKind(text)
-    const error = text.length > 65536 || new TextEncoder().encode(text).length > 65536 ? 'tooLarge' : detected === 'invalid' ? 'badKeyFile' : ''
-    control.setCustomValidity(text && error ? t(error) : '')
-    if (!error) setKind(detected)
-    else if (text && (error === 'tooLarge' || e.nativeEvent.inputType === 'insertFromPaste')) setProblem(error)
+    const error = control.value.length > 65536 || new TextEncoder().encode(text).length > 65536 ? 'tooLarge' : detected === 'invalid' ? 'badKeyFile' : ''
+    control.setCustomValidity(control.value && error ? t(error) : '')
+    if (!error) { setKind(detected); setInfo({ ...keyDisplayInfo(text), keyKind: detected }) }
+    else if (control.value && (error === 'tooLarge' || e.nativeEvent.inputType === 'insertFromPaste')) setProblem(error)
   }
   async function choose(e) {
     const control = e.currentTarget, file = control.files[0]
@@ -221,35 +227,42 @@ function KeyFileFields({ t, job, replacing = false, login = false, temporary = f
     if (!file) return
     control.setCustomValidity(t('keyReading'))
     setKind('reading')
-    let detected, error
+    let detected, error, details
     if (file.size > 65536) error = 'tooLarge'
     else {
-      try { detected = keyFileKind(await file.text()) } catch { error = 'keyReadFailed' }
+      try {
+        const text = privateKeyInput(await privateKeyFileText(file))
+        detected = keyFileKind(text)
+        details = { ...keyDisplayInfo(text), keyKind: detected }
+      } catch { error = 'keyReadFailed' }
       if (detected === 'invalid') error = 'badKeyFile'
     }
     if (!control.isConnected || control.files[0] !== file) return
     control.setCustomValidity(error ? t(error) : '')
     setProblem(error || '')
     setKind(error ? '' : detected)
+    if (!error) setInfo(details)
   }
   return h(Fragment, null,
     h('div', { className: 'ss-field' },
-      bar(h('span', null, t('keyMaterial')), row(...[true, false].map(text => h('button', { key: String(text), type: 'button',
+      bar(h('span', null, t(replacing ? 'keyNewMaterial' : 'keyMaterial')), row(...[true, false].map(text => h('button', { key: String(text), type: 'button',
         className: 'ss-btn ss-small ss-filter', 'aria-pressed': typing === text, onClick(e) {
           if (typing === text) return
           resetKey(e.currentTarget); setFilename(''); setTyping(text)
         } }, t(text ? 'keyTypeText' : 'keyFromFile'))))),
-      typing ? h('textarea', { className: 'ss-control ss-keyText', name: 'keyText', rows: 4, dir: 'ltr', required: true,
+      typing ? h('textarea', { ref: source, className: 'ss-control ss-keyText', name: 'keyText', rows: 4, dir: 'ltr', required: true,
         spellCheck: false, autoComplete: 'off', autoCapitalize: 'none', autoCorrect: 'off', 'aria-label': t('keyMaterial'),
         placeholder: t('keyTextHint'), 'data-first': !replacing ? '' : undefined, onInput: typeKey,
         onBlur: e => { if (e.target.value && !e.target.validity.valid) setProblem(problem || 'badKeyFile') } }) :
-        input({ type: 'file', name: 'keyFile', required: true, onChange: choose, 'aria-label': t('keyLabel'),
+        input({ ref: source, type: 'file', name: 'keyFile', required: true, onChange: choose, 'aria-label': t('keyLabel'),
           'aria-invalid': !!problem, 'data-first': !replacing ? '' : undefined })),
     problem ? alertBox(t(problem)) : kind === 'reading' ? progress(t('keyReading')) :
       kind === 'plain' ? h('small', { role: 'status' }, t('keyNoPhrase')) : !kind && hint(t('keyHint')),
+    info && h(PublicKey, { t, key: phraseChoice?.enabled ? 'xshell' : 'manual', item: info, showType: true, afterImport: !!phraseChoice?.enabled,
+      readDraft: !phraseChoice?.enabled && (() => readKeyFile(source.current.closest('fieldset').elements, { keepDraft: true })) }),
     login && !temporary && checkbox(t('keyRememberFile'), { name: 'remember', checked: remember,
       onChange: e => setRemember(e.currentTarget.checked) }),
-    !replacing && remember && field(t('keyName'), input({ name: 'keyName', value: customName ?? (filename || nameHint),
+    !replacing && remember && field(t('keyName'), input({ name: 'keyName', value: customName ?? (filename || nameHint || info?.keyType || ''),
       required: true, maxLength: 64, placeholder: t(typing ? 'keyName' : 'keyNameHint'), onChange: e => setCustomName(e.currentTarget.value) })),
     kind === 'encrypted' && h(Fragment, null,
       phraseChoice && checkbox(t('importXshellPhrase'), { checked: phraseChoice.enabled, onChange: e => phraseChoice.change(e.currentTarget.checked) }),
@@ -270,12 +283,13 @@ const KeyRow = React.memo(function KeyRow({ t, item, profiles, busy, edit, remov
   const removeHint = t(used ? 'keyInUse' : 'keyRemove')
   return h('li', { className: 'ss-keyRow' },
     h('div', { className: 'ss-keyLine' }, icon('key'),
-      h('div', { className: 'ss-keyMeta' }, h('strong', { dir: 'auto' }, item.name), h('small', null, keyStatus(t, item))),
+      h('div', { className: 'ss-keyMeta' }, keyHeading(t, item), h('small', null, keyStatus(t, item))),
       used ? h('button', { className: 'ss-btn ss-text ss-accent ss-keyCount', type: 'button', 'aria-expanded': open,
         'aria-label': `${item.name} · ${count}`, onClick: () => setOpen(!open), disabled: busy }, count, icon(open ? 'down' : 'step', 13)) :
         h('small', { className: 'ss-keyCount' }, count),
       ib('edit', `${t('keyEdit')} · ${item.name}`, () => edit(item), busy),
       h('span', { title: removeHint }, ib('bin', `${removeHint} · ${item.name}`, () => remove(item), used || busy))),
+    h(PublicKey, { t, item, key: keyToken(item), busy }),
     used && open && h(Fragment, null, h(KeyLinks, { t, profiles }), hint(t('keyInUse'))))
 })
 
@@ -291,7 +305,7 @@ function KeyList({ t, keys, profiles, query, setQuery, busy, edit, remove, openD
     const normalize = value => value.normalize('NFC').toLowerCase()
     return keys.map(item => {
       const linked = links.get(item.id) || []
-      return { item, linked, terms: [normalize(item.name), ...linked.map(p => normalize(`${p.folder} ${p.name} ${endpoint(p)}`))] }
+      return { item, linked, terms: [normalize(item.name), normalize(item.keyType || ''), ...linked.map(p => normalize(`${p.folder} ${p.name} ${endpoint(p)}`))] }
     })
   }, [profiles, keys])
   const needle = query.trim().normalize('NFC').toLowerCase()
@@ -303,7 +317,7 @@ function KeyList({ t, keys, profiles, query, setQuery, busy, edit, remove, openD
       input({ type: 'search', 'aria-label': t('keySearch'), placeholder: t('keySearch'), value: query, disabled: busy,
         'data-first': '', onChange: e => setQuery(e.currentTarget.value) })),
     visible.length ? h('ul', { className: 'ss-keyList', 'aria-label': locale },
-      visible.map(({ item, linked }) => h(KeyRow, { key: item.id, t, locale, item, profiles: linked, busy,
+      visible.map(({ item, linked }) => h(KeyRow, { key: keyToken(item), t, locale, item, profiles: linked, busy,
         edit: editKey, remove: removeKey }))) :
       h('div', { className: 'ss-noMatch' }, icon('key', 25), hint(t(keys.length ? 'keyNoMatch' : 'keyEmpty'))))
 }
@@ -348,12 +362,13 @@ function KeyManager({ t, state, feed, job, dialog, show, setNotice, openDataDir 
       // The first save may remount the modal as protection switches to device.
       // Navigate and report the returned name through the parent, not this draft.
       show('sshKeys', null, { query: remove ? query : '' })
-      setNotice([t(remove ? 'keyRemoved' : result.reusedKey ? 'keyReused' : 'keySaved'), saved?.name].filter(Boolean).join(' · '))
+      setNotice([t(remove ? 'keyRemoved' : result.reusedKey ? 'keyReused' : 'keySaved'), saved?.name, saved?.keyType].filter(Boolean).join(' · '))
     })
   }
   return h('form', { className: 'ss-keyManager', onSubmit: submitKey, autoComplete: 'off' },
     h('fieldset', { className: 'ss-stack', disabled: busy },
       stale && alertBox(t('stale')),
+      item && !stale && h(PublicKey, { t, item: keyByRef(keys, item), showType: true, busy, label: t('keyCurrent') }),
       remove ? stack(title(item.name), hint(t(shared ? 'keyInUse' : 'keyRemoveHint'))) : h(Fragment, null,
         item && field(t('keyName'), input({ name: 'keyName', defaultValue: item.name, maxLength: 64, required: true, 'data-first': '' })),
         item && field(`${t('key')} · ${keyStatus(t, item)}`, select(['keyKeep', ...(item.encrypted ? ['passOnly'] : []),

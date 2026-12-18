@@ -8,6 +8,7 @@ import { fixture } from './fixture.js'
 import { parseImportSources, importRows, importMode, importPayload } from '../ui/import-model.js'
 import { SshConsole } from '../lib/console.js'
 import { Vault } from '../lib/vault.js'
+import { keyFileInfo, publicKeyPreview } from '../lib/key-kind.js'
 import { sshTool } from '../lib/tool.js'
 import { route } from '../lib/route.js'
 import { compatibleHost, RPC_PATH, UI_PROTOCOL } from '../lib/protocol.js'
@@ -865,7 +866,10 @@ test('key library: an encrypted key signs for two separately pinned servers and 
   const created = await s.ui('keySave', { name, secret: a.secret, rememberPassphrase: true, expectedProtection })
   const key = created.keys[0], keyRef = ref(key)
   assert.equal(key.id, created.selectedKey)
-  assert.deepEqual(key, { ...keyRef, name, uses: 0, encrypted: true, hasPassphrase: true })
+  const line = keyFileInfo(a.secret.privateKey).publicKey
+  assert.deepEqual(key, { ...keyRef, name, uses: 0, encrypted: true, hasPassphrase: true,
+    keyType: 'Ed25519', publicPreview: publicKeyPreview(line) })
+  assert.ok(key.publicPreview.includes('…') && !JSON.stringify(created).includes(line))
   const reused = await s.ui('keySave', { name: 'alias', secret: a.secret, rememberPassphrase: true, expectedProtection })
   assert.ok(reused.reusedKey && reused.selectedKey === key.id && reused.keys.length === 1)
   const first = { ...a.profile, auth: 'key', name: 'A' }
@@ -882,6 +886,8 @@ test('key library: an encrypted key signs for two separately pinned servers and 
   assert.notEqual(p.pin, trusted.pin)
   const active = await s.ui('list')
   assert.equal(active.keys[0].uses, 2)
+  assert.ok(active.profiles.every(profile => profile.keyType === 'Ed25519' && profile.publicPreview === key.publicPreview))
+  assert.ok(active.terminals.every(entry => entry.keyType === 'Ed25519' && !entry.publicPreview && !entry.publicKey))
   await assert.rejects(s.ui('keyRemove', { ...keyRef, expectedProtection, version: active.catalogVersion }), { code: 'keyInUse' })
   const renamed = await s.ui('keySave', { ...keyRef, name: 'Renamed', expectedProtection, version: active.catalogVersion })
   assert.ok(renamed.profiles.every(x => x.keyName === 'Renamed' && x.keyRevision !== keyRef.revision))
@@ -905,7 +911,7 @@ test('key library: an encrypted key signs for two separately pinned servers and 
   assert.deepEqual(reopened.keys, rotated.keys)
   assert.ok(await s.connect(byId(reopened, p.id), { passphrase: a.secret.passphrase }))
   const agentList = await s.invoke({ action: 'list' })
-  assert.doesNotMatch(JSON.stringify(agentList), /keyId|keyName|keyRevision|hasPassphrase|needsPassphrase|Renamed|"keys"/)
+  assert.doesNotMatch(JSON.stringify([agentList, await s.invoke({ action: 'status' })]), /keyId|keyName|keyType|publicKey|publicPreview|keyRevision|hasPassphrase|needsPassphrase|Renamed|"keys"/)
   publicOnly(renamed, reopened, agentList, active, after, rotated, s.requests)
   sealed(s.store)
 })
@@ -1031,7 +1037,7 @@ test('key library: UI-only changes and directory opener never accept a path, lea
   assert.equal((await s.ui('list', {}, other)).keys, undefined)
   await assert.rejects(s.ui('openDataDir', {}, other), { code: 'elsewhere' })
   await assert.rejects(s.ui('keySave', { ...initial, expectedProtection: 'device' }, other), { code: 'vaultLocked' })
-  for (const action of ['keySave', 'keyRemove', 'openDataDir']) await assert.rejects(s.invoke({ action }), /invalid/)
+  for (const action of ['keySave', 'keyRemove', 'viewPublicKey', 'previewPublicKey', 'openDataDir']) await assert.rejects(s.invoke({ action }), /invalid/)
   const keyRef = ref(fresh.keys[0])
   const q = await s.save({ ...basic, folder: 'demo' }, { mode: 'useKey', keyRef, expectedProtection: 'device' })
   for (const args of [{ action: 'remove', ...ref(q) }, { action: 'save', profile: { ...basic, ...ref(q) } },
@@ -1042,6 +1048,103 @@ test('key library: UI-only changes and directory opener never accept a path, lea
   assert.ok(!JSON.stringify(s.requests).includes(keyRef.id))
   assert.equal(opened, 1)
   publicOnly(fresh, q, s.requests, s.store.commits)
+})
+
+test('public key: encrypted OpenSSH previews and single-key reads are local, revision-bound and read-only', timeout, async t => {
+  const s = await setup(t, { create: false, options: { device: mockDevice() } }), f = await fixture(t)
+  const info = keyFileInfo(f.secret.privateKey), preview = publicKeyPreview(info.publicKey)
+  const draft = await s.ui('previewPublicKey', { expectedProtection: 'none', secret: f.secret })
+  assert.deepEqual(draft, info)
+  assert.equal(s.store.record, undefined)
+  await assert.rejects(s.ui('previewPublicKey', { expectedProtection: 'none', secret: f.secret, id: randomUUID() }), { code: 'invalid' })
+  const added = await s.ui('keySave', { name: 'misleading-id_rsa', secret: f.secret, expectedProtection: 'none' })
+  assert.equal(added.keys[0].keyType, 'Ed25519')
+  assert.equal(added.keys[0].publicPreview, preview)
+  assert.equal(added.keys[0].hasPassphrase, false)
+  const key = ref(added.keys[0])
+  const original = { ...key, expectedProtection: 'device', version: added.catalogVersion }
+  const view = (payload, opts) => s.ui('viewPublicKey', payload, opts)
+  assert.deepEqual(await view(original), info)
+  await assert.rejects(view({ ...original, version: undefined }), { code: 'stale' })
+  await assert.rejects(view({ ...original, revision: randomUUID() }), { code: 'stale' })
+  await assert.rejects(view({ ...original, expectedProtection: undefined }), { code: 'vaultMode' })
+  await assert.rejects(view(original, { scope: { ...s.scope, peer: 'another' } }), { code: 'vaultLocked' })
+  await assert.rejects(view(original, { signal: AbortSignal.abort() }), { code: 'cancelled' })
+  for (const field of ['privateKey', 'secret', 'path', 'publicKey', 'verifiedPublic']) {
+    await assert.rejects(view({ ...original, [field]: 'denied' }), { code: 'invalid' })
+    await assert.rejects(s.ui('keySave', { ...original, name: 'demo', [field]: 'denied' }),
+      e => ['invalid', 'badKey'].includes(e.code))
+  }
+  await s.ui('lock')
+  assert.equal(s.service.publicKeys.size, 0)
+  await assert.rejects(view(original), { code: 'vaultLocked' })
+  const reopened = await s.ui('unlockDevice')
+  await assert.rejects(view(original), { code: 'stale' })
+  assert.equal(reopened.keys[0].publicPreview, preview)
+  assert.deepEqual(await view({ ...original, version: reopened.catalogVersion }), info)
+  assert.equal(s.store.commits.length, 1)
+  assert.equal(f.attempts.length, 0)
+  const outputs = [added, reopened, await s.ui('status'), await s.invoke({ action: 'list' }), s.requests, s.store.commits]
+  publicOnly(...outputs)
+  assert.ok(!JSON.stringify(outputs).includes(info.publicKey))
+  assert.doesNotMatch(JSON.stringify(s.service.vault.read()), /publicPreview|publicKey|keyType|verifiedPublic/)
+})
+
+test('public key: encrypted PKCS#8 one-time reveal, refresh, rename and replacement never persist a passphrase', timeout, async t => {
+  const s = await setup(t, { create: false, options: { device: mockDevice() } })
+  const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' })
+  const passphrase = 'test-only: protected preview'
+  const secret = { privateKey: privateKey.export({ type: 'pkcs8', format: 'pem', cipher: 'aes-256-cbc', passphrase }), passphrase }
+  const info = keyFileInfo(privateKey.export({ type: 'sec1', format: 'pem' }))
+  const added = await s.ui('keySave', { name: 'custom', expectedProtection: 'none', secret })
+  const key = ref(added.keys[0])
+  assert.equal(added.keys[0].keyType, 'ECDSA')
+  assert.equal(added.keys[0].publicPreview, publicKeyPreview(info.publicKey))
+  const p = await s.save(basic, { mode: 'useKey', keyRef: key })
+  assert.equal(p.keyType, 'ECDSA')
+  await s.ui('lock')
+  const reopened = await s.ui('unlockDevice')
+  assert.equal(reopened.keys[0].keyType, null)
+  assert.equal(reopened.keys[0].publicPreview, null)
+  const request = { ...key, version: reopened.catalogVersion, expectedProtection: 'device' }
+  const writes = s.store.commits.length
+  await assert.rejects(s.ui('viewPublicKey', request), { code: 'keyEnterPhrase' })
+  await assert.rejects(s.ui('viewPublicKey', { ...request, passphrase: 'wrong' }), { code: 'badKey' })
+  assert.deepEqual(await s.ui('viewPublicKey', { ...request, passphrase }), info)
+  const refreshed = await s.ui('list')
+  assert.equal(refreshed.catalogVersion, request.version)
+  assert.notEqual(refreshed.publicVersion, reopened.publicVersion)
+  assert.equal(refreshed.profiles[0].publicPreview, publicKeyPreview(info.publicKey))
+  assert.deepEqual(await s.ui('viewPublicKey', request), info)
+  assert.equal(s.store.commits.length, writes)
+  const renamed = await s.ui('keySave', { ...request, name: 'renamed' })
+  assert.equal(renamed.keys[0].keyType, 'ECDSA')
+  assert.equal(renamed.keys[0].hasPassphrase, false)
+  const replace = { ...ref(renamed.keys[0]), version: renamed.catalogVersion, name: 'renamed', expectedProtection: 'device' }
+  const f = await fixture(t)
+  s.store.beforeCommit = () => { throw new Error('test-only') }
+  await assert.rejects(s.ui('keySave', { ...replace, secret: f.secret }), { code: 'vaultStorage' })
+  assert.deepEqual((await s.ui('list')).keys, renamed.keys)
+  s.store.beforeCommit = undefined
+  const rotated = await s.ui('keySave', { ...replace, secret: f.secret })
+  assert.equal(rotated.keys[0].keyType, 'Ed25519')
+  assert.notEqual(rotated.keys[0].publicPreview, renamed.keys[0].publicPreview)
+  await assert.rejects(s.ui('viewPublicKey', request), { code: 'stale' })
+  assert.ok(!s.service.vault.read().keys[0].secret.passphrase)
+  publicOnly(refreshed, added, reopened, rotated, s.store.commits)
+})
+
+test('public key: a lock before the owner read resolves invalidates its result', timeout, async t => {
+  const s = await setup(t), f = await fixture(t)
+  const added = await s.ui('keySave', { name: 'one', expectedProtection: 'master', secret: f.secret })
+  const gate = Promise.withResolvers(), reached = Promise.withResolvers()
+  const check = s.service.vault.assertCurrent.bind(s.service.vault)
+  s.service.vault.assertCurrent = async () => { await check(); reached.resolve(); await gate.promise }
+  const read = s.ui('viewPublicKey', { ...ref(added.keys[0]), expectedProtection: 'master', version: added.catalogVersion })
+  await reached.promise
+  try { await s.ui('lock') } finally { gate.resolve() }
+  await assert.rejects(read, { code: 'vaultLocked' })
+  assert.equal(s.service.publicKeys.size, 0)
 })
 
 test('key library: old inline keys migrate deterministically without upgrading passphrase retention or writing on read', timeout, async t => {
@@ -1055,6 +1158,7 @@ test('key library: old inline keys migrate deterministically without upgrading p
   const s = await setup(t, { store, create: false })
   const view = await s.ui('unlock', { master })
   assert.equal(view.keys.length, 2)
+  assert.ok(view.keys.every(key => key.keyType === 'Ed25519' && key.publicPreview.includes('…')))
   assert.equal(byId(view, profiles[0].id).keyId, byId(view, profiles[1].id).keyId)
   assert.notEqual(byId(view, profiles[0].id).keyId, byId(view, profiles[2].id).keyId)
   assert.ok(byId(view, profiles[2].id).needsPassphrase)
@@ -1840,6 +1944,17 @@ test('HTTP: owner-only, same-origin, strict JSON and size gates, sealed persiste
   assert.equal((await post('openDataDir', { path: 'elsewhere' })).error, 'invalid')
   const library = await post('keySave', { name: 'example', secret: f.secret, rememberPassphrase: true, expectedProtection: 'master' })
   assert.ok(library.value.keys[0].hasPassphrase)
+  const publicHeader = { headers: { 'x-local-ssh-public-key': '1' } }
+  const pubRef = { ...ref(library.value.keys[0]), version: library.value.catalogVersion, expectedProtection: 'master' }
+  assert.equal((await post('viewPublicKey', pubRef)).error, 'invalid')
+  assert.equal((await post('previewPublicKey', { secret: f.secret, expectedProtection: 'master' })).error, 'invalid')
+  assert.equal((await post('list', {}, publicHeader)).error, 'invalid')
+  const info = keyFileInfo(f.secret.privateKey)
+  assert.deepEqual((await post('viewPublicKey', pubRef, publicHeader)).value, info)
+  assert.deepEqual((await post('previewPublicKey', { secret: f.secret, expectedProtection: 'master' }, publicHeader)).value, info)
+  who = { ...peer, principal: { kind: 'guest' } }
+  assert.equal((await post('viewPublicKey', pubRef, publicHeader)).error, 'forbidden')
+  who = peer
   const { value: { profiles: [p] } } = await post('save', { profile: f.profile, mode: 'replace', secret: { password: f.password } })
   const reveal = { ...ref(p), expectedProtection: 'master', version: (await post('list')).value.catalogVersion }
   const revealHeader = { 'x-local-ssh-reveal': '1' }
@@ -2276,6 +2391,8 @@ test('profile import: real loopback password and JSON private key logins require
     importPayload(row, entries[i], importMode(row, null, true), null, { keyName: 'login', rememberPassphrase: true }))
   const view = await s.ui('importProfiles', { items, expectedProtection: 'master', version: s.service.catalogStamp })
   assert.equal(view.imported, 2); assert.equal(view.importedKeys, 1)
+  assert.equal(view.keys[0].keyType, 'Ed25519')
+  assert.equal(view.keys[0].publicPreview, publicKeyPreview(keyFileInfo(f.secret.privateKey).publicKey))
   assert.ok(view.profiles.every(p => p.saved && !p.pin)); assert.deepEqual(f.attempts, [])
   await s.connect(await s.trust(view.profiles.find(p => p.auth === 'password')))
   await s.connect((await s.ui('list')).profiles.find(p => p.auth === 'key'))

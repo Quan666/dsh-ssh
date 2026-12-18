@@ -181,7 +181,7 @@ function Login({ t, profile: p, job, connect, keys = [], version, reconnect = fa
     row(icon('server'), title(p.name), code(endpoint(p))),
     h('details', { className: 'ss-settings' }, h('summary', null, t('pin')), code(p.pin)),
     key && (p.saved || (!temporary && (keys.length > 0 || !file))) && h(KeyPicker, { t, locale: t('sshKeys'), busy: !!job.busy, choice, original: p.saved ? p : null,
-      keys: temporary ? [] : keys, onChange: choose, login: true }),
+      keys: temporary ? [] : keys, onChange: choose, login: true, temporary }),
     stale && alertBox(t('stale')),
     !key ? h(Fragment, null,
       h('div', { className: 'ss-field' }, h('label', { htmlFor: passwordId }, t('loginPassword')),
@@ -313,7 +313,7 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
       panel = h(ProfileEditor, { t, initial: p, state, folder, job, feed, async finish(saved, launch, signal, importedFile, once) {
         dismiss(); onSaved?.(saved)
         if (launch) await connect(saved, once ? { passphrase: once } : {}, signal, dialog.origin)
-        else setNotice(importedFile && saved.keyName ? `${t('updated')} · ${t('sshKeys')}: ${saved.keyName}` : t('updated'))
+        else setNotice(importedFile && saved.keyName ? [t('updated'), saved.keyType, saved.keyName].filter(Boolean).join(' · ') : t('updated'))
       } })
     } else if (type === 'tgEdit') panel = h(QuickTags, { t, profile: p, profiles: state.profiles, busy: !!job.busy,
       save: draft => job.run('working', async signal => {
@@ -342,7 +342,9 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
         row(button(withIcon('tag', t('tgEdit')), () => show('tgEdit', p), 'ss-small ss-ghost ss-accent', !!job.busy),
           ...p.tags.map(tag => h(TagBadges, { t, key: tag.name, tags: [tag] }))),
         meta('folder', p.folder || t('ungrouped')), meta('auth', t(p.auth) + ' · ' + t(p.saved ? 'saved' : 'unsaved')),
-        p.keyName && h(Fragment, null, meta('sshKeys', linked ? keyCaption(t, linked) : p.keyName), hint(t('keyIndependent'))),
+        p.keyName && h(Fragment, null, meta('sshKeys', linked ? keyCaption(t, linked) : p.keyName),
+          linked ? h(PublicKey, { t, item: linked, key: keyToken(linked), busy: !!job.busy, showType: !linked.keyType }) : alertBox(t('stale')),
+          hint(t('keyIndependent'))),
         meta('proxy', t(p.network?.proxy.type || 'direct')),
         p.pin && stack(bar(hint(t('pin')), button(t('forget'), () => show('forgetTitle', p), 'ss-text', active || !!job.busy)), code(p.pin)),
         organization && row(button(withIcon('copy', t('copyProfile')), () => organization.copy(p), 'ss-small', !!job.busy),
@@ -382,7 +384,8 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
     return h(Modal, { t, key: type + ':' + state.protection, label: t(type), close: dismiss, busy: job.busy,
       ...(keyDialog ? { glyph: 'key' } : {}),
       ...(type === 'backup' ? { glyph: 'transfer' } : {}),
-      ...(type === 'tgEdit' ? { anchor: dialog.anchor, glyph: 'tag' } : {}) }, message, panel)
+      ...(type === 'tgEdit' ? { anchor: dialog.anchor, glyph: 'tag' } : {}) }, message,
+      h(KeyFeed.Provider, { value: feed, key: state.catalogVersion?.split(':', 2).join(':') }, panel))
   }
   return { show, pick, start, lock, organize, dialog, dismiss, message, renderDialog, busy: !!job.busy }
 }
@@ -392,14 +395,17 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
 const ProfileContents = React.memo(function ProfileContents({ t, p, active, online, status, section, compact,
   canConnect, movable, busy, show, start, copy }) {
     const proxy = p.network?.proxy.type || 'direct'
-    const auth = [t(p.auth), p.keyName, t(p.needsPassphrase ? 'keyNeedsPhrase' : p.saved ? 'saved' : 'unsaved')].filter(Boolean).join(' · ')
+    const auth = [t(p.auth), p.keyType, p.keyName, p.publicPreview,
+      t(p.needsPassphrase ? 'keyNeedsPhrase' : p.saved ? 'saved' : 'unsaved')].filter(Boolean).join(' · ')
     const address = endpoint(p)
     const note = [p.name, address, status, p.tags?.map(tag => tag.name).join(', '), p.folder, auth, t(proxy)].filter(Boolean).join(' · ')
     const summary = h(Fragment, null,
       h('span', { className: 'ss-alias' }, h('span', { className: 'ss-hostIcon' }, icon('server', 15),
         active && h('i', { className: 'ss-dot' + (online ? '' : ' ss-busy') })),
-        h('strong', { dir: 'auto', title: busy ? undefined : note }, p.name)),
+        h('strong', { dir: 'auto', title: note }, profileListName(p.name))),
       h('span', { className: 'ss-address', dir: 'ltr', title: busy ? undefined : address }, address),
+      p.keyId && h('span', { className: 'ss-keyType', 'data-compact': compact, dir: 'ltr',
+        title: keyTypeText(t, profileKeyInfo(p)) }, p.keyType || icon('key', 12)),
       compact && h(TagBadges, { t, tags: p.tags, compact }),
       compact && h('span', { className: 'ss-itemEnd', 'aria-hidden': true },
         !active && proxy !== 'direct' && h('small', { title: t(proxy) }, icon('network', 13)),
@@ -420,8 +426,8 @@ const ProfileContents = React.memo(function ProfileContents({ t, p, active, onli
       !compact && h(Fragment, null, tagButton, h('span', { className: 'ss-profileMeta' },
           section === 'recent' && p.folder && h('small', { className: 'ss-path', title: p.folder }, p.folder),
           proxy !== 'direct' && h('span', { title: t(proxy), 'aria-label': t(proxy) }, icon('network', 14)),
-          h('span', { className: p.saved ? 'ss-auth' : 'ss-auth ss-unsaved', title: auth, 'aria-label': auth },
-            icon(p.auth === 'key' ? 'key' : 'lock', 13), t(p.saved ? p.auth : 'unsaved'))),
+          h('span', { className: !p.saved ? 'ss-auth ss-unsaved' : p.keyType ? 'ss-auth ss-authKey' : 'ss-auth', title: auth, 'aria-label': auth },
+            icon(p.auth === 'key' ? 'key' : 'lock', 13), p.keyType || t(p.saved ? p.auth : 'unsaved'))),
         h('div', { className: 'ss-itemTools' },
           ib('copy', `${t('copyProfile')} · ${p.name}`, () => copy(p), busy),
           ib('edit', `${t('edit')} · ${p.name}`, () => show('editTitle', p), busy),
@@ -534,10 +540,14 @@ function useLibraryView(state, quick = false, visible = true) {
 function Connections({ t, terminals, a }) {
   if (!terminals.length) return null
   return h('div', { className: 'ss-connections', 'aria-label': t('terminals') },
-    terminals.map(e => h('button', { key: e.terminalId, className: 'ss-btn ss-live', type: 'button', disabled: a.busy,
-      onClick: () => a.pick(e), title: `${t('switchTab')} · ${e.target} · ${e.terminalId} · ${t(e.state)}` },
-    h('i', { className: 'ss-dot' + (e.state === 'online' && !e.busy ? '' : ' ss-busy') }),
-    h('span', null, terminalName(e)), e.state !== 'online' && h('small', null, t(e.state)), icon('arrow', 13))))
+    terminals.map(e => {
+      const label = `${t('switchTab')} · ${terminalName(e)} · ${e.target} · ${e.terminalId} · ${t(e.state)}`
+      return h('button', { key: e.terminalId, className: 'ss-btn ss-live', type: 'button', disabled: a.busy,
+        onClick: () => a.pick(e), title: label, 'aria-label': label },
+      h('i', { className: 'ss-dot' + (e.state === 'online' && !e.busy ? '' : ' ss-busy') }),
+      h('span', null, terminalName({ number: e.number, name: profileListName(e.name) })), e.keyType && h('small', null, e.keyType),
+      e.state !== 'online' && h('small', null, t(e.state)), icon('arrow', 13))
+    }))
 }
 
 function Manager({ t, session, pool, Portal, goChat, openBoard }) {

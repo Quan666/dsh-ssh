@@ -33,6 +33,9 @@ for (const key of files) {
   if (key.endsWith('/LICENSE')) continue;
   assert(key.endsWith('.cjs'), key);
   const text = data.toString('utf8');
+  // PEM delimiters are needed by the codec. A literal key body is not.
+  assert(!/-----BEGIN (?:[A-Z0-9 -]+ )?PRIVATE KEY-----(?:\s|\\[rn])+[A-Za-z0-9+/]{20,}/.test(text),
+         `Embedded private key in ${key}`);
   // Tripwires for obvious changes, not a general JS security scanner.
   assert(!/\b(?:eval|Function|WebAssembly|fetch|XMLHttpRequest|child_process|import|process\.env|process\.binding)\b|\.node\b|[\u202A-\u202E\u2066-\u2069]/.test(text), key);
   const calls = [...text.matchAll(/\brequire\('([^']+)'\)/g)];

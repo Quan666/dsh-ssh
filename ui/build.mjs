@@ -20,14 +20,14 @@ const result = [
   `const css = ${JSON.stringify(style)}`,
   'function terminalClass() {', term, 'return Terminal', '}',
   read('../lib/protocol.js').replace(/^export const /gm, 'const '),
-  read('../lib/key-kind.js').replace(/^export function /gm, 'function '),
+  read('../lib/key-kind.js').replace(/^export /gm, ''),
   read('tag-model.js').replace(/^export (function|const) /gm, '$1 '),
   read('tree.js').replace(/^export function /gm, 'function '),
   read('workbench.js').replace(/^export function /gm, 'function '),
   read('feed-model.js').replace(/^export (function|const) /gm, '$1 '),
   parser('files', 'readImportFiles'), parser('config', 'parseClientConfig'),
   parser('model', 'parseImportSources, importRows, selectedImportRows, importMode, needsXshellMaster, importPayload'),
-  ...['words', 'common', 'choices', 'tags', 'keys', 'organize', 'port-words', 'import-words', 'import', 'network', 'profiles', 'terminal', 'sidebar', 'app'].map(n => read(n + '.js')),
+  ...['words', 'common', 'choices', 'tags', 'public-key', 'keys', 'organize', 'port-words', 'import-words', 'import', 'network', 'profiles', 'terminal', 'sidebar', 'app'].map(n => read(n + '.js')),
   'return plugin', '}})', '',
 ].join('\n')
 const out = fileURLToPath(new URL('../client.js', import.meta.url))

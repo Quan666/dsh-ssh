@@ -285,7 +285,7 @@ function ConsoleTab({ t, entry, state, feed, theme, onDisconnect, zoom, closePan
     return h('button', { type: 'button', 'aria-pressed': !!active, onClick: action, disabled: !!job.busy && !entry.busy,
       className: 'ss-btn ss-filter', title: t(name === 'ports' ? 'forward' : name) }, t(name), extra)
   }
-  const meta = [terminalName(entry), entry.target, terminalId, t(entry.state), t('generation', { n: generation }), t(entry.route || 'direct')].join(' · ')
+  const meta = [terminalName(entry), entry.target, entry.keyType, terminalId, t(entry.state), t('generation', { n: generation }), t(entry.route || 'direct')].filter(Boolean).join(' · ')
   return h('div', { className: 'ss-tabBody' },
     h('div', { className: 'ss-paneHead' },
       h('span', { className: 'ss-target', title: meta }, h('i', { className: usable && !entry.busy ? 'ss-dot' : 'ss-dot ss-busy' }),
@@ -310,5 +310,7 @@ function ConsoleTab({ t, entry, state, feed, theme, onDisconnect, zoom, closePan
         h(Activity, { session: state.session, t, locale: t('activity'), id: terminalId, displayError: job.setError }),
         usable && h(CommandBox, { t, entry, feed, job })),
     h('div', { className: 'ss-statusLine' }, h('span', { title: terminalId }, terminalId),
-      h('span', null, t(entry.route || 'direct')), h('span', null, t('generation', { n: generation }))))
+      h('span', null, t(entry.route || 'direct')),
+      entry.keyType && h('span', { title: t('loginKey') }, entry.keyType),
+      h('span', null, t('generation', { n: generation }))))
 }

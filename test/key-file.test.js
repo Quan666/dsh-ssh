@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import ssh from '../vendor/index.cjs'
 import { isEncryptedKey, verifyKeyFile } from '../lib/key-file.js'
-import { keyFileKind } from '../lib/key-kind.js'
+import { keyFileKind, publicKeyInfo } from '../lib/key-kind.js'
 import { SshError } from '../lib/validation.js'
 
 // No fixtures on disk, SSH connections, or external key tools.
@@ -28,8 +28,12 @@ async function verifyLocked(privateKey) {
   assert.equal(isEncryptedKey({ ...input, passphrase }), true)
   await assert.rejects(verifyKeyFile(input), expectCode('keyEnterPhrase'))
   await assert.rejects(verifyKeyFile({ ...input, passphrase: '' }), expectCode('keyEnterPhrase'))
-  assert.equal(await verifyKeyFile({ ...input, passphrase }), undefined)
+  const info = await verifyKeyFile({ ...input, passphrase })
+  assert.deepEqual(info, publicKeyInfo(info.publicKey))
+  assert.ok(['Ed25519', 'ECDSA', 'RSA'].includes(info.keyType))
+  assert.doesNotMatch(JSON.stringify(info), /test-only|PRIVATE KEY|passphrase|signature/)
   await badKey({ ...input, passphrase: passphrase.trim() })
+  return info
 }
 
 test('encryption hints tolerate malformed input, public keys and oversize files without side effects', async () => {
@@ -49,16 +53,20 @@ test('unencrypted OpenSSH never derives encryption status from a supplied passph
   assert.equal(keyFileKind(input.privateKey), 'plain')
   assert.equal(keyFileKind('ssh-ed25519 AAAA...'), 'invalid')
   assert.equal(isEncryptedKey(input), false)
-  assert.equal(await verifyKeyFile(input), undefined)
+  const verified = await verifyKeyFile(input)
+  assert.equal(verified.keyType, 'Ed25519')
+  assert.equal(verified.publicKey, 'ssh-ed25519 ' + ssh.utils.parseKey(input.privateKey).getPublicSSH().toString('base64'))
   assert.equal(input.passphrase, passphrase)
 })
 
 for (const [algorithm, bits, cipher] of [
   ['ed25519', undefined, 'aes256-ctr'], ['rsa', 2048, 'aes128-ctr'], ['ecdsa', 256, 'aes256-gcm@openssh.com'],
+  ['ecdsa', 384, 'aes256-ctr'], ['ecdsa', 521, 'aes256-ctr'],
 ]) {
-  test(`OpenSSH ${algorithm} requires and verifies the original private key password`, async () => {
+  test(`OpenSSH ${algorithm}${bits || ''} requires and verifies the original private key password`, async () => {
     const pair = ssh.utils.generateKeyPairSync(algorithm, { ...locked, bits, cipher })
-    await verifyLocked(pair.private.replaceAll('\n', '\r\n'))
+    const info = await verifyLocked(pair.private.replaceAll('\n', '\r\n'))
+    assert.equal(info.publicKey, pair.public.trim().split(' ').slice(0, 2).join(' '))
   })
 }
 
@@ -86,6 +94,14 @@ test('reject inconsistent OpenSSH key pairs even if the vendor parser can read t
   for (const privateKey of [differentPublic, differentSecret]) await badKey({ privateKey })
 })
 
+test('a PEM public point must match the key used to sign', async () => {
+  const ec = () => generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey
+  const original = ec().export({ type: 'sec1', format: 'pem' })
+  const other = ec().export({ type: 'sec1', format: 'der' })
+  const mismatch = modify(original, data => { other.copy(data, data.length - 65, other.length - 65) })
+  await badKey({ privateKey: mismatch })
+})
+
 test('an encrypted envelope alone never passes validation, even if its public fields look valid', async () => {
   const privateKey = modify(openSSH(locked), data => {
     const firstEncryptedByte = data.indexOf('ssh-ed25519') + 11 + 4 + 32 + 4
@@ -97,18 +113,20 @@ test('an encrypted envelope alone never passes validation, even if its public fi
 
 for (const [algorithm, legacy, options] of [
   ['rsa', 'pkcs1', { modulusLength: 2048 }], ['ec', 'sec1', { namedCurve: 'prime256v1' }],
+  ['ec', 'sec1', { namedCurve: 'secp384r1' }], ['ec', 'sec1', { namedCurve: 'secp521r1' }],
 ]) {
-  test(`${algorithm} traditional and PKCS#8 PEM, clear and encrypted`, async () => {
+  test(`${options.namedCurve || algorithm} traditional and PKCS#8 PEM, clear and encrypted`, async () => {
     const pair = generateKeyPairSync(algorithm, options)
     await badKey({ privateKey: pair.publicKey.export({ type: 'spki', format: 'pem' }) })
     for (const type of [legacy, 'pkcs8']) {
       const plain = pair.privateKey.export({ type, format: 'pem' })
       assert.equal(keyFileKind(plain), 'plain')
       assert.equal(isEncryptedKey({ privateKey: plain, passphrase }), false)
-      await verifyKeyFile({ privateKey: plain })
+      const verified = await verifyKeyFile({ privateKey: plain })
+      assert.equal(verified.keyType, algorithm === 'rsa' ? 'RSA' : 'ECDSA')
       await badKey({ privateKey: modify(plain, data => data.subarray(0, -24)) })
       const pem = pair.privateKey.export({ type, format: 'pem', cipher: 'aes-256-cbc', passphrase })
-      await verifyLocked(pem.replaceAll('\n', '\r\n'))
+      assert.deepEqual(await verifyLocked(pem.replaceAll('\n', '\r\n')), verified)
       if (type === 'pkcs8') {
         await badKey({ privateKey: modify(pem, data => data.subarray(0, -16)) })
         const unsupported = modify(pem, data => {
@@ -129,8 +147,22 @@ for (const [algorithm, legacy, options] of [
   })
 }
 
-test('non-RSA/EC PKCS#8 keys unsupported by the SSH parser are not imported', async () => {
-  const { privateKey } = generateKeyPairSync('ed25519')
+test('Ed25519 PKCS#8, clear and encrypted, signs for the original public key', async () => {
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519')
+  const point = Buffer.from(publicKey.export({ format: 'jwk' }).x, 'base64url')
+  const blob = Buffer.concat([Buffer.from('\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x20'), point])
+  const expected = { keyType: 'Ed25519', publicKey: `ssh-ed25519 ${blob.toString('base64')}` }
+  const options = { type: 'pkcs8', format: 'pem' }
+  const plain = privateKey.export(options)
+  const encrypted = privateKey.export({ ...options, cipher: 'aes-256-cbc', passphrase })
+  assert.deepEqual(await verifyKeyFile({ privateKey: plain }), expected)
+  assert.deepEqual(await verifyLocked(encrypted.replaceAll('\n', '\r\n')), expected)
+  await badKey({ privateKey: modify(plain, data => data.subarray(0, -1)) })
+  await badKey({ privateKey: publicKey.export({ type: 'spki', format: 'pem' }) })
+})
+
+test('X25519 PKCS#8 key agreement keys are not SSH signing keys', async () => {
+  const { privateKey } = generateKeyPairSync('x25519')
   await badKey({ privateKey: privateKey.export({ type: 'pkcs8', format: 'pem' }) })
 })
 

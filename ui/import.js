@@ -3,6 +3,11 @@
 async function readImportForm(controls) {
   if (controls.pasted) return parseImportSources([{ text: controls.pasted.value }])
   const files = controls.sources.files
+  if (files.length === 1 && files[0].size <= 65536 && !/\.(?:xts|zip)$/i.test(files[0].name)) {
+    let text
+    try { text = await privateKeyFileText(files[0]) } catch { /* legacy text encodings use the normal reader */ }
+    if (text && privateKeyInput(text)) return parseImportSources([{ text, name: files[0].name }])
+  }
   // Preserve the larger 12 MiB limit of portable DSH backups.
   if (files.length === 1 && /\.json$/i.test(files[0].name) && files[0].size > 8 * 1024 * 1024) {
     if (files[0].size > 12 * 1024 * 1024) fail('vaultTooLarge')
@@ -22,6 +27,7 @@ function ImportLogin({ t, job, item, choice, change, saved, include, mode, label
   return h('fieldset', { className: 'ss-stack ss-importLogin', name: `login${item.index}`, 'aria-labelledby': labelledBy },
     field(t('auth'), select([...choices, ...saved.keys()], label, mode, id =>
       change({ mode: id, ...(saved.has(id) && { keyRef: refOf(saved.get(id)) }) }))),
+    saved.has(mode) && h(PublicKey, { t, item: saved.get(mode), key: mode, showType: !saved.get(mode).keyType }),
     mode === 'importEnterPassword' && field(t('loginPassword'), password({ name: 'loginPassword', required: true })),
     mode === 'importAttachKey' && h(KeyFileFields, { t, job, nameHint,
       phraseChoice: item.phrase === 'xshell' && { enabled: !!choice?.usePhrase, change: usePhrase => change({ mode, usePhrase }) } }),
@@ -33,7 +39,7 @@ function ImportLogin({ t, job, item, choice, change, saved, include, mode, label
         checkbox(t('rememberPhrase'), { name: 'rememberPassphrase' }))))
 }
 
-function ImportList({ t, state, job, rows, chosen, include, choices, setChoices, excluded, setExcluded, setPreferred, failed }) {
+function ImportList({ t, state, job, rows, chosen, include, choices, setChoices, excluded, setExcluded, setPreferred, failed, readSourceKey }) {
   const baseId = React.useId()
   const problem = useRef(null)
   useLayoutEffect(() => {
@@ -55,14 +61,15 @@ function ImportList({ t, state, job, rows, chosen, include, choices, setChoices,
       const { index, error, profile, source, file, line, keyHint } = item
       const active = selected.has(index), labelId = `${baseId}-${index}`
       const choice = choices[index], mode = importMode(item, choice, include)
+      const useSource = active && mode === 'importFromKey'
       const origin = [source, file, line && t('importLine', { n: line })].filter(Boolean).join(' · ')
       const target = profile ? endpoint(profile) : item.host
-      const credentials = [keyHint && `${t('key')}: ${keyHint}`, item.protectedLogin && t('importProtected'),
+      const credentials = [keyHint && `${t('keySourceName')}: ${keyHint}`, item.protectedLogin && t('importProtected'),
         (item.login === 'xshell' || item.phrase === 'xshell') && t('importXshellProtected'),
         item.login === 'plain' && t('importHasPassword'), item.keyKind && t('importHasKey')].filter(Boolean)
       const rejected = active && job.error && failed === index
       return h('li', { key: index, className: 'ss-importRow', 'data-selected': active, ref: rejected ? problem : null },
-        h('label', { className: 'ss-check' }, h('input', { type: 'checkbox', checked: active, disabled: !!error, onChange() {
+        h('div', { className: 'ss-importSource' }, h('label', { className: 'ss-check' }, h('input', { type: 'checkbox', checked: active, disabled: !!error, onChange() {
           const next = new Set(excluded)
           if (active) next.add(index); else next.delete(index)
           setExcluded(next)
@@ -76,6 +83,8 @@ function ImportList({ t, state, job, rows, chosen, include, choices, setChoices,
           error ? h('small', { className: 'ss-warn' }, t(error)) : !!credentials.length && h('small', null, credentials.join(' · ')),
           active && item.phrase === 'xshell' && mode !== 'importAttachKey' && h('small', null, t('importPhraseHint')),
           !error && !active && repeated.has(item.id) && h('small', null, t('importRepeated')))),
+          item.keyKind && h(PublicKey, { t, key: useSource ? 'selected-source' : 'unused-source', item, showType: true,
+            readDraft: useSource && (() => readSourceKey(item)), label: t(useSource ? 'keySource' : 'keySourceUnused') })),
         active && h(ImportLogin, { key: profile.username, labelledBy: labelId, t, job, item, saved, include, choice, mode,
           change(next) { job.setError(''); setChoices(old => ({ ...old, [index]: next })) } }))
     })))
@@ -99,7 +108,7 @@ function ImportProfiles({ t, state, feed, job, notice, paste }) {
   const manyKeys = newKeys > IMPORT_KEY_LIMIT
   const full = chosen.length + state.profiles.length > 200
   const stale = preview && preview.version !== state.catalogVersion
-  const blocked = stale || (!preview?.backup && (manyKeys || full || !chosen.length))
+  const blocked = stale || (!preview?.backup && !preview?.key && (manyKeys || full || !chosen.length))
   function back() {
     setPreview(null); setChoices({}); setInclude(false); setExcluded(new Set()); setPreferred(new Map()); job.setError('')
   }
@@ -108,17 +117,42 @@ function ImportProfiles({ t, state, feed, job, notice, paste }) {
     node.querySelector(preview ? '[data-review]' : '[data-first]')?.focus({ preventScroll: true })
     node.closest('dialog')?.scrollTo(0, 0)
   }, [preview])
+  async function readSourceKey(item) {
+    const controls = form.current.elements
+    const { entries } = await readImportForm(controls)
+    const entry = entries?.[item.index]
+    if (!entry?.privateKey || JSON.stringify(entry.meta) !== JSON.stringify(preview.rows[item.index])) fail('stale')
+    const passphrase = controls.namedItem(`login${item.index}`)?.elements.credential?.value || entry.passphrase
+    if (item.keyKind === 'encrypted' && !passphrase) fail('keyEnterPhrase')
+    return { privateKey: entry.privateKey, passphrase }
+  }
+  async function readStandalone() {
+    const controls = form.current.elements
+    const { key, privateKey } = await readImportForm(controls)
+    if (!key || JSON.stringify(key) !== JSON.stringify(preview.key)) fail('stale')
+    const passphrase = controls.credential?.value
+    if (key.keyKind === 'encrypted' && !passphrase) fail('keyEnterPhrase')
+    return { privateKey, passphrase }
+  }
   function submitImport(e) {
     e.preventDefault()
     if (preview && blocked) return
     const controls = e.currentTarget.elements
     job.run('working', async signal => {
       setFailed(null)
-      const { entries, backup } = await readImportForm(controls)
+      if (preview?.key) {
+        const secret = await readStandalone()
+        if (signal.aborted) return
+        const result = await feed.act('keySave', { name: readKeyName(controls), secret,
+          rememberPassphrase: controls.rememberPassphrase?.checked === true, expectedProtection: state.protection }, signal)
+        if (!signal.aborted) notice(t(result.reusedKey ? 'keyReused' : 'keySaved'))
+        return
+      }
+      const { entries, backup, key } = await readImportForm(controls)
       if (signal.aborted) return
       const metadata = entries?.map(e => e.meta)
       if (!preview) {
-        setPreview({ version: state.catalogVersion, rows: metadata, backup: !!backup })
+        setPreview({ version: state.catalogVersion, rows: metadata, backup: !!backup, key })
         return
       }
       if (!!backup !== preview.backup || JSON.stringify(metadata) !== JSON.stringify(preview.rows)) fail('stale')
@@ -170,10 +204,17 @@ function ImportProfiles({ t, state, feed, job, notice, paste }) {
           field(t('importFiles'), input({ name: 'sources', type: 'file', multiple: true, required: true, 'data-first': '' })),
         h('details', { className: 'ss-settings' }, h('summary', null, icon('step', 12), t('importHelp')),
           stack(hint(t('importHelpFormats')), code('host,port,username,name,folder\nweb.example.com,22,dev,Web,Demo'), hint(t('importHelpXshell')))),
-        hint(t('importLocal')), submit(t('importReview'), job.busy))),
+        hint(t('keyHint')), hint(t('importLocal')), submit(t('importReview'), job.busy))),
       preview && h(Fragment, null,
-        bar(h('h3', { tabIndex: -1, 'data-review': '' }, t(preview.backup ? 'import' : 'importReview')),
+        bar(h('h3', { tabIndex: -1, 'data-review': '' }, t(preview.key ? 'keyNew' : preview.backup ? 'import' : 'importReview')),
           button(withIcon('back', t('importBack')), back, 'ss-text ss-accent')),
+        preview.key ? h(Fragment, null,
+          h(PublicKey, { t, item: preview.key, showType: true, readDraft: readStandalone }),
+          field(t('keyName'), input({ name: 'keyName', required: true, maxLength: 64,
+            defaultValue: preview.key.name || preview.key.keyType || '', placeholder: t('keyName') })),
+          preview.key.keyKind === 'encrypted' && h(Fragment, null,
+            field(t('passphrase'), password({ name: 'credential', required: true, placeholder: t('keyEnterPhrase') })),
+            checkbox(t('rememberPhrase'), { name: 'rememberPassphrase' }))) :
         preview.backup ? h(Fragment, null, hint(t('backupHint')),
           field(t('backupPass'), password({ name: 'master', maxLength: 1024, required: true }))) :
           h(Fragment, null,
@@ -189,14 +230,14 @@ function ImportProfiles({ t, state, feed, job, notice, paste }) {
               setChoices(old => Object.fromEntries(Object.entries(old).filter(([, c]) => !c?.mode.startsWith('importFrom'))))
             } }),
             hint(t('importVerify'), 'ss-warn'),
-            h(ImportList, { t, state, job, rows, chosen, include, choices, setChoices, excluded, setExcluded, setPreferred, failed }),
+            h(ImportList, { t, state, job, rows, chosen, include, choices, setChoices, excluded, setExcluded, setPreferred, failed, readSourceKey }),
             useMaster && h(Fragment, null, field(t('importXshellMaster'), password({ name: 'xshellMaster', maxLength: 1024, required: true })),
               hint(t('importMasterHint'))),
             (passwords > 0 || newKeys > 0) && hint(t('importSecrets', { passwords, keys: newKeys })),
             manyKeys && alertBox(t('importKeyLimit')), full && alertBox(t('full'))),
         protectionHint(t, state.protection),
         stale && alertBox(t('importStale')),
-        submit(preview.backup ? t('import') : t('importConfirm', { n: chosen.length }), job.busy || blocked))))
+        submit(preview.key ? t('keyNew') : preview.backup ? t('import') : t('importConfirm', { n: chosen.length }), job.busy || blocked))))
 }
 
 function protectionHint(t, mode) {

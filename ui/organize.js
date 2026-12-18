@@ -40,13 +40,14 @@ function OrganizeProfile({ t, state, busy, source, folder, copy, save }) {
   const unfiled = t('ungrouped')
   const folderLabel = React.useCallback(key => key || unfiled, [unfiled])
   const name = editedName ?? profileCopyName(state.profiles, source, to, t('copySuffix'))
-  const current = referencedProfile(state.profiles, source) && (!to || state.folders.includes(to))
+  const current = (!to || state.folders.includes(to)) && referencedProfile(state.profiles, source)
   return h('form', { className: 'ss-stack', onSubmit(e) {
     e.preventDefault()
     if (!current || busy || (!copy && source.folder === to)) return
     save({ ...refOf(source), to, ...(copy ? { name, includeCredentials: login } : {}) })
   } },
   row(icon('server'), title(source.name), code(endpoint(source))),
+  current?.keyId && h(PublicKey, { t, item: profileKeyInfo(current), showType: true, busy, label: t('keySource') }),
   copy && field(t('name'), input({ value: name, maxLength: 64, required: true, 'data-first': '', disabled: busy,
     onChange: e => setEditedName(e.currentTarget.value) })),
   h('fieldset', { disabled: busy }, field(t('destination'), select(destinations, folderLabel, to, setTo))),

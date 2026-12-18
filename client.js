@@ -2,7 +2,7 @@
 window.__ModuleLoader__.load({ id: '@local/dsh-ssh', factory(require) {
 'use strict'
 const React = require('react')
-const css = "/* Theme surfaces are shared with DSH. No separate pane, muted card fills or zebra rows. */\n.ss,.ss-trigger {\n  --ss-bg:var(--dsw-alias-bg-base); --ss-paper:var(--ss-bg);\n  --ss-text:var(--dsw-alias-label-primary); --ss-muted:var(--dsw-alias-label-secondary);\n  --ss-accent:var(--dsw-alias-brand-primary); --ss-ok:var(--dsw-alias-state-success-primary);\n  --ss-warn:var(--dsw-alias-state-warn-primary); --ss-bad:var(--dsw-alias-state-error-primary);\n  --ss-edge:var(--dsw-alias-border-l1); --ss-edge2:var(--dsw-alias-border-l2);\n  --ss-tint:color-mix(in srgb,var(--ss-ok) 6%,transparent);\n  --ss-active:color-mix(in srgb,var(--ss-ok) 11%,transparent);\n  --ss-ink:color-mix(in srgb,var(--ss-ok) 53%,var(--ss-text));\n  --ss-focus:color-mix(in srgb,var(--ss-ok) 76%,var(--ss-text));\n  --ss-mono:ui-monospace,'Cascadia Mono',Consolas,'SFMono-Regular',monospace;\n  font:inherit; font-size:13px; line-height:1.45; color:var(--ss-text); box-sizing:border-box;\n  pointer-events:auto; -webkit-app-region:no-drag; min-width:0;\n}\n.ss * {box-sizing:border-box; min-width:0}\n.ss :is(button,input,textarea) {font:inherit; color:inherit}\n.ss svg,.ss-trigger svg {flex:none; display:block}\n.ss :is(p,h2,h3,pre,ul,li) {margin:0; padding:0; overflow-wrap:anywhere}\n.ss :is(ul,li) {list-style:none}\n.ss h2 {font-size:16px; font-weight:620; line-height:1.4}\n.ss h3,.ss strong {font-size:13px; font-weight:560}\n.ss .ss-hint,.ss small {font-size:12px; line-height:1.45; color:var(--ss-muted); overflow-wrap:anywhere}\n.ss code,.ss pre,.ss textarea.ss-control {font:12px/1.5 var(--ss-mono); white-space:pre-wrap; overflow-wrap:anywhere; user-select:text}\n.ss :is(.ss-row,.ss-check,.ss-tools,.ss-hgroup,.ss-itemTools,.ss-folderTools,.ss-alias,.ss-itemEnd,.ss-profileMeta,.ss-auth,.ss-quickFoot,.ss-connections,.ss-filters) {display:flex; gap:6px; align-items:center}\n.ss .ss-row,.ss .ss-check {flex-wrap:wrap}\n.ss :is(.ss-field,.ss-stack,.ss-listPane,.ss-locked,.ss-noMatch,.ss-empty) {display:flex; flex-direction:column; gap:10px}\n.ss .ss-field {gap:4px}\n.ss .ss-field>span {font-weight:520; font-size:12px}\n.ss .ss-between,.ss .ss-quickFoot {justify-content:space-between}\n.ss .ss-check {cursor:pointer; font-size:12px}\n.ss .ss-check input {margin:0; width:14px; height:14px; accent-color:var(--ss-focus)}\n.ss button,.ss-trigger {display:inline-flex; align-items:center; justify-content:center; flex:none; gap:5px; min-height:30px; white-space:nowrap; cursor:pointer; border:1px solid var(--ss-edge2); border-radius:7px; padding:0 10px; background:transparent; transition:background-color .12s,color .12s,border-color .12s}\n.ss button:disabled {cursor:not-allowed; opacity:.45}\n.ss button:hover:not(:disabled),.ss-trigger:hover {background:var(--ss-tint); color:var(--ss-ink)}\n.ss :is(.ss-icon,.ss-ghost,.ss-text,.ss-id,.ss-tab,.ss-folder,.ss-entry,.ss-filter,.ss-connect) {border-color:transparent}\n.ss .ss-icon {width:28px; height:28px; min-height:28px; padding:0; color:var(--ss-muted); border-radius:6px}\n.ss .ss-small {font-size:12px; min-height:26px; padding-inline:8px}\n.ss :is(.ss-text,.ss-id) {font-size:12px; color:var(--ss-muted); min-height:23px; padding:0 4px}\n.ss .ss-id {font:11px var(--ss-mono); user-select:text}\n.ss .ss-primary {background:var(--ss-ink); color:var(--ss-bg); border-color:transparent; font-weight:550}\n.ss .ss-primary:hover:not(:disabled) {background:color-mix(in srgb,var(--ss-ink) 80%,var(--ss-text)); color:var(--ss-bg)}\n.ss :is(.ss-bad,.ss-danger) {color:var(--ss-bad)}\n.ss .ss-danger:hover:not(:disabled),.ss .ss-folderTools .ss-icon:last-child:hover:not(:disabled) {color:var(--ss-bad); background:color-mix(in srgb,var(--ss-bad) 8%,transparent)}\n.ss .ss-warn {color:var(--ss-warn)}\n.ss .ss-accent {color:var(--ss-ink)}\n.ss .ss-success {color:var(--ss-ok); font-size:12px}\n.ss .ss-feedback {padding-block:3px}\n.ss .ss-response {position:sticky; top:0; z-index:2; background:var(--ss-bg); padding-block:3px}\n.ss-dialog .ss-response {background:var(--ss-paper); top:-4px}\n.ss .ss-dim {color:var(--ss-muted); overflow-wrap:anywhere}\n.ss .ss-selected,.ss .ss-filter[aria-pressed=true] {background:transparent; color:var(--ss-ink); border-color:transparent; font-weight:600; position:relative}\n.ss :is(.ss-filter[aria-pressed=true],.ss-selected)::after {content:''; position:absolute; height:2px; bottom:0; inset-inline:7px; border-radius:2px; background:var(--ss-ok)}\n/* Keep the ring local to plugin controls, not the terminal's helper textarea.\n   Resolve it again on fields so that an invalid field uses its own color. */\n.ss,.ss-trigger,.ss .ss-control {--ss-focus-ring:0 0 0 2px color-mix(in srgb,var(--ss-focus) 16%,transparent)}\n.ss :is(.ss-btn,.ss-log,summary):focus,.ss-trigger:focus {outline:2px solid transparent; outline-offset:-2px}\n.ss :is(.ss-btn,.ss-log,summary):focus-visible,.ss-trigger:focus-visible {outline-color:var(--ss-focus)}\n.ss :is(.ss-primary,.ss-connect,summary):focus-visible {outline-offset:1px}\n.ss .ss-check input:focus-visible {outline:2px solid var(--ss-focus); outline-offset:2px}\n.ss .ss-control {min-width:0; width:100%; min-height:32px; border:1px solid var(--ss-edge2); border-radius:7px; background:var(--ss-bg); padding:5px 9px; color:var(--ss-text); user-select:text}\n.ss .ss-control:enabled:hover,.ss :where(.ss-choiceBox):hover>.ss-control:enabled {border-color:color-mix(in srgb,var(--ss-focus) 45%,var(--ss-edge2))}\n.ss .ss-control:enabled:is(:focus,[aria-expanded=true]),.ss-trigger[aria-expanded=true] {border-color:var(--ss-focus); box-shadow:var(--ss-focus-ring)}\n.ss .ss-control:focus {outline:1px solid transparent; outline-offset:0}\n.ss .ss-control:focus-visible {outline-color:var(--ss-focus)}\n@media (forced-colors:none) {\n  .ss .ss-control:is(:user-invalid,[aria-invalid=true]:not(:placeholder-shown)) {--ss-focus:var(--ss-bad); border-color:var(--ss-focus)}\n}\n@media (forced-colors:active) {\n  .ss,.ss-trigger,.ss .ss-control {--ss-focus:Highlight; --ss-focus-ring:none}\n}\n.ss .ss-control::placeholder {color:var(--ss-muted); opacity:.78}\n.ss .ss-control::file-selector-button {font:inherit; padding:3px 7px; border:0; outline-color:var(--ss-focus); color:var(--ss-ink); border-radius:4px; background:var(--ss-tint); cursor:pointer}\n.ss .ss-control[type=file] {padding:4px; font-size:12px}\n.ss fieldset {margin:0; padding:0; border:none}\n.ss .ss-grid2,.ss .ss-gridPort {display:grid; grid-template-columns:1fr 1fr; gap:10px}\n.ss .ss-gridPort {grid-template-columns:1fr 86px}\n.ss .ss-card {border-inline-start:2px solid var(--ss-accent); padding:4px 10px}\n.ss .ss-alert {color:var(--ss-bad); font-size:12px; padding:6px 9px; border-radius:6px; background:color-mix(in srgb,var(--ss-bad) 7%,transparent); overflow-wrap:anywhere}\n.ss .ss-alert>span {flex:1 1 0; min-width:0}\n.ss .ss-progress {display:flex; align-items:center; gap:8px; flex:1; min-height:25px}\n.ss .ss-progress>i {flex:none; width:13px; height:13px; border:2px solid var(--ss-edge2); border-top-color:var(--ss-focus);\n  border-inline-end-color:var(--ss-focus); border-radius:50%; animation:ss-progress-spin .85s linear infinite}\n@keyframes ss-progress-spin {to {transform:rotate(1turn)}}\n.ss .ss-connectionStatus {position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto;\n  align-items:center; gap:10px; padding:9px 10px 11px; background:var(--ss-tint); border-radius:10px;\n  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ss-ok) 16%,transparent); overflow:hidden}\n.ss .ss-connectionGlyph {width:32px; height:32px; border-radius:9px; display:grid; place-items:center;\n  background:var(--ss-active); color:var(--ss-ink)}\n.ss .ss-connectionText {display:grid; gap:1px; line-height:1.35}\n.ss .ss-connectionText strong {white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; text-align:start}\n.ss .ss-connectionText small {font-size:11.5px; color:var(--ss-ink)}\n.ss .ss-cancelConnect {gap:3px; border-color:var(--ss-edge2); background:var(--ss-paper); color:var(--ss-text);\n  min-height:27px; padding:0 8px 0 6px; border-radius:7px; font-size:12px; font-weight:500}\n.ss .ss-cancelConnect:hover:not(:disabled) {border-color:var(--ss-focus); background:var(--ss-paper)}\n.ss .ss-connectionTrack {position:absolute; inset:auto 0 0; height:3px; overflow:hidden;\n  background:color-mix(in srgb,var(--ss-ok) 14%,transparent)}\n.ss .ss-connectionTrack::after {content:''; display:block; width:44%; height:100%; border-radius:3px;\n  background:linear-gradient(90deg,transparent,var(--ss-focus) 45%,var(--ss-ok) 70%,transparent);\n  animation:ss-connection-slide 1.55s ease-in-out infinite}\n@keyframes ss-connection-slide {from {transform:translateX(-100%)} to {transform:translateX(230%)}}\n@media (prefers-reduced-motion:reduce) {\n  .ss .ss-progress>i,.ss .ss-connectionTrack::after {animation:none}\n  .ss .ss-connectionTrack::after {width:100%; background:repeating-linear-gradient(120deg,var(--ss-focus) 0 6px,transparent 6px 10px)}\n}\n@media (forced-colors:active) {\n  .ss .ss-connectionStatus {outline:1px solid CanvasText; outline-offset:-1px}\n  .ss .ss-connectionTrack::after {background:Highlight; forced-color-adjust:none}\n}\n.ss .ss-search {display:flex; align-items:center; position:relative; flex:1; color:var(--ss-muted)}\n.ss .ss-search>svg {position:absolute; inset-inline-start:10px; pointer-events:none}\n.ss .ss-search .ss-control {padding-inline:31px 8px; min-height:30px; font-size:12px}\n.ss .ss-settings {border-block-start:1px solid var(--ss-edge); padding:7px 0 0}\n.ss .ss-settings>summary {display:flex; gap:7px; align-items:center; padding-block:2px; cursor:pointer; list-style:none; font-size:13px; font-weight:530}\n.ss .ss-settings>summary::-webkit-details-marker {display:none}\n.ss .ss-settings>summary>svg:first-child {color:var(--ss-ink)}\n.ss .ss-settings>summary>small {margin-inline-start:auto; font-weight:400}\n.ss .ss-settings>summary>svg:last-child {color:var(--ss-muted); transition:transform .15s}\n.ss .ss-settings[open]>summary {margin-bottom:8px; color:var(--ss-ink)}\n.ss .ss-settings[open]>summary>svg:last-child {transform:rotate(90deg)}\n.ss .ss-settings .ss-stack {gap:8px}\n.ss .ss-settings .ss-card {padding:3px 0 3px 10px; border-color:var(--ss-edge2)}\n.ss .ss-stack>.ss-settings+.ss-settings {margin-top:-3px}\n.ss fieldset>.ss-row:last-child {border-top:1px solid var(--ss-edge); padding-top:11px}\n.ss .ss-submitTools {justify-content:flex-end}\n.ss fieldset>.ss-row:last-child .ss-primary:first-child:not(:last-child) {background:transparent; color:var(--ss-ink); border-color:var(--ss-edge2)}\n.ss fieldset>.ss-row:last-child .ss-primary:first-child:not(:last-child):hover {background:var(--ss-tint)}\n/* Main library */\n.ss-page {container-type:inline-size; width:100%; height:100%; min-height:0; padding:0 clamp(12px,3vw,36px); overflow:auto; background:var(--ss-bg); scrollbar-width:thin}\n.ss-page .ss-shell {max-width:1060px; margin-inline:auto; padding:clamp(15px,3vh,30px) 0 36px}\n.ss .ss-pageHead,.ss .ss-toolbar {display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}\n.ss .ss-pageHead {margin-bottom:16px}\n.ss .ss-pageHead h2 {font-size:20px; font-weight:620; letter-spacing:-.025em; white-space:nowrap; flex:none}\n.ss .ss-hgroup {gap:8px; flex:1}\n.ss .ss-tools {gap:3px}\n.ss .ss-tools .ss-primary {margin-inline-start:5px}\n.ss .ss-divider {height:16px; border-inline-start:1px solid var(--ss-edge); margin-inline:7px}\n.ss .ss-locked {width:min(335px,100%); margin:clamp(30px,14vh,136px) auto; gap:14px}\n.ss .ss-locked>svg {color:var(--ss-ink)}\n.ss .ss-locked h3 {font-size:17px}\n.ss .ss-empty,.ss .ss-noMatch {align-items:center; text-align:center; justify-content:center; gap:10px}\n.ss .ss-noMatch {padding:24px 0}\n.ss .ss-empty {min-height:min(52dvh,490px); padding:32px 0; gap:14px}\n.ss .ss-empty>.ss-row {justify-content:center; gap:8px}\n.ss .ss-empty .ss-ghost {color:var(--ss-muted); margin-top:-7px}\n.ss .ss-emptyArt {width:116px; height:80px; display:grid; place-items:center; border-radius:50%; position:relative; color:var(--ss-ink); background:radial-gradient(ellipse at center,var(--ss-active),transparent 70%)}\n.ss .ss-emptyArt>svg:first-child {stroke-width:1.15; transform:translateX(-7px)}\n.ss .ss-emptyArt>svg:last-child {position:absolute; right:18px; bottom:10px; background:var(--ss-bg); border-radius:5px; color:var(--ss-ok)}\n.ss .ss-toolbar {padding-bottom:10px; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-toolbar .ss-tools {flex:0 1 325px}\n.ss .ss-toolbar .ss-search {margin-inline-end:4px}\n.ss .ss-filters {gap:3px; flex-wrap:wrap}\n.ss .ss-tagChoice {margin-inline-start:6px; max-width:min(180px,42cqi)}\n.ss .ss-tagChoice .ss-choice>label {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden}\n.ss .ss-tagChoice .ss-choiceButton {width:auto; min-height:28px; padding:0 7px; gap:7px; font-size:12px; color:var(--ss-muted)}\n.ss .ss-clipboard {position:sticky; top:0; z-index:1; padding:4px 8px; border-radius:7px; border:1px solid var(--ss-edge); background:var(--ss-bg); color:var(--ss-ink); font-size:12px}\n.ss .ss-clipboard>span {white-space:nowrap; text-overflow:ellipsis; overflow:hidden; flex:1}\n.ss .ss-filter {color:var(--ss-muted); padding:0 9px; min-height:29px; font-size:12px}\n.ss .ss-filter small,.ss .ss-folder small {font-size:11px; font-variant-numeric:tabular-nums; color:inherit; opacity:.75; font-weight:450}\n.ss .ss-connections {flex-wrap:wrap; gap:5px; max-height:106px; overflow:auto; scrollbar-width:thin}\n.ss .ss-live {font-size:12px; min-height:27px; max-width:100%; padding:0 8px; border-radius:7px; gap:6px; border-color:var(--ss-edge)}\n.ss .ss-live>svg {color:var(--ss-muted); transform:rotate(-45deg)}\n.ss .ss-live span {max-width:185px}\n.ss :is(.ss-live span,.ss-alias strong,.ss-address,.ss-folder>span,.ss-path,.ss-tab span),.ss-trigger .ss-current {overflow:hidden; white-space:nowrap; text-overflow:ellipsis}\n/* A single aligned tree, not two competing folder and card panes. */\n.ss .ss-library {--ss-indent:19px; --ss-line:color-mix(in srgb,var(--ss-accent) 14%,var(--ss-edge)); margin:0; padding:0; display:block}\n.ss .ss-children {position:relative}\n.ss .ss-children::before {content:''; position:absolute; left:calc(13px + var(--ss-depth) * var(--ss-indent)); top:0; bottom:5px; width:1px; background:var(--ss-line); pointer-events:none}\n.ss .ss-profile,.ss .ss-folderRow {display:flex; align-items:center; gap:6px; border-radius:7px; padding:0 5px 0 calc(5px + var(--ss-depth) * var(--ss-indent)); position:relative; transition:background .12s}\n.ss .ss-folderRow {min-height:32px; margin-top:2px}\n.ss .ss-profile {height:32px; flex-wrap:nowrap; padding-block:0}\n.ss :is(.ss-folderRow,.ss-profile):is(:hover,:focus-within) {background:var(--ss-tint)}\n.ss .ss-profile[draggable=true] .ss-entry {cursor:grab}\n.ss .ss-profile[draggable=true] .ss-entry:active,.ss .ss-grip:active {cursor:grabbing}\n.ss .ss-grip {min-height:26px; width:15px; padding:0; border:0; color:var(--ss-muted); cursor:grab; margin-inline-end:-4px}\n.ss .ss-grip svg {stroke-width:3}\n.ss :is(.ss-folderRow,.ss-filter)[data-drop=true] {background:var(--ss-active); box-shadow:inset 0 0 0 1px var(--ss-ok); color:var(--ss-ink)}\n.ss .ss-folder,.ss .ss-entry {display:flex; align-items:center; flex:1; justify-content:flex-start; text-align:start; gap:7px; padding:0 2px; border:0; min-height:30px; border-radius:5px}\n.ss .ss-folder {font-weight:570; gap:6px}\n.ss .ss-folder>svg:first-child,.ss .ss-folder>small {color:var(--ss-muted)}\n.ss .ss-folder>svg:nth-child(2) {color:color-mix(in srgb,var(--ss-ok) 76%,var(--ss-text)); fill:var(--ss-active)}\n.ss .ss-folder small {margin-inline-start:1px}\n.ss .ss-entry {height:32px; flex-flow:row nowrap; gap:9px; overflow:hidden}\n.ss .ss-entry:hover:not(:disabled),.ss .ss-folder:hover:not(:disabled) {background:transparent}\n.ss .ss-alias {flex:none; max-width:min(45%,315px); text-align:start; gap:7px; white-space:nowrap}\n.ss .ss-alias strong {font-size:13px; font-weight:600; line-height:18px}\n.ss .ss-hostIcon {position:relative; flex:none; color:var(--ss-muted)}\n.ss .ss-entry:hover .ss-hostIcon {color:var(--ss-ink)}\n.ss .ss-hostIcon .ss-dot {position:absolute; right:-2px; bottom:-1px; box-shadow:0 0 0 1.5px var(--ss-bg)}\n.ss .ss-address {flex:0 1 auto; min-width:0; color:var(--ss-muted); font:12px/17px var(--ss-mono); text-align:left; user-select:text}\n.ss .ss-itemEnd {flex:none; margin-inline-start:auto; gap:4px; color:var(--ss-muted); white-space:nowrap}\n.ss .ss-profile:hover .ss-itemEnd {color:var(--ss-ink)}\n.ss .ss-profileMeta {flex:none; font-size:12px; color:var(--ss-muted); gap:10px; margin-inline-end:7px}\n.ss .ss-auth {width:68px; font-size:12px; gap:5px; white-space:nowrap; overflow:hidden}\n.ss .ss-auth.ss-unsaved {width:auto}\n.ss .ss-path {max-width:95px}\n.ss .ss-itemTools,.ss .ss-folderTools {gap:1px; flex:none}\n.ss .ss-itemTools .ss-icon,.ss .ss-folderTools .ss-icon {width:26px; min-height:26px; height:26px}\n.ss .ss-folderTools .ss-icon {color:var(--ss-muted)}\n.ss .ss-emptyFolder {padding-inline-start:calc(24px + var(--ss-depth) * var(--ss-indent)); padding-bottom:3px}\n.ss .ss-connect {font-size:12px; font-weight:550; min-height:26px; padding:0 8px; margin-inline-start:5px; color:var(--ss-ink); background:transparent}\n.ss .ss-connect:hover:not(:disabled) {color:var(--ss-bg); background:var(--ss-ink)}\n@media (hover:hover) and (pointer:fine) {\n  .ss .ss-folderTools {opacity:0; transition:opacity .1s}\n  .ss .ss-folderRow:is(:hover,:focus-within) .ss-folderTools {opacity:1}\n  .ss .ss-profile:not(:hover,:focus-within) :is(.ss-grip,.ss-itemTools .ss-icon) {opacity:.64}\n}\n/* Dialogs and compact composer selector */\n.ss-trigger {flex:none; height:28px; min-height:28px; padding:0 5px; gap:4px; color:var(--ss-muted); font-size:12px; font-weight:550; border-color:transparent}\n.ss-trigger[aria-expanded=true],.ss-showBoard {background:transparent; color:var(--ss-ink)}\n.ss-current {max-width:96px}\n.ss-dot {display:inline-block; flex:none; width:7px; height:7px; border-radius:50%; background:var(--dsw-alias-state-success-primary)}\n.ss-dot.ss-busy {background:var(--dsw-alias-state-warn-primary)}\n.ss.ss-dialog {position:fixed; inset:0; margin:auto; max-width:none; max-height:calc(100dvh - 56px); width:min(455px,calc(100vw - 24px)); border:1px solid var(--ss-edge); border-radius:14px; background:var(--ss-paper); padding:16px 18px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain; box-shadow:0 16px 64px color-mix(in srgb,var(--ss-ink) 12%,transparent),0 4px 18px color-mix(in srgb,var(--ss-text) 8%,transparent)}\n.ss-dialog[open] {display:flex; flex-direction:column; gap:12px}\n.ss-dialog[open]>* {flex-shrink:0}\n.ss.ss-dialog:has(>.ss-profileEditor) {width:min(500px,calc(100vw - 24px)); scroll-padding-block:12px 64px}\n.ss .ss-profileEditor .ss-submitTools {position:sticky; bottom:-1px; z-index:1; padding:10px 0 1px; background:var(--ss-paper)}\n.ss .ss-profileEditor fieldset {min-inline-size:0}\n.ss-dialog[open]>.ss-row:first-child svg:not(button svg) {color:var(--ss-ink)}\n/* A live terminal behind the dialog should not force a full-window blur\n   for every input, caret blink or line of output. Keep the same theme veil. */\n.ss-dialog::backdrop {background:color-mix(in srgb,var(--ss-bg) 36%,transparent); backdrop-filter:none}\n.ss.ss-dialog.ss-popover {inset:auto; margin:0; width:min(380px,calc(100vw - 20px)); max-height:min(490px,calc(100dvh - 45px)); padding:11px 13px; gap:8px; border-radius:12px}\n.ss-popover h2 {font-size:14px}\n.ss-popover::backdrop {background:transparent; backdrop-filter:none}\n.ss-popover .ss-quickList {min-height:32px; max-height:290px; overflow:auto; overflow-x:hidden; flex-shrink:1; overscroll-behavior:contain; scrollbar-width:thin}\n.ss-popover .ss-library {--ss-indent:11px}\n.ss-popover .ss-folderRow {margin:0; min-height:28px}\n.ss-popover .ss-folder {min-height:28px; font-size:12px}\n.ss-popover .ss-emptyFolder {padding:0}\n.ss-popover .ss-filter {padding:0 7px; min-height:26px}\n.ss-popover .ss-connections {max-height:64px}\n.ss-popover .ss-entry {gap:8px}\n.ss-popover .ss-address {font-size:11px}\n.ss-popover .ss-quickList+.ss-quickFoot {border-top:1px solid var(--ss-edge); padding-top:8px}\n.ss-popover .ss-quickFoot .ss-ghost {color:var(--ss-muted); padding-inline:4px}\n.ss-popover .ss-quickFoot {flex-wrap:wrap}\n/* Names use their intrinsic width; addresses follow them even on a wide page. */\n@container (max-width:820px) {\n  .ss .ss-profileMeta {display:none}\n  .ss .ss-library {--ss-indent:15px}\n  .ss .ss-toolbar .ss-tools {flex:1; min-width:184px}\n}\n@container (max-width:660px) {\n  .ss .ss-entry {gap:7px}\n  .ss .ss-address {font-size:11px}\n  .ss .ss-pageHead {margin-bottom:10px; gap:4px}\n  .ss .ss-pageHead h2 {font-size:17px}\n  .ss .ss-toolbar {gap:6px; padding-bottom:7px}\n  .ss .ss-filter {padding:0 6px}\n}\n@container (max-width:510px) {\n  .ss .ss-tools {flex-wrap:wrap}\n  .ss .ss-pageHead>.ss-tools {width:100%; justify-content:flex-end}\n  .ss .ss-pageHead>.ss-hgroup:only-child {flex:1}\n  .ss .ss-pageHead .ss-plain {margin-inline-start:auto}\n  .ss .ss-pageHead .ss-divider,.ss .ss-itemTools .ss-icon:nth-child(2),.ss .ss-connect svg {display:none}\n  .ss .ss-library {--ss-indent:10px}\n  .ss .ss-connect {margin:0; padding:0 4px}\n  .ss .ss-folderTools {gap:0}\n  .ss .ss-filter {padding-inline:5px}\n}\n@container (max-width:390px) {\n  .ss .ss-profile {gap:3px}\n  .ss .ss-grip {display:none}\n  .ss .ss-profile .ss-entry {gap:5px}\n  .ss .ss-library {--ss-indent:7px}\n  .ss .ss-folderTools .ss-icon {width:23px}\n}\n@media (max-width:570px) {\n  .ss-current {display:none}\n  .ss-trigger {padding:0 3px}\n  .ss .ss-grid2 {gap:7px}\n  .ss.ss-dialog {padding:13px}\n}\n@media (max-width:380px) {\n  .ss .ss-grid2 {grid-template-columns:1fr}\n}\n@media (prefers-reduced-motion:reduce) {\n  .ss *,.ss-trigger {transition:none!important}\n}\n\n.ss .ss-choice>label {font-size:12px; font-weight:520; overflow-wrap:anywhere}\n.ss .ss-choiceBox {position:relative}\n.ss .ss-choice .ss-control,.ss .ss-choiceList {background:var(--ss-bg); color:var(--ss-text); animation:none; transition:none}\n.ss .ss-choiceButton {justify-content:space-between; text-align:start; user-select:none}\n.ss .ss-choiceButton>span {white-space:nowrap; overflow:hidden; text-overflow:ellipsis}\n.ss .ss-choiceBox .ss-control {padding-inline-end:32px}\n.ss .ss-choiceBox button {position:absolute; inset-block:1px; inset-inline-end:1px; width:30px; min-height:0; padding:0; border:0; background:var(--ss-bg); transition:none}\n.ss .ss-choice button>svg {color:var(--ss-ink)}\n.ss .ss-choice button:hover:not(:disabled) {color:var(--ss-text); background:var(--ss-bg)}\n.ss .ss-choiceBox button:hover:not(:disabled) {background:var(--ss-tint)}\n.ss .ss-choiceBox button:focus-visible,.ss .ss-choiceList:focus-visible {outline:2px solid var(--ss-focus); outline-offset:-2px}\n.ss .ss-choice input:disabled {cursor:not-allowed; opacity:.45}\n.ss .ss-choiceList {position:relative; inset:auto; margin:0; width:100%; max-height:248px; padding:4px; border:1px solid color-mix(in srgb,var(--ss-focus) 28%,var(--ss-edge2)); border-radius:9px; box-shadow:0 5px 18px color-mix(in srgb,var(--ss-ink) 12%,transparent); font:inherit; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; pointer-events:auto; user-select:none}\n.ss .ss-choiceList:popover-open {position:fixed; height:auto}\n.ss .ss-choiceList[hidden] {display:none}\n.ss .ss-choiceList::backdrop {background:transparent; pointer-events:none}\n.ss .ss-choiceOption {display:flex; align-items:center; gap:8px; min-height:30px; padding:5px 8px; border-radius:5px; cursor:pointer; white-space:pre-wrap; overflow-wrap:anywhere}\n.ss .ss-choiceOption>.ss-choiceCaption {display:block}\n.ss .ss-choiceOption[aria-selected=true] {color:var(--ss-ink); font-weight:560}\n.ss .ss-choiceOption>.ss-choiceTick {margin-inline-start:auto; flex:none; color:var(--ss-ok)}\n.ss .ss-choiceOption:hover {background:var(--ss-tint)}\n.ss .ss-choiceOption.ss-cursor {background:var(--ss-active); outline:1px solid var(--ss-focus); outline-offset:-1px}\n.ss .ss-choice:has(.ss-control:focus-visible) .ss-cursor {outline-width:2px; outline-offset:-2px}\n\n/* Tag hues come from validated profile data. Text and focus use theme tokens. */\n.ss .ss-tagDot {display:inline-block; flex:none; width:9px; height:9px; border-radius:50%; forced-color-adjust:none;\n  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ss-text) 21%,transparent)}\n.ss .ss-tagBadges,.ss .ss-tagBadge,.ss .ss-tagMarks,.ss .ss-choiceCaption {display:inline-flex; align-items:center; gap:5px; min-width:0}\n.ss .ss-tagMarks {flex:none; gap:0; padding-inline-start:1px}\n.ss .ss-tagMarks.ss-tagDot {margin-inline-start:1px; padding:0}\n.ss .ss-tagMarks .ss-tagDot+.ss-tagDot {margin-inline-start:-2px; outline:1px solid var(--ss-bg)}\n.ss .ss-choiceCaption {gap:8px; vertical-align:middle}\n.ss .ss-choiceButton .ss-choiceCaption {display:inline-flex}\n.ss .ss-choiceButton .ss-choiceCaption>span:last-child {text-overflow:ellipsis; overflow:hidden; white-space:nowrap}\n.ss .ss-choiceOption .ss-choiceCaption {font-size:12px}\n.ss .ss-tagChoice .ss-choiceButton {height:28px; color:var(--ss-text); padding-inline:9px; min-width:96px}\n.ss .ss-tagChoice .ss-choiceButton:has(.ss-tagMarks) {background:var(--ss-tint)}\n.ss .ss-tagBadges,.ss .ss-tagBadge {max-width:100%; flex:0 1 auto; overflow:hidden; white-space:nowrap; font-size:11px; line-height:17px}\n.ss .ss-tagBadge,.ss .ss-tagChip {border:1px solid color-mix(in srgb,var(--ss-tag-color) 29%,var(--ss-edge));\n  background:color-mix(in srgb,var(--ss-tag-color) 10%,var(--ss-bg)); color:var(--ss-text); border-radius:6px}\n.ss .ss-tagBadge {padding:0 6px; gap:5px}\n.ss .ss-tagBadge .ss-tagDot {width:7px; height:7px}\n.ss .ss-tagBadge [dir],.ss .ss-tagEditor button>[dir] {min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}\n.ss .ss-tagMore {flex:none; color:var(--ss-muted); font-variant-numeric:tabular-nums}\n.ss .ss-entry .ss-tagBadges[data-compact=true] {max-width:24%; flex-shrink:.35}\n.ss .ss-tagBadges[data-compact=true] .ss-tagBadge {border:none; padding:0; background:transparent}\n\n/* Let the tag control sit next to the endpoint instead of adding a fixed\n   address column. Keep a separate, keyboard-accessible action, not a nested button. */\n.ss-page .ss-profile .ss-entry {flex:0 1 auto; min-width:0; max-width:100%}\n.ss .ss-rowTags {flex:0 1 auto; min-height:25px; max-width:min(26%,203px); min-width:26px; padding:2px 4px; gap:4px;\n  border-color:transparent; color:var(--ss-muted); font-size:11.5px; margin-inline-end:auto}\n.ss .ss-rowTags .ss-tagBadge {max-width:90px}\n.ss .ss-rowTags:hover:not(:disabled) {background:var(--ss-active); color:var(--ss-ink)}\n.ss .ss-rowTags:hover .ss-tagBadge {border-color:color-mix(in srgb,var(--ss-tag-color) 55%,var(--ss-edge))}\n.ss .ss-rowTags>span:not(.ss-tagBadges) {overflow:hidden; text-overflow:ellipsis}\n.ss .ss-rowTags:has(>.ss-tagBadges) {min-width:35px}\n.ss .ss-rowTags:has(>svg) {border-style:dashed; border-color:var(--ss-edge); padding-inline:6px}\n@container (max-width:660px) {\n  .ss .ss-rowTags {max-width:70px; gap:0}\n  .ss .ss-rowTags>span:not(.ss-tagBadges),.ss .ss-rowTags .ss-tagBadge [dir] {display:none}\n  .ss .ss-rowTags .ss-tagBadge {border:none; background:transparent; padding:0}\n  .ss .ss-rowTags:has(>svg) {padding:0; border:none}\n}\n@container (max-width:390px) {\n  .ss .ss-rowTags {max-width:42px; padding-inline:2px}\n  .ss .ss-rowTags .ss-tagMore {display:none}\n}\n\n/* One compact picker for the full profile and the row shortcut. */\n.ss.ss-dialog.ss-tagDialog {width:min(398px,calc(100vw - 24px)); padding:14px; gap:10px; max-height:min(530px,calc(100dvh - 24px))}\n.ss .ss-tagEditor,.ss .ss-tagPicker {display:flex; flex-direction:column; gap:7px; container:ss-tags / inline-size}\n.ss .ss-tagPicker[popover] {inset:auto; margin:0; height:auto; padding:10px; border:1px solid var(--ss-edge2); border-radius:11px;\n  background:var(--ss-paper); color:var(--ss-text); pointer-events:auto; overflow:auto; overscroll-behavior:contain;\n  scrollbar-width:thin; box-shadow:0 6px 24px color-mix(in srgb,var(--ss-text) 14%,transparent)}\n.ss .ss-tagPicker:popover-open {position:fixed}\n.ss .ss-tagPicker::backdrop {background:transparent; pointer-events:none}\n.ss .ss-tagPicker>:not(.ss-tagOptions) {flex-shrink:0}\n.ss .ss-tagPicker .ss-tagOptions {min-height:28px}\n.ss .ss-tagAdd {gap:4px; color:var(--ss-ink); border-style:dashed}\n.ss .ss-tagAdd:is(:hover,[aria-expanded=true]):not(:disabled) {border-color:var(--ss-focus); background:var(--ss-tint)}\n.ss .ss-tagHead,.ss .ss-tagLine,.ss .ss-tagChips,.ss .ss-tagOptions,.ss .ss-tagChip,.ss .ss-tagPalette,.ss .ss-tagCustom {display:flex; align-items:center; gap:6px}\n.ss .ss-tagHead {justify-content:space-between; font-weight:520; font-size:12px; line-height:18px}\n.ss .ss-tagHead small {font-size:11px; font-weight:400; font-variant-numeric:tabular-nums}\n.ss .ss-tagChips,.ss .ss-tagOptions {flex-wrap:wrap; align-content:flex-start; gap:5px; max-height:121px; overflow:auto; padding:1px; scrollbar-width:thin; overscroll-behavior:contain}\n.ss .ss-tagOptions[data-expanded=true] {max-height:min(208px,30dvh)}\n.ss .ss-tagDialog .ss-tagHead {font-weight:450; color:var(--ss-muted)}\n.ss .ss-tagHead>span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}\n.ss .ss-tagHead>small {flex:none}\n.ss .ss-tagChip {max-width:100%; gap:0; overflow:hidden; border-radius:7px}\n.ss .ss-tagChip[data-editing=true] {border-color:var(--ss-focus); background:var(--ss-active)}\n.ss .ss-tagChip button {min-height:24px; height:24px; background:transparent; border:none; border-radius:5px; font-size:12px; padding:0 4px}\n.ss .ss-tagChip .ss-tagName {flex:0 1 auto; padding-inline-start:8px; font-weight:530; gap:6px}\n.ss .ss-tagChip .ss-tagClear {color:var(--ss-muted); width:22px}\n.ss .ss-tagChip button:hover:not(:disabled) {background:color-mix(in srgb,var(--ss-tag-color) 12%,transparent); color:var(--ss-text)}\n.ss .ss-tagChip .ss-tagClear:hover:not(:disabled) {color:var(--ss-bad)}\n.ss .ss-tagChip[data-editing=true] button {opacity:1}\n.ss .ss-tagText {position:relative; display:flex; align-items:center; flex:1; color:var(--ss-muted)}\n.ss .ss-tagText>svg,.ss .ss-tagText>.ss-tagDot {position:absolute; inset-inline-start:9px; pointer-events:none}\n.ss .ss-tagText>.ss-tagDot {inset-inline-start:11px; width:10px; height:10px}\n.ss .ss-tagText>.ss-control {min-height:31px; padding:4px 30px 4px 30px; font-size:12.5px}\n.ss .ss-tagText>.ss-icon {position:absolute; inset-inline-end:4px; min-height:23px; height:23px; width:23px}\n.ss .ss-tagLine .ss-tagNew {height:31px; color:var(--ss-ink); border-color:var(--ss-edge2); padding:0 9px; gap:4px}\n.ss .ss-tagLine .ss-tagNew:hover:not(:disabled) {border-color:var(--ss-focus)}\n.ss .ss-tagLine .ss-tagAccept {background:var(--ss-active); color:var(--ss-ink)}\n.ss .ss-tagLine .ss-tagAccept:hover:not(:disabled) {background:var(--ss-ink); color:var(--ss-bg)}\n.ss .ss-tagOption,.ss .ss-tagCreate {max-width:100%; min-height:26px; padding:0 7px; font-size:12px; line-height:1.35; border-radius:7px; gap:6px}\n.ss .ss-tagOption {border-color:var(--ss-edge); color:var(--ss-text)}\n.ss .ss-tagOption svg {color:var(--ss-muted)}\n.ss .ss-tagOption:is(:hover,:focus-visible,[data-cursor=true]):not(:disabled) {background:color-mix(in srgb,var(--ss-tag-color) 10%,var(--ss-bg)); border-color:color-mix(in srgb,var(--ss-tag-color) 35%,var(--ss-edge)); color:var(--ss-text)}\n.ss .ss-tagOption[data-cursor=true] {outline:2px solid var(--ss-focus); outline-offset:-2px}\n.ss .ss-tagExpand {align-self:flex-start; color:var(--ss-ink); padding-inline:1px}\n.ss .ss-tagCreate {justify-content:flex-start; color:var(--ss-ink); border:none; background:var(--ss-tint); min-height:30px}\n.ss .ss-tagCreate kbd {margin-inline-start:auto; color:var(--ss-muted); font:inherit}\n.ss .ss-tagEdit {display:grid; gap:7px}\n.ss .ss-tagError {color:var(--ss-bad)}\n.ss .ss-tagPalette {flex-wrap:wrap; gap:5px 9px}\n.ss .ss-tagPresets {display:grid; grid-template-columns:repeat(10,1fr); flex:1 1 236px}\n.ss .ss-tagPresets label {position:relative; display:grid; place-items:center; height:29px; border-radius:6px; cursor:pointer}\n.ss .ss-tagPresets input {position:absolute; inset:0; margin:0; width:100%; height:100%; cursor:pointer; opacity:0}\n.ss .ss-tagPresets .ss-tagDot {width:16px; height:16px; pointer-events:none}\n.ss .ss-tagPresets input:checked+.ss-tagDot {outline:2px solid var(--ss-focus); outline-offset:2px}\n.ss .ss-tagPresets label:hover,.ss .ss-tagCustom:hover {background:var(--ss-tint)}\n.ss .ss-tagCustom {height:28px; padding-inline:7px; border-radius:6px; font-size:12px; white-space:nowrap; cursor:pointer; border:1px solid var(--ss-edge2)}\n.ss .ss-tagCustom input {appearance:none; width:16px; height:16px; margin:0; padding:0; border:none; background:transparent; cursor:pointer}\n.ss .ss-tagCustom input::-webkit-color-swatch-wrapper {padding:0}\n.ss .ss-tagCustom input::-webkit-color-swatch {border:1px solid var(--ss-edge); border-radius:4px}\n.ss .ss-tagCustom input:focus {outline:none; box-shadow:none}\n.ss .ss-tagCustom:is(:focus-within,[data-selected=true]) {border-color:var(--ss-focus); box-shadow:var(--ss-focus-ring)}\n.ss .ss-tagPresets label:has(input:focus-visible) {outline:2px solid var(--ss-focus); outline-offset:-1px}\n@container ss-tags (max-width:255px) {\n  .ss .ss-tagPresets {grid-template-columns:repeat(5,1fr)}\n}\n@media (forced-colors:active) {\n  .ss .ss-tagCustom:focus-within,.ss .ss-tagOption[data-cursor=true],.ss .ss-tagPresets label:has(input:focus-visible) {outline:2px solid Highlight}\n}\n\n/* Group the key library with the page title so it stays visible even before\n   creating the first profile, and keep its label on narrow layouts. */\n.ss .ss-pageHead>.ss-hgroup {flex:1 0 auto; max-width:100%; flex-wrap:wrap}\n.ss .ss-pageHead>.ss-tools {flex-wrap:wrap; margin-inline-start:auto}\n.ss .ss-keyLaunch {margin-inline-start:6px; color:var(--ss-ink); font-weight:540; border-color:var(--ss-edge2)}\n.ss .ss-keyLaunch:hover:not(:disabled) {border-color:var(--ss-focus)}\n@container (max-width:660px) {\n  .ss .ss-keyLaunch {margin-inline-start:auto; padding-inline:8px; font-size:12px}\n  .ss .ss-pageHead>.ss-tools {justify-content:flex-end}\n}\n\n.ss.ss-dialog:has(>.ss-keyManager) {width:min(506px,calc(100vw - 24px))}\n.ss .ss-keyManager {container:ss-keys / inline-size}\n.ss .ss-keyManager .ss-search {flex:auto}\n.ss .ss-keyManager .ss-noMatch {color:var(--ss-muted)}\n.ss .ss-keyList,.ss .ss-keyLinks {overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}\n.ss .ss-keyList {max-height:min(47dvh,410px); border-top:1px solid var(--ss-edge)}\n.ss .ss-keyRow {padding:9px 0; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-keyLine,.ss .ss-keyLinks li {display:flex; align-items:center; gap:6px}\n.ss .ss-boundKey {padding:6px 8px; border:1px solid var(--ss-edge2); border-radius:7px; background:var(--ss-bg)}\n.ss .ss-boundKey strong {overflow-wrap:anywhere}\n.ss .ss-profileEditor .ss-field>.ss-row>label,.ss .ss-keyLogin .ss-field>label {font-size:12px; font-weight:520}\n.ss .ss-passwordBox {position:relative; display:flex; align-items:center}\n.ss .ss-passwordBox>.ss-control {padding-inline-end:38px}\n.ss .ss-passwordBox>.ss-control::-ms-reveal {display:none}\n.ss .ss-passwordBox>.ss-control[title]::placeholder {letter-spacing:2px; color:var(--ss-text); opacity:.85}\n.ss textarea.ss-keyText {resize:vertical; min-height:78px; max-height:35dvh; overflow-wrap:anywhere; white-space:pre-wrap}\n.ss .ss-passwordBox>.ss-eye {position:absolute; inset-inline-end:3px; height:26px; min-height:26px; padding:0}\n.ss .ss-eye[aria-pressed=true] {color:var(--ss-ink); background:var(--ss-active)}\n.ss .ss-eye[aria-busy=true] {cursor:progress}\n.ss .ss-keyLine>svg {color:var(--ss-ink); margin-inline:3px}\n.ss .ss-keyMeta {display:flex; flex-direction:column; flex:1; gap:1px}\n.ss .ss-keyCount {font-variant-numeric:tabular-nums; margin-inline-end:3px}\n.ss .ss-keyLine>span:last-child {display:flex}\n.ss .ss-keyLine>span:last-child .ss-icon:hover:not(:disabled) {color:var(--ss-bad)}\n.ss .ss-keyLinks {max-height:min(24dvh,165px); border-inline-start:2px solid var(--ss-edge2); padding-inline-start:9px}\n.ss .ss-keyLinks li {gap:4px 7px; padding-block:3px; flex-wrap:wrap; color:var(--ss-muted); font-size:12px}\n.ss .ss-keyLinks li span {color:var(--ss-text); flex:1 1 110px}\n.ss .ss-keyLinks code {font-size:11.5px; overflow-wrap:anywhere}\n.ss .ss-keyRow .ss-keyLinks,.ss .ss-keyRow .ss-hint {margin:6px 4px 0 28px}\n.ss .ss-keyManager .ss-check,.ss .ss-keyLogin .ss-check {display:grid; grid-template-columns:14px 1fr; align-items:start}\n.ss .ss-keyManager .ss-check input,.ss .ss-keyLogin .ss-check input {margin-top:2px}\n.ss .ss-keyLogin .ss-check+.ss-check {margin-top:-3px}\n@container ss-keys (max-width:335px) {\n  .ss .ss-keyLine {display:grid; grid-template-columns:1fr auto auto; gap:3px}\n  .ss .ss-keyLine>svg {display:none}\n  .ss .ss-keyCount {grid-area:2 / 1 / 3 / -1; justify-self:start; padding:0}\n  .ss .ss-keyRow .ss-keyLinks,.ss .ss-keyRow .ss-hint {margin-inline:0}\n  .ss .ss-keyManager>.ss-row {gap:6px; align-items:stretch}\n}\n\n.ss.ss-dialog:has(>.ss-import) {width:min(620px,calc(100vw - 24px))}\n.ss .ss-import {container:ss-import / inline-size}\n.ss .ss-import fieldset {min-inline-size:0}\n.ss .ss-importText {resize:vertical; min-height:96px; max-height:35dvh}\n.ss .ss-importRows {overflow:auto; max-height:min(44dvh,420px); scrollbar-width:thin; overscroll-behavior:contain; border-block:1px solid var(--ss-edge)}\n.ss .ss-importRow {padding:10px 3px; display:grid; grid-template-columns:1fr; gap:8px}\n.ss .ss-importRow+.ss-importRow {border-top:1px solid var(--ss-edge)}\n.ss .ss-importRow[data-selected=true] {grid-template-columns:minmax(0,1fr) minmax(190px,43%)}\n.ss .ss-importRow>.ss-check {align-items:start; flex-wrap:nowrap; gap:9px; align-self:start}\n.ss .ss-importRow>.ss-check input {flex:none; margin-top:3px}\n.ss .ss-importDetail {display:grid; gap:1px; overflow-wrap:anywhere}\n.ss .ss-importLogin {gap:6px}\n.ss .ss-importLogin .ss-row {flex-wrap:wrap}\n.ss .ss-importLogin .ss-choiceButton {font-size:12px}\n.ss .ss-importLogin .ss-choiceButton>span {overflow:hidden; text-overflow:ellipsis}\n@container ss-import (max-width:465px) {\n  .ss .ss-importRow[data-selected=true] {grid-template-columns:1fr}\n  .ss .ss-importLogin {margin-inline-start:22px}\n}\n\n/* DSH owns the pane, title, fullscreen and floating chrome. */\n.ss.ss-workbench {display:flex; flex-direction:column; height:100%; width:100%; flex:1; min-height:0; overflow:hidden; background:var(--ss-bg); color:var(--ss-text); container:ss-workbench / inline-size; padding:0 7px 5px; user-select:none}\n.ss-workbench :is(.ss-consoleBar,.ss-paneHead,.ss-modeBar,.ss-tabs,.ss-target,.ss-command,.ss-statusLine,.ss-blankBar) {display:flex; align-items:center; gap:5px; flex:none}\n.ss-workbench .ss-consoleBar {min-height:35px; border-block-end:1px solid var(--ss-edge); padding-inline:2px}\n.ss-workbench .ss-tabs {flex:1; overflow-x:auto; gap:2px; scrollbar-width:thin; overscroll-behavior-x:contain}\n.ss-workbench .ss-tabsLabel {color:var(--ss-muted); font-size:12px; font-weight:550; padding:0 7px}\n.ss-workbench .ss-tab {font-size:12px; border-radius:5px 5px 0 0; border:0; border-bottom:2px solid transparent; line-height:1.3; padding-inline:8px; max-width:162px; min-height:30px; color:var(--ss-muted)}\n.ss-workbench .ss-tab[aria-pressed=true] {color:var(--ss-ink); font-weight:570; border-bottom-color:var(--ss-ok)}\n.ss-workbench .ss-icon {height:26px; min-height:26px; width:26px; padding:0; border:none; border-radius:5px}\n.ss-workbench .ss-tools {gap:0; flex:none}\n.ss-workbench .ss-tools>.ss-icon:first-child {color:var(--ss-ink)}\n.ss-workbench .ss-panes {display:grid; flex:1; min-height:0; grid-template: minmax(0,1fr) / minmax(0,1fr); overflow:auto; scrollbar-width:thin}\n.ss-workbench .ss-panes.ss-rows {--ss-min-pane:216px;\n  grid-template-rows:clamp(var(--ss-min-pane),calc(var(--ss-ratio) - 3px),calc(100% - var(--ss-min-pane) - 6px)) 6px minmax(var(--ss-min-pane),1fr)}\n.ss-workbench .ss-panes.ss-columns {grid-template-columns:clamp(200px,calc(var(--ss-ratio) - 3px),calc(100% - 206px)) 6px minmax(200px,1fr)}\n.ss-workbench .ss-sash {display:grid; place-items:center; touch-action:none; position:relative; z-index:1}\n.ss-workbench .ss-sash::before {content:''; background:var(--ss-edge2); width:100%; height:1px}\n.ss-workbench .ss-rows>.ss-sash {cursor:row-resize}\n.ss-workbench .ss-columns>.ss-sash {cursor:col-resize}\n.ss-workbench .ss-columns>.ss-sash::before {width:1px; height:100%}\n.ss-workbench .ss-sash:is(:hover,:active,:focus-visible)::before {background:var(--ss-focus); min-height:3px; min-width:3px}\n.ss-workbench .ss-sash:focus-visible {outline:1px solid var(--ss-focus); outline-offset:-2px}\n.ss-workbench .ss-pane {display:flex; flex-direction:column; min-height:0; overflow:auto; scrollbar-width:thin; padding:0 3px; container:ss-pane / inline-size; position:relative}\n.ss-workbench .ss-paneHead {min-height:32px; gap:1px; flex-wrap:wrap; padding-inline:3px 0; border-top:2px solid transparent}\n.ss-workbench .ss-split .ss-currentPane .ss-paneHead {border-top-color:var(--ss-ok)}\n.ss-workbench .ss-target {flex:1; padding:0 3px; gap:6px; overflow:hidden; min-width:70px; font:12px/1.45 var(--ss-mono)}\n.ss-workbench .ss-target>span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap; user-select:text}\n.ss-workbench .ss-target b {color:var(--ss-ink); font-weight:550; flex:none}\n.ss-workbench .ss-tabBody {display:flex; flex-direction:column; height:100%; min-height:175px; gap:3px}\n.ss-workbench .ss-tabBody>.ss-progress,.ss-workbench>.ss-progress {flex:none; min-height:22px}\n.ss-workbench .ss-modeBar {gap:2px; padding-block-end:3px; border-bottom:1px solid var(--ss-edge); flex-wrap:wrap}\n.ss-workbench .ss-modeBar .ss-filter {padding:0 7px; min-height:25px; border-radius:4px}\n.ss-workbench .ss-modeBar .ss-filter[aria-pressed=true] {color:var(--ss-ink)}\n.ss-workbench .ss-modeBar .ss-icon {margin-inline-start:auto}\n.ss-workbench .ss-confirm {display:flex; flex:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px; padding:6px; border-bottom:1px solid var(--ss-edge)}\n.ss-workbench .ss-confirm>.ss-row {margin-inline-start:auto}\n.ss-workbench :is(.ss-portView,.ss-logbox,.lssh-pty) {position:relative; flex:1; width:100%; min-height:62px; overflow:hidden; background:var(--ss-bg); color:var(--ss-text); user-select:text}\n.ss-workbench .ss-portView {padding:4px 2px 8px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}\n.ss-workbench .ss-recovery {padding:5px 4px; gap:5px; max-height:52%; overflow:auto; scrollbar-width:thin}\n.ss-workbench .ss-recovery>* {flex:none}\n.ss-workbench .ss-logArea {display:flex; flex-direction:column; flex:1; min-height:62px}\n.ss-workbench .ss-logArea.ss-withCommand {min-height:calc(62px + 22px + 32px)}\n.ss-workbench .ss-logbox>.ss-icon {position:absolute; right:6px; top:4px; background:var(--ss-bg); z-index:1}\n.ss-workbench .ss-log {height:100%; width:100%; overflow:auto; padding:6px 32px 6px 6px; overscroll-behavior:contain; scrollbar-width:thin; user-select:text; font-size:13px; line-height:1.5}\n.ss-workbench .ss-commandGrip {display:flex; flex:none; height:22px; align-items:center; gap:6px; cursor:ns-resize; touch-action:none; outline:none}\n.ss-workbench .ss-commandGrip::before,.ss-workbench .ss-commandGrip::after {content:''; flex:1; height:1px; background:var(--ss-edge)}\n.ss-workbench .ss-commandGrip>span {display:grid; place-content:center; pointer-events:none; width:44px; height:14px; border-radius:8px; color:var(--ss-ink);\n  background:var(--ss-tint); border:1px solid var(--ss-edge2); transition:background-color .12s,border-color .12s}\n.ss-workbench .ss-commandGrip svg {transform:rotate(90deg); stroke-width:3}\n.ss-workbench .ss-commandGrip:is(:hover,:active,:focus-visible)>span {border-color:var(--ss-focus); background:var(--ss-active)}\n.ss-workbench .ss-commandGrip:focus-visible>span {outline:2px solid var(--ss-focus); outline-offset:1px}\n/* Let flex shrink the row even before ResizeObserver reports a smaller pane. */\n.ss-workbench .ss-command {flex:0 1 auto; min-height:32px; gap:6px; align-items:flex-end}\n.ss-workbench .ss-command textarea {flex:1; height:100%; min-height:32px; resize:none; overflow:auto; scrollbar-width:thin; padding:6px 8px}\n.ss-workbench .ss-command button {font-size:12px; padding-inline:8px; height:32px}\n.ss-workbench .ss-command button:disabled {color:var(--ss-ink); border-color:var(--ss-edge2); background:transparent; opacity:.8}\n.ss-workbench .ss-statusLine {flex-wrap:wrap; justify-content:space-between; border-top:1px solid var(--ss-edge); padding:4px; color:var(--ss-muted); font-size:11px; font-variant-numeric:tabular-nums}\n.ss-workbench .ss-statusLine>span:first-child {font-family:var(--ss-mono); user-select:text}\n.ss-workbench .ss-blankBar {justify-content:flex-end; height:26px}\n.ss .ss-picker {display:flex; flex-direction:column; gap:8px; padding:6px 3px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}\n.ss-dialog .ss-picker {max-height:min(65dvh,530px)}\n.ss .ss-picker>* {flex:none}\n.ss .ss-picker .ss-library {--ss-indent:10px}\n.ss .ss-picker .ss-search {flex:none}\n@container ss-workbench (max-width:352px) {\n  .ss-workbench .ss-panes.ss-rows {--ss-min-pane:240px}\n}\n@container ss-pane (max-width:345px) {\n  .ss-workbench .ss-modeBar .ss-filter {padding-inline:5px; font-size:11.5px}\n  .ss-workbench .ss-command button svg,.ss-workbench .ss-filters button svg {display:none}\n  .ss-workbench .ss-statusLine>span:nth-child(2) {display:none}\n  .ss-workbench .ss-target {min-width:100%; min-height:24px}\n  .ss-workbench .ss-paneHead {justify-content:flex-end}\n  .ss-workbench .ss-picker .ss-filter {padding-inline:4px}\n}\n@container ss-pane (max-width:245px) {\n  .ss-workbench .ss-modeBar .ss-filter {padding-inline:3px; font-size:11px}\n  .ss-workbench .ss-statusLine>span:last-child {display:none}\n  .ss-workbench .ss-paneHead {gap:0}\n  .ss-workbench .ss-command button {padding-inline:6px}\n  .ss-workbench .ss-picker .ss-library {--ss-indent:6px}\n  .ss-workbench .ss-picker :is(.ss-entry,.ss-alias) {gap:4px}\n}\n\n/* These are fields in the profile editor, not disclosure buttons. */\n.ss .ss-proxy {container:ss-proxy / inline-size; display:flex; flex-direction:column; gap:8px}\n.ss .ss-proxyHead {display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:12px}\n.ss .ss-proxyHead h3,.ss .ss-portHead h3 {display:flex; align-items:center; gap:7px; font-size:13px; font-weight:560}\n.ss .ss-proxyHead h3 svg,.ss .ss-portHead h3 svg {color:var(--ss-ink)}\n.ss .ss-proxyModes {display:grid; grid-template-columns:repeat(3,1fr); gap:2px; padding:2px; border:1px solid var(--ss-edge2); border-radius:8px}\n.ss .ss-proxyUrl {font:12.5px/1.5 var(--ss-mono)}\n.ss .ss-proxyModes label {position:relative; display:grid; font-size:12px; text-align:center; overflow-wrap:anywhere}\n.ss .ss-proxyModes input {position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}\n.ss .ss-proxyModes span {display:grid; place-items:center; min-height:27px; border:1px solid transparent; border-radius:5px; color:var(--ss-muted)}\n.ss .ss-proxyModes input:enabled:not(:checked):hover+span {background:var(--ss-tint); color:var(--ss-text)}\n.ss .ss-proxyModes input:checked+span {background:var(--ss-active); color:var(--ss-ink); font-weight:600; border-color:var(--ss-focus)}\n.ss .ss-proxyModes input:focus-visible+span {outline:2px solid var(--ss-focus); outline-offset:1px}\n.ss .ss-proxyModes input:disabled {cursor:not-allowed}\n.ss .ss-proxyModes input:disabled+span {opacity:.6}\n.ss .ss-proxyOptions,.ss .ss-proxyLogin {display:flex; align-items:center; flex-wrap:wrap; gap:3px 14px; font-size:12px}\n.ss .ss-proxyOptions:empty {display:none}\n.ss .ss-proxyLogin>span {font-weight:520}\n.ss .ss-proxy .ss-check {min-height:24px}\n.ss .ss-proxy .ss-check input {cursor:inherit}\n@media (forced-colors:active) { .ss .ss-proxyModes input:checked+span {text-decoration:underline} }\n@media (pointer:coarse) { .ss .ss-proxyModes span {min-height:36px} }\n@container ss-proxy (max-width:360px) {\n  .ss .ss-proxyHead {grid-template-columns:1fr; gap:6px}\n}\n@container ss-proxy (max-width:330px) {\n  .ss .ss-proxyLogin>span {flex-basis:100%}\n  .ss .ss-proxy .ss-grid2 {grid-template-columns:1fr}\n}\n\n/* One surface for the port list and editor. The containing sidebar owns scrolling. */\n.ss .ss-ports {container:ss-ports / inline-size; width:100%; font-size:12px; overflow-wrap:anywhere}\n.ss .ss-portHead button {margin-inline-start:auto; max-width:100%; white-space:normal}\n.ss .ss-portPanel {background:var(--ss-bg)}\n.ss .ss-ports .ss-hint {padding-block-start:4px}\n.ss .ss-ports :is(button,input) {transition:none}\n.ss .ss-ports .ss-icon {width:24px; height:24px; min-height:24px; border-radius:4px}\n.ss .ss-ports .ss-portAdd {display:flex; justify-content:flex-start; width:100%; min-height:30px; padding:3px;\n  border-color:transparent; border-radius:0; color:var(--ss-ink); white-space:normal; text-align:start}\n.ss .ss-portTable,.ss .ss-portTable :is(thead,tbody) {display:block; margin:0; width:100%; border:none; font:inherit; color:inherit}\n.ss .ss-portLine {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(145px,1.15fr) 50px;\n  gap:7px; align-items:center; min-height:31px; padding:2px 3px; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-portLine :is(th,td),.ss .ss-portError td {padding:0; border:0; text-align:start; font-weight:400; background:transparent}\n.ss .ss-portTable thead .ss-portLine {min-height:26px; color:var(--ss-muted)}\n.ss .ss-portLine th {font-weight:520}\n.ss .ss-portTable tbody .ss-portLine:is(:hover,:focus-within) {background:var(--ss-tint)}\n.ss .ss-portLine:has(+.ss-portError) {border-bottom-color:transparent}\n.ss .ss-portError:not(:has(+.ss-portError)) {border-bottom:1px solid var(--ss-edge)}\n.ss .ss-portTarget code>span {color:var(--ss-muted)}\n.ss .ss-portTarget b {font-weight:600}\n.ss .ss-portMeta {display:grid; grid-template-columns:1.15fr 1fr; align-items:center; gap:5px; color:var(--ss-muted)}\n.ss .ss-portPhase,.ss .ss-portTools,.ss .ss-portError div {display:flex; align-items:center; gap:5px}\n.ss .ss-portPhase i {flex:none; width:7px; height:7px; border:1px solid currentColor; border-radius:50%}\n.ss .ss-portPhase[data-phase=listening] i {background:var(--ss-ok); border-color:var(--ss-ok)}\n.ss .ss-portPhase:is([data-phase=starting],[data-phase=stopping],[data-phase=pending]) i {background:var(--ss-warn); border-color:var(--ss-warn)}\n.ss .ss-portTools {justify-content:flex-end; gap:1px}\n.ss .ss-portError,.ss .ss-portError td {display:block}\n.ss .ss-portError div {color:var(--ss-warn); padding:3px; align-items:baseline}\n.ss .ss-portError svg {align-self:flex-start; margin-top:2px}\n\n/* Remote port first: entering just that number uses IPv4 loopback and an assigned port. */\n.ss .ss-portEdit {padding-block:6px; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-portBtns {display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:4px; padding-top:5px}\n.ss .ss-portBtns .ss-btn {min-height:26px; padding-inline:8px; border-radius:5px; white-space:normal; max-width:100%}\n.ss .ss-portFields {display:grid; grid-template-columns:1fr .95fr minmax(108px,1.35fr); align-items:end; gap:6px}\n.ss .ss-ports .ss-field {gap:3px}\n.ss .ss-ports .ss-field>:is(span,label):first-child {font-weight:500; color:var(--ss-muted)}\n.ss .ss-portFields .ss-control {font:12px/1.4 var(--ss-mono); padding:3px 6px; border-radius:5px; min-height:27px; gap:3px}\n.ss .ss-portSaved {display:grid; grid-template-columns:minmax(0,1fr) 28px; align-items:end; gap:6px; padding-block:5px}\n.ss .ss-ports:has(.ss-portOptions small) .ss-portSaved {grid-template-columns:minmax(0,1fr) 78px}\n.ss .ss-portSaved+.ss-portSaved {border-block-start:1px solid var(--ss-edge)}\n.ss .ss-portSaved:last-child {padding-block-end:0}\n.ss .ss-portSaved>small {grid-column:1/-1; color:var(--ss-ink)}\n.ss .ss-portSaved:is(:hover,:focus-within) {background:var(--ss-tint)}\n.ss .ss-portOptions {display:flex; gap:4px; align-items:center; justify-content:flex-end}\n.ss .ss-portOptions .ss-icon {width:28px; height:28px}\n.ss .ss-portOptions .ss-icon:hover:not(:disabled) {color:var(--ss-bad)}\n@container ss-ports (min-width:535px) {\n  .ss .ss-portEdit fieldset {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; column-gap:8px}\n}\n@container ss-ports (max-width:459px) {\n  .ss .ss-portLine {grid-template-columns:1fr 1fr minmax(73px,.6fr) 49px; gap:5px}\n  .ss .ss-portMeta {grid-template-columns:1fr; gap:0}\n  .ss .ss-portTable th.ss-portMeta span+span {display:none}\n}\n@container ss-ports (min-width:390px) {\n  /* Keep the labels available to assistive technology on every editable row. */\n  .ss .ss-portSaved+.ss-portSaved .ss-field>:is(span,label):first-child {\n    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}\n}\n@container ss-ports (max-width:355px) {\n  .ss .ss-ports:has(.ss-portOptions small) .ss-portSaved {grid-template-columns:1fr; gap:2px}\n  .ss .ss-portSaved .ss-portFields {grid-template-columns:1fr 1fr}\n  .ss .ss-portSaved .ss-portFields .ss-field:last-child {grid-column:1/-1}\n}\n@container ss-ports (width < 380px) {\n  .ss .ss-portLine {grid-template-columns:1fr 1fr; gap:0 6px; padding-block:4px}\n  .ss .ss-portTable th:is(.ss-portMeta,.ss-portTools) {display:none}\n  .ss .ss-portMeta {display:flex; gap:0 8px; flex-wrap:wrap}\n}\n@container ss-ports (240px <= width < 380px) {\n  .ss .ss-portLine td.ss-portMeta {grid-area:2/1/3/-1; padding-inline-end:54px}\n  .ss .ss-portLine td.ss-portTools {grid-area:2/2; justify-self:end}\n}\n@container ss-ports (max-width:279px) {\n  .ss .ss-portHead {gap:4px}\n  .ss .ss-portHead button {padding-inline:5px}\n  .ss .ss-portFields {grid-template-columns:1fr 1fr}\n  .ss .ss-portFields .ss-field:last-child {grid-column:1/-1}\n}\n@container ss-ports (width < 240px) {\n  .ss .ss-portHead svg {display:none}\n  .ss .ss-portTable thead {display:none}\n  .ss .ss-portLine {grid-template-columns:1fr auto}\n  .ss .ss-portLine td[data-label] {grid-column:1/-1; display:flex; flex-wrap:wrap; gap:0 8px; justify-content:space-between}\n  .ss .ss-portLine td[data-label]::before {content:attr(data-label); color:var(--ss-muted)}\n}\n@container ss-ports (max-width:168px) {\n  .ss .ss-portFields {grid-template-columns:1fr}\n  .ss .ss-portOptions {flex-wrap:wrap}\n}\n@media (pointer:coarse) {\n  .ss .ss-proxy .ss-check,.ss .ss-portHead button,.ss .ss-portFields .ss-control,\n  .ss .ss-portOptions .ss-icon {min-height:36px}\n  .ss .ss-portOptions .ss-icon {width:32px}\n}\n\n/**\n * Copyright (c) 2014 The xterm.js authors. All rights reserved.\n * Copyright (c) 2012-2013, Christopher Jeffrey (MIT License)\n * https://github.com/chjj/term.js\n * @license MIT\n *\n * Permission is hereby granted, free of charge, to any person obtaining a copy\n * of this software and associated documentation files (the \"Software\"), to deal\n * in the Software without restriction, including without limitation the rights\n * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n * copies of the Software, and to permit persons to whom the Software is\n * furnished to do so, subject to the following conditions:\n *\n * The above copyright notice and this permission notice shall be included in\n * all copies or substantial portions of the Software.\n *\n * THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n * THE SOFTWARE.\n *\n * Originally forked from (with the author's permission):\n *   Fabrice Bellard's javascript vt100 for jslinux:\n *   http://bellard.org/jslinux/\n *   Copyright (c) 2011 Fabrice Bellard\n *   The original design remains. The terminal itself\n *   has been extended to include xterm CSI codes, among\n *   other features.\n */\n\n/**\n *  Default styles for xterm.js\n */\n\n.lssh-pty .xterm {\n    cursor: text;\n    position: relative;\n    user-select: none;\n    -ms-user-select: none;\n    -webkit-user-select: none;\n}\n\n.lssh-pty .xterm.focus,\n.lssh-pty .xterm:focus {\n    outline: none;\n}\n\n.lssh-pty .xterm .xterm-helpers {\n    position: absolute;\n    top: 0;\n    /**\n     * The z-index of the helpers must be higher than the canvases in order for\n     * IMEs to appear on top.\n     */\n    z-index: 5;\n}\n\n.lssh-pty .xterm .xterm-helper-textarea {\n    padding: 0;\n    border: 0;\n    margin: 0;\n    /* Move textarea out of the screen to the far left, so that the cursor is not visible */\n    position: absolute;\n    opacity: 0;\n    left: -9999em;\n    top: 0;\n    width: 0;\n    height: 0;\n    z-index: -5;\n    /** Prevent wrapping so the IME appears against the textarea at the correct position */\n    white-space: nowrap;\n    overflow: hidden;\n    resize: none;\n}\n\n.lssh-pty .xterm .composition-view {\n    /* TODO: Composition position got messed up somewhere */\n    background: var(--dsw-alias-bg-base);\n    color: var(--dsw-alias-label-primary);\n    display: none;\n    position: absolute;\n    white-space: nowrap;\n    z-index: 1;\n}\n\n.lssh-pty .xterm .composition-view.active {\n    display: block;\n}\n\n.lssh-pty .xterm .xterm-viewport {\n    /* On OS X this is required in order for the scroll bar to appear fully opaque */\n    background-color: var(--dsw-alias-bg-base);\n    overflow-y: scroll;\n    cursor: default;\n    position: absolute;\n    right: 0;\n    left: 0;\n    top: 0;\n    bottom: 0;\n}\n\n.lssh-pty .xterm .xterm-screen {\n    position: relative;\n}\n\n.lssh-pty .xterm .xterm-screen canvas {\n    position: absolute;\n    left: 0;\n    top: 0;\n}\n\n.lssh-pty .xterm-char-measure-element {\n    display: inline-block;\n    visibility: hidden;\n    position: absolute;\n    top: 0;\n    left: -9999em;\n    line-height: normal;\n}\n\n.lssh-pty .xterm.enable-mouse-events {\n    /* When mouse events are enabled (eg. tmux), revert to the standard pointer cursor */\n    cursor: default;\n}\n\n.lssh-pty .xterm.xterm-cursor-pointer,\n.lssh-pty .xterm .xterm-cursor-pointer {\n    cursor: pointer;\n}\n\n.lssh-pty .xterm.column-select.focus {\n    /* Column selection mode */\n    cursor: crosshair;\n}\n\n.lssh-pty .xterm .xterm-accessibility:not(.debug),\n.lssh-pty .xterm .xterm-message {\n    position: absolute;\n    left: 0;\n    top: 0;\n    bottom: 0;\n    right: 0;\n    z-index: 10;\n    color: transparent;\n    pointer-events: none;\n}\n\n.lssh-pty .xterm .xterm-accessibility-tree:not(.debug) *::selection {\n  color: transparent;\n}\n\n.lssh-pty .xterm .xterm-accessibility-tree {\n  font-family: monospace;\n  user-select: text;\n  white-space: pre;\n}\n\n.lssh-pty .xterm .xterm-accessibility-tree > div {\n  transform-origin: left;\n  width: fit-content;\n}\n\n.lssh-pty .xterm .live-region {\n    position: absolute;\n    left: -9999px;\n    width: 1px;\n    height: 1px;\n    overflow: hidden;\n}\n\n.lssh-pty .xterm-dim {\n    /* Dim should not apply to background, so the opacity of the foreground color is applied\n     * explicitly in the generated class and reset to 1 here */\n    opacity: 1 !important;\n}\n\n.lssh-pty .xterm-underline-1 { text-decoration: underline; }\n.lssh-pty .xterm-underline-2 { text-decoration: double underline; }\n.lssh-pty .xterm-underline-3 { text-decoration: wavy underline; }\n.lssh-pty .xterm-underline-4 { text-decoration: dotted underline; }\n.lssh-pty .xterm-underline-5 { text-decoration: dashed underline; }\n\n.lssh-pty .xterm-overline {\n    text-decoration: overline;\n}\n\n.lssh-pty .xterm-overline.xterm-underline-1 { text-decoration: overline underline; }\n.lssh-pty .xterm-overline.xterm-underline-2 { text-decoration: overline double underline; }\n.lssh-pty .xterm-overline.xterm-underline-3 { text-decoration: overline wavy underline; }\n.lssh-pty .xterm-overline.xterm-underline-4 { text-decoration: overline dotted underline; }\n.lssh-pty .xterm-overline.xterm-underline-5 { text-decoration: overline dashed underline; }\n\n.lssh-pty .xterm-strikethrough {\n    text-decoration: line-through;\n}\n\n.lssh-pty .xterm-screen .xterm-decoration-container .xterm-decoration {\n\tz-index: 6;\n\tposition: absolute;\n}\n\n.lssh-pty .xterm-screen .xterm-decoration-container .xterm-decoration.xterm-decoration-top-layer {\n\tz-index: 7;\n}\n\n.lssh-pty .xterm-decoration-overview-ruler {\n    z-index: 8;\n    position: absolute;\n    top: 0;\n    right: 0;\n    pointer-events: none;\n}\n\n.lssh-pty .xterm-decoration-top {\n    z-index: 2;\n    position: relative;\n}\n\n\n\n/* Derived from vs/base/browser/ui/scrollbar/media/scrollbar.css */\n\n/* xterm.js customization: Override xterm's cursor style */\n.lssh-pty .xterm .xterm-scrollable-element > .scrollbar {\n    cursor: default;\n}\n\n/* Arrows */\n.lssh-pty .xterm .xterm-scrollable-element > .scrollbar > .scra {\n\tcursor: pointer;\n\tfont-size: 11px !important;\n}\n\n.lssh-pty .xterm .xterm-scrollable-element > .visible {\n\topacity: 1;\n\n\t/* Background rule added for IE9 - to allow clicks on dom node */\n\tbackground:transparent;\n\n\ttransition: opacity 100ms linear;\n\t/* In front of peek view */\n\tz-index: 11;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .invisible {\n\topacity: 0;\n\tpointer-events: none;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .invisible.fade {\n\ttransition: opacity 800ms linear;\n}\n\n/* Scrollable Content Inset Shadow */\n.lssh-pty .xterm .xterm-scrollable-element > .shadow {\n\tposition: absolute;\n\tdisplay: none;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.top {\n\tdisplay: block;\n\ttop: 0;\n\tleft: 3px;\n\theight: 3px;\n\twidth: 100%;\n\tbox-shadow: var(--dsw-alias-border-l2) 0 6px 6px -6px inset;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.left {\n\tdisplay: block;\n\ttop: 3px;\n\tleft: 0;\n\theight: 100%;\n\twidth: 3px;\n\tbox-shadow: var(--dsw-alias-border-l2) 6px 0 6px -6px inset;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.top-left-corner {\n\tdisplay: block;\n\ttop: 0;\n\tleft: 0;\n\theight: 3px;\n\twidth: 3px;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.top.left {\n\tbox-shadow: var(--dsw-alias-border-l2) 6px 0 6px -6px inset;\n}\n\n/* Local: contain the viewport and override generic form/editor sizing. */\n.lssh-pty {\n    position: relative;\n    isolation: isolate;\n    min-width: 0;\n    min-height: 0;\n    overflow: hidden;\n    overscroll-behavior: contain;\n    background: var(--dsw-alias-bg-base);\n    color: var(--dsw-alias-label-primary);\n}\n.lssh-pty .xterm { height: 100%; direction: ltr; text-align: left; letter-spacing: normal; }\n.lssh-pty .xterm .xterm-helpers textarea.xterm-helper-textarea {\n    min-width: 0; min-height: 0; max-height: none;\n    padding: 0; margin: 0; border: 0; border-radius: 0;\n    outline: none; resize: none; opacity: 0;\n    background: transparent; color: transparent;\n    white-space: nowrap; overflow: hidden; overflow-wrap: normal;\n}\n.lssh-pty .xterm .xterm-rows { white-space: pre; overflow-wrap: normal; word-break: normal; }\n.lssh-pty .xterm .xterm-char-measure-element { white-space: pre; }\n"
+const css = "/* Theme surfaces are shared with DSH. No separate pane, muted card fills or zebra rows. */\n.ss,.ss-trigger {\n  --ss-bg:var(--dsw-alias-bg-base); --ss-paper:var(--ss-bg);\n  --ss-text:var(--dsw-alias-label-primary); --ss-muted:var(--dsw-alias-label-secondary);\n  --ss-accent:var(--dsw-alias-brand-primary); --ss-ok:var(--dsw-alias-state-success-primary);\n  --ss-warn:var(--dsw-alias-state-warn-primary); --ss-bad:var(--dsw-alias-state-error-primary);\n  --ss-edge:var(--dsw-alias-border-l1); --ss-edge2:var(--dsw-alias-border-l2);\n  --ss-tint:color-mix(in srgb,var(--ss-ok) 6%,transparent);\n  --ss-active:color-mix(in srgb,var(--ss-ok) 11%,transparent);\n  --ss-ink:color-mix(in srgb,var(--ss-ok) 53%,var(--ss-text));\n  --ss-focus:color-mix(in srgb,var(--ss-ok) 76%,var(--ss-text));\n  --ss-mono:ui-monospace,'Cascadia Mono',Consolas,'SFMono-Regular',monospace;\n  font:inherit; font-size:13px; line-height:1.45; color:var(--ss-text); box-sizing:border-box;\n  pointer-events:auto; -webkit-app-region:no-drag; min-width:0;\n}\n.ss * {box-sizing:border-box; min-width:0}\n.ss :is(button,input,textarea) {font:inherit; color:inherit}\n.ss svg,.ss-trigger svg {flex:none; display:block}\n.ss :is(p,h2,h3,pre,ul,li) {margin:0; padding:0; overflow-wrap:anywhere}\n.ss :is(ul,li) {list-style:none}\n.ss h2 {font-size:16px; font-weight:620; line-height:1.4}\n.ss h3,.ss strong {font-size:13px; font-weight:560}\n.ss .ss-hint,.ss small {font-size:12px; line-height:1.45; color:var(--ss-muted); overflow-wrap:anywhere}\n.ss code,.ss pre,.ss textarea.ss-control {font:12px/1.5 var(--ss-mono); white-space:pre-wrap; overflow-wrap:anywhere; user-select:text}\n.ss :is(.ss-row,.ss-check,.ss-tools,.ss-hgroup,.ss-itemTools,.ss-folderTools,.ss-alias,.ss-itemEnd,.ss-profileMeta,.ss-auth,.ss-quickFoot,.ss-connections,.ss-filters) {display:flex; gap:6px; align-items:center}\n.ss .ss-row,.ss .ss-check {flex-wrap:wrap}\n.ss :is(.ss-field,.ss-stack,.ss-listPane,.ss-locked,.ss-noMatch,.ss-empty) {display:flex; flex-direction:column; gap:10px}\n.ss .ss-field {gap:4px}\n.ss .ss-field>span {font-weight:520; font-size:12px}\n.ss .ss-between,.ss .ss-quickFoot {justify-content:space-between}\n.ss .ss-check {cursor:pointer; font-size:12px}\n.ss .ss-check input {margin:0; width:14px; height:14px; accent-color:var(--ss-focus)}\n.ss button,.ss-trigger {display:inline-flex; align-items:center; justify-content:center; flex:none; gap:5px; min-height:30px; white-space:nowrap; cursor:pointer; border:1px solid var(--ss-edge2); border-radius:7px; padding:0 10px; background:transparent; transition:background-color .12s,color .12s,border-color .12s}\n.ss button:disabled {cursor:not-allowed; opacity:.45}\n.ss button:hover:not(:disabled),.ss-trigger:hover {background:var(--ss-tint); color:var(--ss-ink)}\n.ss :is(.ss-icon,.ss-ghost,.ss-text,.ss-id,.ss-tab,.ss-folder,.ss-entry,.ss-filter,.ss-connect) {border-color:transparent}\n.ss .ss-icon {width:28px; height:28px; min-height:28px; padding:0; color:var(--ss-muted); border-radius:6px}\n.ss .ss-small {font-size:12px; min-height:26px; padding-inline:8px}\n.ss :is(.ss-text,.ss-id) {font-size:12px; color:var(--ss-muted); min-height:23px; padding:0 4px}\n.ss .ss-id {font:11px var(--ss-mono); user-select:text}\n.ss .ss-primary {background:var(--ss-ink); color:var(--ss-bg); border-color:transparent; font-weight:550}\n.ss .ss-primary:hover:not(:disabled) {background:color-mix(in srgb,var(--ss-ink) 80%,var(--ss-text)); color:var(--ss-bg)}\n.ss :is(.ss-bad,.ss-danger) {color:var(--ss-bad)}\n.ss .ss-danger:hover:not(:disabled),.ss .ss-folderTools .ss-icon:last-child:hover:not(:disabled) {color:var(--ss-bad); background:color-mix(in srgb,var(--ss-bad) 8%,transparent)}\n.ss .ss-warn {color:var(--ss-warn)}\n.ss .ss-accent {color:var(--ss-ink)}\n.ss .ss-success {color:var(--ss-ok); font-size:12px}\n.ss .ss-feedback {padding-block:3px}\n.ss .ss-response {position:sticky; top:0; z-index:2; background:var(--ss-bg); padding-block:3px}\n.ss-dialog .ss-response {background:var(--ss-paper); top:-4px}\n.ss .ss-dim {color:var(--ss-muted); overflow-wrap:anywhere}\n.ss .ss-selected,.ss .ss-filter[aria-pressed=true] {background:transparent; color:var(--ss-ink); border-color:transparent; font-weight:600; position:relative}\n.ss :is(.ss-filter[aria-pressed=true],.ss-selected)::after {content:''; position:absolute; height:2px; bottom:0; inset-inline:7px; border-radius:2px; background:var(--ss-ok)}\n/* Keep the ring local to plugin controls, not the terminal's helper textarea.\n   Resolve it again on fields so that an invalid field uses its own color. */\n.ss,.ss-trigger,.ss .ss-control {--ss-focus-ring:0 0 0 2px color-mix(in srgb,var(--ss-focus) 16%,transparent)}\n.ss :is(.ss-btn,.ss-log,summary):focus,.ss-trigger:focus {outline:2px solid transparent; outline-offset:-2px}\n.ss :is(.ss-btn,.ss-log,summary):focus-visible,.ss-trigger:focus-visible {outline-color:var(--ss-focus)}\n.ss :is(.ss-primary,.ss-connect,summary):focus-visible {outline-offset:1px}\n.ss .ss-check input:focus-visible {outline:2px solid var(--ss-focus); outline-offset:2px}\n.ss .ss-control {min-width:0; width:100%; min-height:32px; border:1px solid var(--ss-edge2); border-radius:7px; background:var(--ss-bg); padding:5px 9px; color:var(--ss-text); user-select:text}\n.ss .ss-control:enabled:hover,.ss :where(.ss-choiceBox):hover>.ss-control:enabled {border-color:color-mix(in srgb,var(--ss-focus) 45%,var(--ss-edge2))}\n.ss .ss-control:enabled:is(:focus,[aria-expanded=true]),.ss-trigger[aria-expanded=true] {border-color:var(--ss-focus); box-shadow:var(--ss-focus-ring)}\n.ss .ss-control:focus {outline:1px solid transparent; outline-offset:0}\n.ss .ss-control:focus-visible {outline-color:var(--ss-focus)}\n@media (forced-colors:none) {\n  .ss .ss-control:is(:user-invalid,[aria-invalid=true]:not(:placeholder-shown)) {--ss-focus:var(--ss-bad); border-color:var(--ss-focus)}\n}\n@media (forced-colors:active) {\n  .ss,.ss-trigger,.ss .ss-control {--ss-focus:Highlight; --ss-focus-ring:none}\n}\n.ss .ss-control::placeholder {color:var(--ss-muted); opacity:.78}\n.ss .ss-control::file-selector-button {font:inherit; padding:3px 7px; border:0; outline-color:var(--ss-focus); color:var(--ss-ink); border-radius:4px; background:var(--ss-tint); cursor:pointer}\n.ss .ss-control[type=file] {padding:4px; font-size:12px}\n.ss fieldset {margin:0; padding:0; border:none}\n.ss .ss-grid2,.ss .ss-gridPort {display:grid; grid-template-columns:1fr 1fr; gap:10px}\n.ss .ss-gridPort {grid-template-columns:1fr 86px}\n.ss .ss-card {border-inline-start:2px solid var(--ss-accent); padding:4px 10px}\n.ss .ss-alert {color:var(--ss-bad); font-size:12px; padding:6px 9px; border-radius:6px; background:color-mix(in srgb,var(--ss-bad) 7%,transparent); overflow-wrap:anywhere}\n.ss .ss-alert>span {flex:1 1 0; min-width:0}\n.ss .ss-progress {display:flex; align-items:center; gap:8px; flex:1; min-height:25px}\n.ss .ss-progress>i {flex:none; width:13px; height:13px; border:2px solid var(--ss-edge2); border-top-color:var(--ss-focus);\n  border-inline-end-color:var(--ss-focus); border-radius:50%; animation:ss-progress-spin .85s linear infinite}\n@keyframes ss-progress-spin {to {transform:rotate(1turn)}}\n.ss .ss-connectionStatus {position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto;\n  align-items:center; gap:10px; padding:9px 10px 11px; background:var(--ss-tint); border-radius:10px;\n  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ss-ok) 16%,transparent); overflow:hidden}\n.ss .ss-connectionGlyph {width:32px; height:32px; border-radius:9px; display:grid; place-items:center;\n  background:var(--ss-active); color:var(--ss-ink)}\n.ss .ss-connectionText {display:grid; gap:1px; line-height:1.35}\n.ss .ss-connectionText strong {white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; text-align:start}\n.ss .ss-connectionText small {font-size:11.5px; color:var(--ss-ink)}\n.ss .ss-cancelConnect {gap:3px; border-color:var(--ss-edge2); background:var(--ss-paper); color:var(--ss-text);\n  min-height:27px; padding:0 8px 0 6px; border-radius:7px; font-size:12px; font-weight:500}\n.ss .ss-cancelConnect:hover:not(:disabled) {border-color:var(--ss-focus); background:var(--ss-paper)}\n.ss .ss-connectionTrack {position:absolute; inset:auto 0 0; height:3px; overflow:hidden;\n  background:color-mix(in srgb,var(--ss-ok) 14%,transparent)}\n.ss .ss-connectionTrack::after {content:''; display:block; width:44%; height:100%; border-radius:3px;\n  background:linear-gradient(90deg,transparent,var(--ss-focus) 45%,var(--ss-ok) 70%,transparent);\n  animation:ss-connection-slide 1.55s ease-in-out infinite}\n@keyframes ss-connection-slide {from {transform:translateX(-100%)} to {transform:translateX(230%)}}\n@media (prefers-reduced-motion:reduce) {\n  .ss .ss-progress>i,.ss .ss-connectionTrack::after {animation:none}\n  .ss .ss-connectionTrack::after {width:100%; background:repeating-linear-gradient(120deg,var(--ss-focus) 0 6px,transparent 6px 10px)}\n}\n@media (forced-colors:active) {\n  .ss .ss-connectionStatus {outline:1px solid CanvasText; outline-offset:-1px}\n  .ss .ss-connectionTrack::after {background:Highlight; forced-color-adjust:none}\n}\n.ss .ss-search {display:flex; align-items:center; position:relative; flex:1; color:var(--ss-muted)}\n.ss .ss-search>svg {position:absolute; inset-inline-start:10px; pointer-events:none}\n.ss .ss-search .ss-control {padding-inline:31px 8px; min-height:30px; font-size:12px}\n.ss .ss-settings {border-block-start:1px solid var(--ss-edge); padding:7px 0 0}\n.ss .ss-settings>summary {display:flex; gap:7px; align-items:center; padding-block:2px; cursor:pointer; list-style:none; font-size:13px; font-weight:530}\n.ss .ss-settings>summary::-webkit-details-marker {display:none}\n.ss .ss-settings>summary>svg:first-child {color:var(--ss-ink)}\n.ss .ss-settings>summary>small {margin-inline-start:auto; font-weight:400}\n.ss .ss-settings>summary>svg:last-child {color:var(--ss-muted); transition:transform .15s}\n.ss .ss-settings[open]>summary {margin-bottom:8px; color:var(--ss-ink)}\n.ss .ss-settings[open]>summary>svg:last-child {transform:rotate(90deg)}\n.ss .ss-settings .ss-stack {gap:8px}\n.ss .ss-settings .ss-card {padding:3px 0 3px 10px; border-color:var(--ss-edge2)}\n.ss .ss-stack>.ss-settings+.ss-settings {margin-top:-3px}\n.ss fieldset>.ss-row:last-child {border-top:1px solid var(--ss-edge); padding-top:11px}\n.ss .ss-submitTools {justify-content:flex-end}\n.ss fieldset>.ss-row:last-child .ss-primary:first-child:not(:last-child) {background:transparent; color:var(--ss-ink); border-color:var(--ss-edge2)}\n.ss fieldset>.ss-row:last-child .ss-primary:first-child:not(:last-child):hover {background:var(--ss-tint)}\n/* Main library */\n.ss-page {container-type:inline-size; width:100%; height:100%; min-height:0; padding:0 clamp(12px,3vw,36px); overflow:auto; background:var(--ss-bg); scrollbar-width:thin}\n.ss-page .ss-shell {max-width:1060px; margin-inline:auto; padding:clamp(15px,3vh,30px) 0 36px}\n.ss .ss-pageHead,.ss .ss-toolbar {display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}\n.ss .ss-pageHead {margin-bottom:16px}\n.ss .ss-pageHead h2 {font-size:20px; font-weight:620; letter-spacing:-.025em; white-space:nowrap; flex:none}\n.ss .ss-hgroup {gap:8px; flex:1}\n.ss .ss-tools {gap:3px}\n.ss .ss-tools .ss-primary {margin-inline-start:5px}\n.ss .ss-divider {height:16px; border-inline-start:1px solid var(--ss-edge); margin-inline:7px}\n.ss .ss-locked {width:min(335px,100%); margin:clamp(30px,14vh,136px) auto; gap:14px}\n.ss .ss-locked>svg {color:var(--ss-ink)}\n.ss .ss-locked h3 {font-size:17px}\n.ss .ss-empty,.ss .ss-noMatch {align-items:center; text-align:center; justify-content:center; gap:10px}\n.ss .ss-noMatch {padding:24px 0}\n.ss .ss-empty {min-height:min(52dvh,490px); padding:32px 0; gap:14px}\n.ss .ss-empty>.ss-row {justify-content:center; gap:8px}\n.ss .ss-empty .ss-ghost {color:var(--ss-muted); margin-top:-7px}\n.ss .ss-emptyArt {width:116px; height:80px; display:grid; place-items:center; border-radius:50%; position:relative; color:var(--ss-ink); background:radial-gradient(ellipse at center,var(--ss-active),transparent 70%)}\n.ss .ss-emptyArt>svg:first-child {stroke-width:1.15; transform:translateX(-7px)}\n.ss .ss-emptyArt>svg:last-child {position:absolute; right:18px; bottom:10px; background:var(--ss-bg); border-radius:5px; color:var(--ss-ok)}\n.ss .ss-toolbar {padding-bottom:10px; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-toolbar .ss-tools {flex:0 1 325px}\n.ss .ss-toolbar .ss-search {margin-inline-end:4px}\n.ss .ss-filters {gap:3px; flex-wrap:wrap}\n.ss .ss-tagChoice {margin-inline-start:6px; max-width:min(180px,42cqi)}\n.ss .ss-tagChoice .ss-choice>label {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden}\n.ss .ss-tagChoice .ss-choiceButton {width:auto; min-height:28px; padding:0 7px; gap:7px; font-size:12px; color:var(--ss-muted)}\n.ss .ss-clipboard {position:sticky; top:0; z-index:1; padding:4px 8px; border-radius:7px; border:1px solid var(--ss-edge); background:var(--ss-bg); color:var(--ss-ink); font-size:12px}\n.ss .ss-clipboard>span {white-space:nowrap; text-overflow:ellipsis; overflow:hidden; flex:1}\n.ss .ss-filter {color:var(--ss-muted); padding:0 9px; min-height:29px; font-size:12px}\n.ss .ss-filter small,.ss .ss-folder small {font-size:11px; font-variant-numeric:tabular-nums; color:inherit; opacity:.75; font-weight:450}\n.ss .ss-connections {flex-wrap:wrap; gap:5px; max-height:106px; overflow:auto; scrollbar-width:thin}\n.ss .ss-live {font-size:12px; min-height:27px; max-width:100%; padding:0 8px; border-radius:7px; gap:6px; border-color:var(--ss-edge)}\n.ss .ss-live>svg {color:var(--ss-muted); transform:rotate(-45deg)}\n.ss .ss-live span,.ss .ss-alias strong {white-space:pre-wrap; overflow-wrap:anywhere; text-align:start}\n.ss :is(.ss-address,.ss-folder>span,.ss-path,.ss-tab span),.ss-trigger .ss-current {overflow:hidden; white-space:nowrap; text-overflow:ellipsis}\n/* A single aligned tree, not two competing folder and card panes. */\n.ss .ss-library {--ss-indent:19px; --ss-line:color-mix(in srgb,var(--ss-accent) 14%,var(--ss-edge)); margin:0; padding:0; display:block}\n.ss .ss-children {position:relative}\n.ss .ss-children::before {content:''; position:absolute; left:calc(13px + var(--ss-depth) * var(--ss-indent)); top:0; bottom:5px; width:1px; background:var(--ss-line); pointer-events:none}\n.ss .ss-profile,.ss .ss-folderRow {display:flex; align-items:center; gap:6px; border-radius:7px; padding:0 5px 0 calc(5px + var(--ss-depth) * var(--ss-indent)); position:relative; transition:background .12s}\n.ss .ss-folderRow {min-height:32px; margin-top:2px}\n.ss .ss-profile {min-height:32px; flex-wrap:nowrap; padding-block:0}\n.ss :is(.ss-folderRow,.ss-profile):is(:hover,:focus-within) {background:var(--ss-tint)}\n.ss .ss-profile[draggable=true] .ss-entry {cursor:grab}\n.ss .ss-profile[draggable=true] .ss-entry:active,.ss .ss-grip:active {cursor:grabbing}\n.ss .ss-grip {min-height:26px; width:15px; padding:0; border:0; color:var(--ss-muted); cursor:grab; margin-inline-end:-4px}\n.ss .ss-grip svg {stroke-width:3}\n.ss :is(.ss-folderRow,.ss-filter)[data-drop=true] {background:var(--ss-active); box-shadow:inset 0 0 0 1px var(--ss-ok); color:var(--ss-ink)}\n.ss .ss-folder,.ss .ss-entry {display:flex; align-items:center; flex:1; justify-content:flex-start; text-align:start; gap:7px; padding:0 2px; border:0; min-height:30px; border-radius:5px}\n.ss .ss-folder {font-weight:570; gap:6px}\n.ss .ss-folder>svg:first-child,.ss .ss-folder>small {color:var(--ss-muted)}\n.ss .ss-folder>svg:nth-child(2) {color:color-mix(in srgb,var(--ss-ok) 76%,var(--ss-text)); fill:var(--ss-active)}\n.ss .ss-folder small {margin-inline-start:1px}\n.ss .ss-entry {min-height:32px; flex-wrap:wrap; gap:0 9px; padding-block:4px}\n.ss .ss-entry:hover:not(:disabled),.ss .ss-folder:hover:not(:disabled) {background:transparent}\n.ss .ss-alias {max-width:100%; text-align:start; gap:7px}\n.ss .ss-alias strong {font-size:13px; font-weight:600; line-height:18px}\n.ss .ss-hostIcon {position:relative; flex:none; color:var(--ss-muted)}\n.ss .ss-entry:hover .ss-hostIcon {color:var(--ss-ink)}\n.ss .ss-hostIcon .ss-dot {position:absolute; right:-2px; bottom:-1px; box-shadow:0 0 0 1.5px var(--ss-bg)}\n.ss .ss-address {flex:0 1 auto; min-width:0; color:var(--ss-muted); font:12px/17px var(--ss-mono); text-align:left; user-select:text}\n.ss .ss-itemEnd {flex:none; margin-inline-start:auto; gap:4px; color:var(--ss-muted); white-space:nowrap}\n.ss .ss-profile:hover .ss-itemEnd {color:var(--ss-ink)}\n.ss .ss-profileMeta {flex:none; font-size:12px; color:var(--ss-muted); gap:10px; margin-inline-end:7px}\n.ss .ss-auth {width:68px; font-size:12px; gap:5px; white-space:nowrap; overflow:hidden}\n.ss .ss-auth.ss-unsaved {width:auto}\n.ss .ss-path {max-width:95px}\n.ss .ss-itemTools,.ss .ss-folderTools {gap:1px; flex:none}\n.ss .ss-itemTools .ss-icon,.ss .ss-folderTools .ss-icon {width:26px; min-height:26px; height:26px}\n.ss .ss-folderTools .ss-icon {color:var(--ss-muted)}\n.ss .ss-emptyFolder {padding-inline-start:calc(24px + var(--ss-depth) * var(--ss-indent)); padding-bottom:3px}\n.ss .ss-connect {font-size:12px; font-weight:550; min-height:26px; padding:0 8px; margin-inline-start:5px; color:var(--ss-ink); background:transparent}\n.ss .ss-connect:hover:not(:disabled) {color:var(--ss-bg); background:var(--ss-ink)}\n@media (hover:hover) and (pointer:fine) {\n  .ss .ss-folderTools {opacity:0; transition:opacity .1s}\n  .ss .ss-folderRow:is(:hover,:focus-within) .ss-folderTools {opacity:1}\n  .ss .ss-profile:not(:hover,:focus-within) :is(.ss-grip,.ss-itemTools .ss-icon) {opacity:.64}\n}\n/* Dialogs and compact composer selector */\n.ss-trigger {flex:none; height:28px; min-height:28px; padding:0 5px; gap:4px; color:var(--ss-muted); font-size:12px; font-weight:550; border-color:transparent}\n.ss-trigger[aria-expanded=true],.ss-showBoard {background:transparent; color:var(--ss-ink)}\n.ss-current {max-width:96px}\n.ss-dot {display:inline-block; flex:none; width:7px; height:7px; border-radius:50%; background:var(--dsw-alias-state-success-primary)}\n.ss-dot.ss-busy {background:var(--dsw-alias-state-warn-primary)}\n.ss.ss-dialog {position:fixed; inset:0; margin:auto; max-width:none; max-height:calc(100dvh - 56px); width:min(455px,calc(100vw - 24px)); border:1px solid var(--ss-edge); border-radius:14px; background:var(--ss-paper); padding:16px 18px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain; box-shadow:0 16px 64px color-mix(in srgb,var(--ss-ink) 12%,transparent),0 4px 18px color-mix(in srgb,var(--ss-text) 8%,transparent)}\n.ss-dialog[open] {display:flex; flex-direction:column; gap:12px}\n.ss-dialog[open]>* {flex-shrink:0}\n.ss.ss-dialog:has(>.ss-profileEditor) {width:min(500px,calc(100vw - 24px)); scroll-padding-block:12px 64px}\n.ss .ss-profileEditor .ss-submitTools {position:sticky; bottom:-1px; z-index:1; padding:10px 0 1px; background:var(--ss-paper)}\n.ss .ss-profileEditor fieldset {min-inline-size:0}\n.ss-dialog[open]>.ss-row:first-child svg:not(button svg) {color:var(--ss-ink)}\n/* A live terminal behind the dialog should not force a full-window blur\n   for every input, caret blink or line of output. Keep the same theme veil. */\n.ss-dialog::backdrop {background:color-mix(in srgb,var(--ss-bg) 36%,transparent); backdrop-filter:none}\n.ss.ss-dialog.ss-popover {inset:auto; margin:0; width:min(380px,calc(100vw - 20px)); max-height:min(490px,calc(100dvh - 45px)); padding:11px 13px; gap:8px; border-radius:12px}\n.ss-popover h2 {font-size:14px}\n.ss-popover::backdrop {background:transparent; backdrop-filter:none}\n.ss-popover .ss-quickList {min-height:32px; max-height:290px; overflow:auto; overflow-x:hidden; flex-shrink:1; overscroll-behavior:contain; scrollbar-width:thin}\n.ss-popover .ss-library {--ss-indent:11px}\n.ss-popover .ss-folderRow {margin:0; min-height:28px}\n.ss-popover .ss-folder {min-height:28px; font-size:12px}\n.ss-popover .ss-emptyFolder {padding:0}\n.ss-popover .ss-filter {padding:0 7px; min-height:26px}\n.ss-popover .ss-connections {max-height:64px}\n.ss-popover .ss-entry {column-gap:8px}\n/* In narrow pickers, let the name wrap above the key and tag columns. */\n.ss-popover .ss-profile {container-type:inline-size}\n@container (max-width:265px) {\n  .ss-popover .ss-profile .ss-entry>.ss-alias {grid-column:1 / -1}\n}\n.ss-popover .ss-address {font-size:11px}\n.ss-popover .ss-quickList+.ss-quickFoot {border-top:1px solid var(--ss-edge); padding-top:8px}\n.ss-popover .ss-quickFoot .ss-ghost {color:var(--ss-muted); padding-inline:4px}\n.ss-popover .ss-quickFoot {flex-wrap:wrap}\n/* Names use their intrinsic width; addresses follow them even on a wide page. */\n@container (max-width:820px) {\n  .ss .ss-profileMeta {display:none}\n  .ss .ss-library {--ss-indent:15px}\n  .ss .ss-toolbar .ss-tools {flex:1; min-width:184px}\n}\n@container (max-width:660px) {\n  .ss .ss-entry {column-gap:7px}\n  .ss .ss-address {font-size:11px}\n  .ss .ss-pageHead {margin-bottom:10px; gap:4px}\n  .ss .ss-pageHead h2 {font-size:17px}\n  .ss .ss-toolbar {gap:6px; padding-bottom:7px}\n  .ss .ss-filter {padding:0 6px}\n}\n@container (max-width:510px) {\n  .ss .ss-tools {flex-wrap:wrap}\n  .ss .ss-pageHead>.ss-tools {width:100%; justify-content:flex-end}\n  .ss .ss-pageHead>.ss-hgroup:only-child {flex:1}\n  .ss .ss-pageHead .ss-plain {margin-inline-start:auto}\n  .ss .ss-pageHead .ss-divider,.ss .ss-itemTools .ss-icon:nth-child(2),.ss .ss-connect svg {display:none}\n  .ss .ss-library {--ss-indent:10px}\n  .ss .ss-connect {margin:0; padding:0 4px}\n  .ss .ss-folderTools {gap:0}\n  .ss .ss-filter {padding-inline:5px}\n}\n@container (max-width:390px) {\n  .ss .ss-profile {gap:3px}\n  .ss .ss-grip {display:none}\n  .ss .ss-profile .ss-entry {column-gap:5px}\n  .ss .ss-library {--ss-indent:7px}\n  .ss .ss-folderTools .ss-icon {width:23px}\n}\n@media (max-width:570px) {\n  .ss-current {display:none}\n  .ss-trigger {padding:0 3px}\n  .ss .ss-grid2 {gap:7px}\n  .ss.ss-dialog {padding:13px}\n}\n@media (max-width:380px) {\n  .ss .ss-grid2 {grid-template-columns:1fr}\n}\n@media (prefers-reduced-motion:reduce) {\n  .ss *,.ss-trigger {transition:none!important}\n}\n\n.ss .ss-choice>label {font-size:12px; font-weight:520; overflow-wrap:anywhere}\n.ss .ss-choiceBox {position:relative}\n.ss .ss-choice .ss-control,.ss .ss-choiceList {background:var(--ss-bg); color:var(--ss-text); animation:none; transition:none}\n.ss .ss-choiceButton {justify-content:space-between; text-align:start; user-select:none}\n.ss .ss-choiceButton>span {white-space:nowrap; overflow:hidden; text-overflow:ellipsis}\n.ss .ss-choiceBox .ss-control {padding-inline-end:32px}\n.ss .ss-choiceBox button {position:absolute; inset-block:1px; inset-inline-end:1px; width:30px; min-height:0; padding:0; border:0; background:var(--ss-bg); transition:none}\n.ss .ss-choice button>svg {color:var(--ss-ink)}\n.ss .ss-choice button:hover:not(:disabled) {color:var(--ss-text); background:var(--ss-bg)}\n.ss .ss-choiceBox button:hover:not(:disabled) {background:var(--ss-tint)}\n.ss .ss-choiceBox button:focus-visible,.ss .ss-choiceList:focus-visible {outline:2px solid var(--ss-focus); outline-offset:-2px}\n.ss .ss-choice input:disabled {cursor:not-allowed; opacity:.45}\n.ss .ss-choiceList {position:relative; inset:auto; margin:0; width:100%; max-height:248px; padding:4px; border:1px solid color-mix(in srgb,var(--ss-focus) 28%,var(--ss-edge2)); border-radius:9px; box-shadow:0 5px 18px color-mix(in srgb,var(--ss-ink) 12%,transparent); font:inherit; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; pointer-events:auto; user-select:none}\n.ss .ss-choiceList:popover-open {position:fixed; height:auto}\n.ss .ss-choiceList[hidden] {display:none}\n.ss .ss-choiceList::backdrop {background:transparent; pointer-events:none}\n.ss .ss-choiceOption {display:flex; align-items:center; gap:8px; min-height:30px; padding:5px 8px; border-radius:5px; cursor:pointer; white-space:pre-wrap; overflow-wrap:anywhere}\n.ss .ss-choiceOption>.ss-choiceCaption {display:block}\n.ss .ss-choiceOption[aria-selected=true] {color:var(--ss-ink); font-weight:560}\n.ss .ss-choiceOption>.ss-choiceTick {margin-inline-start:auto; flex:none; color:var(--ss-ok)}\n.ss .ss-choiceOption:hover {background:var(--ss-tint)}\n.ss .ss-choiceOption.ss-cursor {background:var(--ss-active); outline:1px solid var(--ss-focus); outline-offset:-1px}\n.ss .ss-choice:has(.ss-control:focus-visible) .ss-cursor {outline-width:2px; outline-offset:-2px}\n\n/* Tag hues come from validated profile data. Text and focus use theme tokens. */\n.ss .ss-tagDot {display:inline-block; flex:none; width:9px; height:9px; border-radius:50%; forced-color-adjust:none;\n  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ss-text) 21%,transparent)}\n.ss .ss-tagBadges,.ss .ss-tagBadge,.ss .ss-tagMarks,.ss .ss-choiceCaption {display:inline-flex; align-items:center; gap:5px; min-width:0}\n.ss .ss-tagMarks {flex:none; gap:0; padding-inline-start:1px}\n.ss .ss-tagMarks.ss-tagDot {margin-inline-start:1px; padding:0}\n.ss .ss-tagMarks .ss-tagDot+.ss-tagDot {margin-inline-start:-2px; outline:1px solid var(--ss-bg)}\n.ss .ss-choiceCaption {gap:8px; vertical-align:middle}\n.ss .ss-choiceButton .ss-choiceCaption {display:inline-flex}\n.ss .ss-choiceButton .ss-choiceCaption>span:last-child {text-overflow:ellipsis; overflow:hidden; white-space:nowrap}\n.ss .ss-choiceOption .ss-choiceCaption {font-size:12px}\n.ss .ss-tagChoice .ss-choiceButton {height:28px; color:var(--ss-text); padding-inline:9px; min-width:96px}\n.ss .ss-tagChoice .ss-choiceButton:has(.ss-tagMarks) {background:var(--ss-tint)}\n.ss .ss-tagBadges,.ss .ss-tagBadge {max-width:100%; flex:0 1 auto; overflow:hidden; white-space:nowrap; font-size:11px; line-height:17px}\n.ss .ss-tagBadge,.ss .ss-tagChip {border:1px solid color-mix(in srgb,var(--ss-tag-color) 29%,var(--ss-edge));\n  background:color-mix(in srgb,var(--ss-tag-color) 10%,var(--ss-bg)); color:var(--ss-text); border-radius:6px}\n.ss .ss-tagBadge {padding:0 6px; gap:5px}\n.ss .ss-tagBadge .ss-tagDot {width:7px; height:7px}\n.ss .ss-tagBadge [dir],.ss .ss-tagEditor button>[dir] {min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}\n.ss .ss-tagMore {flex:none; color:var(--ss-muted); font-variant-numeric:tabular-nums}\n.ss .ss-entry .ss-tagBadges[data-compact=true] {max-width:24%; flex-shrink:.35}\n.ss .ss-tagBadges[data-compact=true] .ss-tagBadge {border:none; padding:0; background:transparent}\n\n/* Let the tag control sit next to the endpoint instead of adding a fixed\n   address column. Keep a separate, keyboard-accessible action, not a nested button. */\n.ss-page .ss-profile .ss-entry {flex:0 1 auto; min-width:0; max-width:100%}\n.ss .ss-rowTags {flex:0 1 auto; min-height:25px; max-width:min(26%,203px); min-width:26px; padding:2px 4px; gap:4px;\n  border-color:transparent; color:var(--ss-muted); font-size:11.5px; margin-inline-end:auto}\n.ss .ss-rowTags .ss-tagBadge {max-width:90px}\n.ss .ss-rowTags:hover:not(:disabled) {background:var(--ss-active); color:var(--ss-ink)}\n.ss .ss-rowTags:hover .ss-tagBadge {border-color:color-mix(in srgb,var(--ss-tag-color) 55%,var(--ss-edge))}\n.ss .ss-rowTags>span:not(.ss-tagBadges) {overflow:hidden; text-overflow:ellipsis}\n.ss .ss-rowTags:has(>.ss-tagBadges) {min-width:35px}\n.ss .ss-rowTags:has(>svg) {border-style:dashed; border-color:var(--ss-edge); padding-inline:6px}\n@container (max-width:660px) {\n  .ss .ss-rowTags {max-width:70px; gap:0}\n  .ss .ss-rowTags>span:not(.ss-tagBadges),.ss .ss-rowTags .ss-tagBadge [dir] {display:none}\n  .ss .ss-rowTags .ss-tagBadge {border:none; background:transparent; padding:0}\n  .ss .ss-rowTags:has(>svg) {padding:0; border:none}\n}\n@container (max-width:390px) {\n  .ss .ss-rowTags {max-width:42px; padding-inline:2px}\n  .ss .ss-rowTags .ss-tagMore {display:none}\n}\n\n/* One compact picker for the full profile and the row shortcut. */\n.ss.ss-dialog.ss-tagDialog {width:min(398px,calc(100vw - 24px)); padding:14px; gap:10px; max-height:min(530px,calc(100dvh - 24px))}\n.ss .ss-tagEditor,.ss .ss-tagPicker {display:flex; flex-direction:column; gap:7px; container:ss-tags / inline-size}\n.ss .ss-tagPicker[popover] {inset:auto; margin:0; height:auto; padding:10px; border:1px solid var(--ss-edge2); border-radius:11px;\n  background:var(--ss-paper); color:var(--ss-text); pointer-events:auto; overflow:auto; overscroll-behavior:contain;\n  scrollbar-width:thin; box-shadow:0 6px 24px color-mix(in srgb,var(--ss-text) 14%,transparent)}\n.ss .ss-tagPicker:popover-open {position:fixed}\n.ss .ss-tagPicker::backdrop {background:transparent; pointer-events:none}\n.ss .ss-tagPicker>:not(.ss-tagOptions) {flex-shrink:0}\n.ss .ss-tagPicker .ss-tagOptions {min-height:28px}\n.ss .ss-tagAdd {gap:4px; color:var(--ss-ink); border-style:dashed}\n.ss .ss-tagAdd:is(:hover,[aria-expanded=true]):not(:disabled) {border-color:var(--ss-focus); background:var(--ss-tint)}\n.ss .ss-tagHead,.ss .ss-tagLine,.ss .ss-tagChips,.ss .ss-tagOptions,.ss .ss-tagChip,.ss .ss-tagPalette,.ss .ss-tagCustom {display:flex; align-items:center; gap:6px}\n.ss .ss-tagHead {justify-content:space-between; font-weight:520; font-size:12px; line-height:18px}\n.ss .ss-tagHead small {font-size:11px; font-weight:400; font-variant-numeric:tabular-nums}\n.ss .ss-tagChips,.ss .ss-tagOptions {flex-wrap:wrap; align-content:flex-start; gap:5px; max-height:121px; overflow:auto; padding:1px; scrollbar-width:thin; overscroll-behavior:contain}\n.ss .ss-tagOptions[data-expanded=true] {max-height:min(208px,30dvh)}\n.ss .ss-tagDialog .ss-tagHead {font-weight:450; color:var(--ss-muted)}\n.ss .ss-tagHead>span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}\n.ss .ss-tagHead>small {flex:none}\n.ss .ss-tagChip {max-width:100%; gap:0; overflow:hidden; border-radius:7px}\n.ss .ss-tagChip[data-editing=true] {border-color:var(--ss-focus); background:var(--ss-active)}\n.ss .ss-tagChip button {min-height:24px; height:24px; background:transparent; border:none; border-radius:5px; font-size:12px; padding:0 4px}\n.ss .ss-tagChip .ss-tagName {flex:0 1 auto; padding-inline-start:8px; font-weight:530; gap:6px}\n.ss .ss-tagChip .ss-tagClear {color:var(--ss-muted); width:22px}\n.ss .ss-tagChip button:hover:not(:disabled) {background:color-mix(in srgb,var(--ss-tag-color) 12%,transparent); color:var(--ss-text)}\n.ss .ss-tagChip .ss-tagClear:hover:not(:disabled) {color:var(--ss-bad)}\n.ss .ss-tagChip[data-editing=true] button {opacity:1}\n.ss .ss-tagText {position:relative; display:flex; align-items:center; flex:1; color:var(--ss-muted)}\n.ss .ss-tagText>svg,.ss .ss-tagText>.ss-tagDot {position:absolute; inset-inline-start:9px; pointer-events:none}\n.ss .ss-tagText>.ss-tagDot {inset-inline-start:11px; width:10px; height:10px}\n.ss .ss-tagText>.ss-control {min-height:31px; padding:4px 30px 4px 30px; font-size:12.5px}\n.ss .ss-tagText>.ss-icon {position:absolute; inset-inline-end:4px; min-height:23px; height:23px; width:23px}\n.ss .ss-tagLine .ss-tagNew {height:31px; color:var(--ss-ink); border-color:var(--ss-edge2); padding:0 9px; gap:4px}\n.ss .ss-tagLine .ss-tagNew:hover:not(:disabled) {border-color:var(--ss-focus)}\n.ss .ss-tagLine .ss-tagAccept {background:var(--ss-active); color:var(--ss-ink)}\n.ss .ss-tagLine .ss-tagAccept:hover:not(:disabled) {background:var(--ss-ink); color:var(--ss-bg)}\n.ss .ss-tagOption,.ss .ss-tagCreate {max-width:100%; min-height:26px; padding:0 7px; font-size:12px; line-height:1.35; border-radius:7px; gap:6px}\n.ss .ss-tagOption {border-color:var(--ss-edge); color:var(--ss-text)}\n.ss .ss-tagOption svg {color:var(--ss-muted)}\n.ss .ss-tagOption:is(:hover,:focus-visible,[data-cursor=true]):not(:disabled) {background:color-mix(in srgb,var(--ss-tag-color) 10%,var(--ss-bg)); border-color:color-mix(in srgb,var(--ss-tag-color) 35%,var(--ss-edge)); color:var(--ss-text)}\n.ss .ss-tagOption[data-cursor=true] {outline:2px solid var(--ss-focus); outline-offset:-2px}\n.ss .ss-tagExpand {align-self:flex-start; color:var(--ss-ink); padding-inline:1px}\n.ss .ss-tagCreate {justify-content:flex-start; color:var(--ss-ink); border:none; background:var(--ss-tint); min-height:30px}\n.ss .ss-tagCreate kbd {margin-inline-start:auto; color:var(--ss-muted); font:inherit}\n.ss .ss-tagEdit {display:grid; gap:7px}\n.ss .ss-tagError {color:var(--ss-bad)}\n.ss .ss-tagPalette {flex-wrap:wrap; gap:5px 9px}\n.ss .ss-tagPresets {display:grid; grid-template-columns:repeat(10,1fr); flex:1 1 236px}\n.ss .ss-tagPresets label {position:relative; display:grid; place-items:center; height:29px; border-radius:6px; cursor:pointer}\n.ss .ss-tagPresets input {position:absolute; inset:0; margin:0; width:100%; height:100%; cursor:pointer; opacity:0}\n.ss .ss-tagPresets .ss-tagDot {width:16px; height:16px; pointer-events:none}\n.ss .ss-tagPresets input:checked+.ss-tagDot {outline:2px solid var(--ss-focus); outline-offset:2px}\n.ss .ss-tagPresets label:hover,.ss .ss-tagCustom:hover {background:var(--ss-tint)}\n.ss .ss-tagCustom {height:28px; padding-inline:7px; border-radius:6px; font-size:12px; white-space:nowrap; cursor:pointer; border:1px solid var(--ss-edge2)}\n.ss .ss-tagCustom input {appearance:none; width:16px; height:16px; margin:0; padding:0; border:none; background:transparent; cursor:pointer}\n.ss .ss-tagCustom input::-webkit-color-swatch-wrapper {padding:0}\n.ss .ss-tagCustom input::-webkit-color-swatch {border:1px solid var(--ss-edge); border-radius:4px}\n.ss .ss-tagCustom input:focus {outline:none; box-shadow:none}\n.ss .ss-tagCustom:is(:focus-within,[data-selected=true]) {border-color:var(--ss-focus); box-shadow:var(--ss-focus-ring)}\n.ss .ss-tagPresets label:has(input:focus-visible) {outline:2px solid var(--ss-focus); outline-offset:-1px}\n@container ss-tags (max-width:255px) {\n  .ss .ss-tagPresets {grid-template-columns:repeat(5,1fr)}\n}\n@media (forced-colors:active) {\n  .ss .ss-tagCustom:focus-within,.ss .ss-tagOption[data-cursor=true],.ss .ss-tagPresets label:has(input:focus-visible) {outline:2px solid Highlight}\n}\n\n/* Group the key library with the page title so it stays visible even before\n   creating the first profile, and keep its label on narrow layouts. */\n.ss .ss-pageHead>.ss-hgroup {flex:1 0 auto; max-width:100%; flex-wrap:wrap}\n.ss .ss-pageHead>.ss-tools {flex-wrap:wrap; margin-inline-start:auto}\n.ss .ss-keyLaunch {margin-inline-start:6px; color:var(--ss-ink); font-weight:540; border-color:var(--ss-edge2)}\n.ss .ss-keyLaunch:hover:not(:disabled) {border-color:var(--ss-focus)}\n@container (max-width:660px) {\n  .ss .ss-keyLaunch {margin-inline-start:auto; padding-inline:8px; font-size:12px}\n  .ss .ss-pageHead>.ss-tools {justify-content:flex-end}\n}\n\n.ss.ss-dialog:has(>.ss-keyManager) {width:min(506px,calc(100vw - 24px))}\n.ss .ss-keyManager {container:ss-keys / inline-size}\n.ss .ss-keyManager .ss-search {flex:auto}\n.ss .ss-keyManager .ss-noMatch {color:var(--ss-muted)}\n.ss .ss-keyList,.ss .ss-keyLinks {overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}\n.ss .ss-keyList {max-height:min(47dvh,410px); border-top:1px solid var(--ss-edge)}\n.ss .ss-keyRow {padding:9px 0; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-keyLine,.ss .ss-keyLinks li {display:flex; align-items:center; gap:6px}\n.ss .ss-boundKey {padding:6px 8px; border:1px solid var(--ss-edge2); border-radius:7px; background:var(--ss-bg)}\n.ss .ss-boundKey strong {overflow-wrap:anywhere}\n.ss .ss-profileEditor .ss-field>.ss-row>label,.ss .ss-keyLogin .ss-field>label {font-size:12px; font-weight:520}\n.ss .ss-passwordBox {position:relative; display:flex; align-items:center}\n.ss .ss-passwordBox>.ss-control {padding-inline-end:38px}\n.ss .ss-passwordBox>.ss-control::-ms-reveal {display:none}\n.ss .ss-passwordBox>.ss-control[title]::placeholder {letter-spacing:2px; color:var(--ss-text); opacity:.85}\n.ss textarea.ss-keyText {resize:vertical; min-height:78px; max-height:35dvh; overflow-wrap:anywhere; white-space:pre-wrap}\n.ss .ss-passwordBox>.ss-eye {position:absolute; inset-inline-end:3px; height:26px; min-height:26px; padding:0}\n.ss .ss-eye[aria-pressed=true] {color:var(--ss-ink); background:var(--ss-active)}\n.ss .ss-eye[aria-busy=true] {cursor:progress}\n.ss .ss-keyLine>svg {color:var(--ss-ink); margin-inline:3px}\n.ss .ss-keyMeta {display:flex; flex-direction:column; flex:1; gap:1px}\n.ss .ss-keyMeta strong {overflow-wrap:anywhere}\n.ss .ss-keyType {display:inline-flex; align-items:center; flex:none; background:var(--ss-active); color:var(--ss-ink); padding:1px 6px; border-radius:5px; font:550 11px/16px var(--ss-mono); white-space:nowrap}\n.ss .ss-publicKey {display:grid; gap:3px; min-width:0}\n.ss .ss-keyRow>.ss-publicKey {margin:3px 0 0 28px}\n.ss .ss-publicBar {display:flex; flex-wrap:wrap; gap:3px 7px; align-items:center; line-height:1.35}\n.ss .ss-publicBar>code {font-size:11px; color:var(--ss-muted); overflow-wrap:anywhere; white-space:normal}\n.ss .ss-publicBar>.ss-text {margin-inline-start:auto}\n.ss .ss-publicKey .ss-publicFull {display:block; max-height:125px; overflow:auto; overflow-wrap:anywhere; white-space:pre-wrap; user-select:all; border:1px solid var(--ss-edge2); border-radius:7px; padding:7px 9px; background:var(--ss-bg); scrollbar-width:thin}\n.ss .ss-publicFull:focus-visible {outline:2px solid var(--ss-focus); outline-offset:-2px}\n.ss .ss-publicKey .ss-row>.ss-control {flex:1 1 180px; font-size:12px}\n.ss .ss-publicKey .ss-row>.ss-btn {margin-inline-start:auto}\n.ss .ss-entry>.ss-keyType {display:none}\n.ss .ss-auth.ss-authKey {width:auto; min-width:68px}\n.ss .ss-entry>.ss-keyType[data-compact=true] {display:inline-flex; padding-inline:4px; font-size:10px}\n.ss .ss-entry:has(>.ss-keyType) .ss-alias {flex-shrink:1}\n.ss .ss-entry:has(>.ss-keyType[data-compact=true]) {display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; grid-template-rows:auto auto; gap:0 5px; height:auto; padding-block:4px}\n.ss .ss-entry:has(>.ss-keyType[data-compact=true]) .ss-alias {max-width:none}\n.ss .ss-entry:has(>.ss-keyType[data-compact=true]) .ss-address {grid-area:2/1/3/-1; padding-inline-start:22px; font-size:11px}\n.ss .ss-entry:has(>.ss-keyType[data-compact=true]) .ss-tagBadges {max-width:45px}\n.ss .ss-profile:has(.ss-keyType[data-compact=true]) {height:auto}\n@container (max-width:820px) {\n  .ss-page .ss-entry>.ss-keyType {display:inline-flex; padding-inline:4px; font-size:10px}\n}\n.ss .ss-keyCount {font-variant-numeric:tabular-nums; margin-inline-end:3px}\n.ss .ss-keyLine>span:last-child {display:flex}\n.ss .ss-keyLine>span:last-child .ss-icon:hover:not(:disabled) {color:var(--ss-bad)}\n.ss .ss-keyLinks {max-height:min(24dvh,165px); border-inline-start:2px solid var(--ss-edge2); padding-inline-start:9px}\n.ss .ss-keyLinks li {gap:4px 7px; padding-block:3px; flex-wrap:wrap; color:var(--ss-muted); font-size:12px}\n.ss .ss-keyLinks li span {color:var(--ss-text); flex:1 1 110px}\n.ss .ss-keyLinks code {font-size:11.5px; overflow-wrap:anywhere}\n.ss .ss-keyRow .ss-keyLinks,.ss .ss-keyRow .ss-hint {margin:6px 4px 0 28px}\n.ss .ss-keyManager .ss-check,.ss .ss-keyLogin .ss-check {display:grid; grid-template-columns:14px 1fr; align-items:start}\n.ss .ss-keyManager .ss-check input,.ss .ss-keyLogin .ss-check input {margin-top:2px}\n.ss .ss-keyLogin .ss-check+.ss-check {margin-top:-3px}\n@container ss-keys (max-width:335px) {\n  .ss .ss-keyLine {display:grid; grid-template-columns:1fr auto auto; gap:3px}\n  .ss .ss-keyLine>svg {display:none}\n  .ss .ss-keyCount {grid-area:2 / 1 / 3 / -1; justify-self:start; padding:0}\n  .ss .ss-keyRow .ss-keyLinks,.ss .ss-keyRow .ss-hint,.ss .ss-keyRow>.ss-publicKey {margin-inline:0}\n  .ss .ss-keyManager>.ss-row {gap:6px; align-items:stretch}\n}\n\n.ss.ss-dialog:has(>.ss-import) {width:min(620px,calc(100vw - 24px))}\n.ss .ss-import {container:ss-import / inline-size}\n.ss .ss-import fieldset {min-inline-size:0}\n.ss .ss-importText {resize:vertical; min-height:96px; max-height:35dvh}\n.ss .ss-importRows {overflow:auto; max-height:min(44dvh,420px); scrollbar-width:thin; overscroll-behavior:contain; border-block:1px solid var(--ss-edge)}\n.ss .ss-importRow {padding:10px 3px; display:grid; grid-template-columns:1fr; gap:8px}\n.ss .ss-importRow+.ss-importRow {border-top:1px solid var(--ss-edge)}\n.ss .ss-importRow[data-selected=true] {grid-template-columns:minmax(0,1fr) minmax(190px,43%)}\n.ss .ss-importSource>.ss-check {align-items:start; flex-wrap:nowrap; gap:9px; align-self:start}\n.ss .ss-importSource>.ss-check input {flex:none; margin-top:3px}\n.ss .ss-importSource>.ss-publicKey {margin:5px 0 0 23px}\n.ss .ss-importDetail {display:grid; gap:1px; overflow-wrap:anywhere}\n.ss .ss-importLogin {gap:6px}\n.ss .ss-importLogin .ss-row {flex-wrap:wrap}\n.ss .ss-importLogin .ss-choiceButton {font-size:12px}\n.ss .ss-importLogin .ss-choiceButton>span {overflow:hidden; text-overflow:ellipsis}\n@container ss-import (max-width:465px) {\n  .ss .ss-importRow[data-selected=true] {grid-template-columns:1fr}\n  .ss .ss-importLogin {margin-inline-start:22px}\n}\n\n/* DSH owns the pane, title, fullscreen and floating chrome. */\n.ss.ss-workbench {display:flex; flex-direction:column; height:100%; width:100%; flex:1; min-height:0; overflow:hidden; background:var(--ss-bg); color:var(--ss-text); container:ss-workbench / inline-size; padding:0 7px 5px; user-select:none}\n.ss-workbench :is(.ss-consoleBar,.ss-paneHead,.ss-modeBar,.ss-tabs,.ss-target,.ss-command,.ss-statusLine,.ss-blankBar) {display:flex; align-items:center; gap:5px; flex:none}\n.ss-workbench .ss-consoleBar {min-height:35px; border-block-end:1px solid var(--ss-edge); padding-inline:2px}\n.ss-workbench .ss-tabs {flex:1; overflow-x:auto; gap:2px; scrollbar-width:thin; overscroll-behavior-x:contain}\n.ss-workbench .ss-tabsLabel {color:var(--ss-muted); font-size:12px; font-weight:550; padding:0 7px}\n.ss-workbench .ss-tab {font-size:12px; border-radius:5px 5px 0 0; border:0; border-bottom:2px solid transparent; line-height:1.3; padding-inline:8px; max-width:162px; min-height:30px; color:var(--ss-muted)}\n.ss-workbench .ss-tab[aria-pressed=true] {color:var(--ss-ink); font-weight:570; border-bottom-color:var(--ss-ok)}\n.ss-workbench .ss-icon {height:26px; min-height:26px; width:26px; padding:0; border:none; border-radius:5px}\n.ss-workbench .ss-tools {gap:0; flex:none}\n.ss-workbench .ss-tools>.ss-icon:first-child {color:var(--ss-ink)}\n.ss-workbench .ss-panes {display:grid; flex:1; min-height:0; grid-template: minmax(0,1fr) / minmax(0,1fr); overflow:auto; scrollbar-width:thin}\n.ss-workbench .ss-panes.ss-rows {--ss-min-pane:216px;\n  grid-template-rows:clamp(var(--ss-min-pane),calc(var(--ss-ratio) - 3px),calc(100% - var(--ss-min-pane) - 6px)) 6px minmax(var(--ss-min-pane),1fr)}\n.ss-workbench .ss-panes.ss-columns {grid-template-columns:clamp(200px,calc(var(--ss-ratio) - 3px),calc(100% - 206px)) 6px minmax(200px,1fr)}\n.ss-workbench .ss-sash {display:grid; place-items:center; touch-action:none; position:relative; z-index:1}\n.ss-workbench .ss-sash::before {content:''; background:var(--ss-edge2); width:100%; height:1px}\n.ss-workbench .ss-rows>.ss-sash {cursor:row-resize}\n.ss-workbench .ss-columns>.ss-sash {cursor:col-resize}\n.ss-workbench .ss-columns>.ss-sash::before {width:1px; height:100%}\n.ss-workbench .ss-sash:is(:hover,:active,:focus-visible)::before {background:var(--ss-focus); min-height:3px; min-width:3px}\n.ss-workbench .ss-sash:focus-visible {outline:1px solid var(--ss-focus); outline-offset:-2px}\n.ss-workbench .ss-pane {display:flex; flex-direction:column; min-height:0; overflow:auto; scrollbar-width:thin; padding:0 3px; container:ss-pane / inline-size; position:relative}\n.ss-workbench .ss-paneHead {min-height:32px; gap:1px; flex-wrap:wrap; padding-inline:3px 0; border-top:2px solid transparent}\n.ss-workbench .ss-split .ss-currentPane .ss-paneHead {border-top-color:var(--ss-ok)}\n.ss-workbench .ss-target {flex:1; padding:0 3px; gap:6px; overflow:hidden; min-width:70px; font:12px/1.45 var(--ss-mono)}\n.ss-workbench .ss-target>span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap; user-select:text}\n.ss-workbench .ss-target b {color:var(--ss-ink); font-weight:550; flex:none}\n.ss-workbench .ss-tabBody {display:flex; flex-direction:column; height:100%; min-height:175px; gap:3px}\n.ss-workbench .ss-tabBody>.ss-progress,.ss-workbench>.ss-progress {flex:none; min-height:22px}\n.ss-workbench .ss-modeBar {gap:2px; padding-block-end:3px; border-bottom:1px solid var(--ss-edge); flex-wrap:wrap}\n.ss-workbench .ss-modeBar .ss-filter {padding:0 7px; min-height:25px; border-radius:4px}\n.ss-workbench .ss-modeBar .ss-filter[aria-pressed=true] {color:var(--ss-ink)}\n.ss-workbench .ss-modeBar .ss-icon {margin-inline-start:auto}\n.ss-workbench .ss-confirm {display:flex; flex:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px; padding:6px; border-bottom:1px solid var(--ss-edge)}\n.ss-workbench .ss-confirm>.ss-row {margin-inline-start:auto}\n.ss-workbench :is(.ss-portView,.ss-logbox,.lssh-pty) {position:relative; flex:1; width:100%; min-height:62px; overflow:hidden; background:var(--ss-bg); color:var(--ss-text); user-select:text}\n.ss-workbench .ss-portView {padding:4px 2px 8px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}\n.ss-workbench .ss-recovery {padding:5px 4px; gap:5px; max-height:52%; overflow:auto; scrollbar-width:thin}\n.ss-workbench .ss-recovery>* {flex:none}\n.ss-workbench .ss-logArea {display:flex; flex-direction:column; flex:1; min-height:62px}\n.ss-workbench .ss-logArea.ss-withCommand {min-height:calc(62px + 22px + 32px)}\n.ss-workbench .ss-logbox>.ss-icon {position:absolute; right:6px; top:4px; background:var(--ss-bg); z-index:1}\n.ss-workbench .ss-log {height:100%; width:100%; overflow:auto; padding:6px 32px 6px 6px; overscroll-behavior:contain; scrollbar-width:thin; user-select:text; font-size:13px; line-height:1.5}\n.ss-workbench .ss-commandGrip {display:flex; flex:none; height:22px; align-items:center; gap:6px; cursor:ns-resize; touch-action:none; outline:none}\n.ss-workbench .ss-commandGrip::before,.ss-workbench .ss-commandGrip::after {content:''; flex:1; height:1px; background:var(--ss-edge)}\n.ss-workbench .ss-commandGrip>span {display:grid; place-content:center; pointer-events:none; width:44px; height:14px; border-radius:8px; color:var(--ss-ink);\n  background:var(--ss-tint); border:1px solid var(--ss-edge2); transition:background-color .12s,border-color .12s}\n.ss-workbench .ss-commandGrip svg {transform:rotate(90deg); stroke-width:3}\n.ss-workbench .ss-commandGrip:is(:hover,:active,:focus-visible)>span {border-color:var(--ss-focus); background:var(--ss-active)}\n.ss-workbench .ss-commandGrip:focus-visible>span {outline:2px solid var(--ss-focus); outline-offset:1px}\n/* Let flex shrink the row even before ResizeObserver reports a smaller pane. */\n.ss-workbench .ss-command {flex:0 1 auto; min-height:32px; gap:6px; align-items:flex-end}\n.ss-workbench .ss-command textarea {flex:1; height:100%; min-height:32px; resize:none; overflow:auto; scrollbar-width:thin; padding:6px 8px}\n.ss-workbench .ss-command button {font-size:12px; padding-inline:8px; height:32px}\n.ss-workbench .ss-command button:disabled {color:var(--ss-ink); border-color:var(--ss-edge2); background:transparent; opacity:.8}\n.ss-workbench .ss-statusLine {flex-wrap:wrap; justify-content:space-between; border-top:1px solid var(--ss-edge); padding:4px; color:var(--ss-muted); font-size:11px; font-variant-numeric:tabular-nums}\n.ss-workbench .ss-statusLine>span:first-child {font-family:var(--ss-mono); user-select:text}\n.ss-workbench .ss-blankBar {justify-content:flex-end; height:26px}\n.ss .ss-picker {display:flex; flex-direction:column; gap:8px; padding:6px 3px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}\n.ss-dialog .ss-picker {max-height:min(65dvh,530px)}\n.ss .ss-picker>* {flex:none}\n.ss .ss-picker .ss-library {--ss-indent:10px}\n.ss .ss-picker .ss-search {flex:none}\n@container ss-workbench (max-width:352px) {\n  .ss-workbench .ss-panes.ss-rows {--ss-min-pane:240px}\n}\n@container ss-pane (max-width:345px) {\n  .ss-workbench .ss-modeBar .ss-filter {padding-inline:5px; font-size:11.5px}\n  .ss-workbench .ss-command button svg,.ss-workbench .ss-filters button svg {display:none}\n  .ss-workbench .ss-statusLine>span:nth-child(2) {display:none}\n  .ss-workbench .ss-target {min-width:100%; min-height:24px}\n  .ss-workbench .ss-paneHead {justify-content:flex-end}\n  .ss-workbench .ss-picker .ss-filter {padding-inline:4px}\n}\n@container ss-pane (max-width:245px) {\n  .ss-workbench .ss-modeBar .ss-filter {padding-inline:3px; font-size:11px}\n  .ss-workbench .ss-statusLine>span:last-child {display:none}\n  .ss-workbench .ss-paneHead {gap:0}\n  .ss-workbench .ss-command button {padding-inline:6px}\n  .ss-workbench .ss-picker .ss-library {--ss-indent:6px}\n  .ss-workbench .ss-picker :is(.ss-entry,.ss-alias) {gap:4px}\n}\n\n/* These are fields in the profile editor, not disclosure buttons. */\n.ss .ss-proxy {container:ss-proxy / inline-size; display:flex; flex-direction:column; gap:8px}\n.ss .ss-proxyHead {display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:12px}\n.ss .ss-proxyHead h3,.ss .ss-portHead h3 {display:flex; align-items:center; gap:7px; font-size:13px; font-weight:560}\n.ss .ss-proxyHead h3 svg,.ss .ss-portHead h3 svg {color:var(--ss-ink)}\n.ss .ss-proxyModes {display:grid; grid-template-columns:repeat(3,1fr); gap:2px; padding:2px; border:1px solid var(--ss-edge2); border-radius:8px}\n.ss .ss-proxyUrl {font:12.5px/1.5 var(--ss-mono)}\n.ss .ss-proxyModes label {position:relative; display:grid; font-size:12px; text-align:center; overflow-wrap:anywhere}\n.ss .ss-proxyModes input {position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}\n.ss .ss-proxyModes span {display:grid; place-items:center; min-height:27px; border:1px solid transparent; border-radius:5px; color:var(--ss-muted)}\n.ss .ss-proxyModes input:enabled:not(:checked):hover+span {background:var(--ss-tint); color:var(--ss-text)}\n.ss .ss-proxyModes input:checked+span {background:var(--ss-active); color:var(--ss-ink); font-weight:600; border-color:var(--ss-focus)}\n.ss .ss-proxyModes input:focus-visible+span {outline:2px solid var(--ss-focus); outline-offset:1px}\n.ss .ss-proxyModes input:disabled {cursor:not-allowed}\n.ss .ss-proxyModes input:disabled+span {opacity:.6}\n.ss .ss-proxyOptions,.ss .ss-proxyLogin {display:flex; align-items:center; flex-wrap:wrap; gap:3px 14px; font-size:12px}\n.ss .ss-proxyOptions:empty {display:none}\n.ss .ss-proxyLogin>span {font-weight:520}\n.ss .ss-proxy .ss-check {min-height:24px}\n.ss .ss-proxy .ss-check input {cursor:inherit}\n@media (forced-colors:active) { .ss .ss-proxyModes input:checked+span {text-decoration:underline} }\n@media (pointer:coarse) { .ss .ss-proxyModes span {min-height:36px} }\n@container ss-proxy (max-width:360px) {\n  .ss .ss-proxyHead {grid-template-columns:1fr; gap:6px}\n}\n@container ss-proxy (max-width:330px) {\n  .ss .ss-proxyLogin>span {flex-basis:100%}\n  .ss .ss-proxy .ss-grid2 {grid-template-columns:1fr}\n}\n\n/* One surface for the port list and editor. The containing sidebar owns scrolling. */\n.ss .ss-ports {container:ss-ports / inline-size; width:100%; font-size:12px; overflow-wrap:anywhere}\n.ss .ss-portHead button {margin-inline-start:auto; max-width:100%; white-space:normal}\n.ss .ss-portPanel {background:var(--ss-bg)}\n.ss .ss-ports .ss-hint {padding-block-start:4px}\n.ss .ss-ports :is(button,input) {transition:none}\n.ss .ss-ports .ss-icon {width:24px; height:24px; min-height:24px; border-radius:4px}\n.ss .ss-ports .ss-portAdd {display:flex; justify-content:flex-start; width:100%; min-height:30px; padding:3px;\n  border-color:transparent; border-radius:0; color:var(--ss-ink); white-space:normal; text-align:start}\n.ss .ss-portTable,.ss .ss-portTable :is(thead,tbody) {display:block; margin:0; width:100%; border:none; font:inherit; color:inherit}\n.ss .ss-portLine {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(145px,1.15fr) 50px;\n  gap:7px; align-items:center; min-height:31px; padding:2px 3px; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-portLine :is(th,td),.ss .ss-portError td {padding:0; border:0; text-align:start; font-weight:400; background:transparent}\n.ss .ss-portTable thead .ss-portLine {min-height:26px; color:var(--ss-muted)}\n.ss .ss-portLine th {font-weight:520}\n.ss .ss-portTable tbody .ss-portLine:is(:hover,:focus-within) {background:var(--ss-tint)}\n.ss .ss-portLine:has(+.ss-portError) {border-bottom-color:transparent}\n.ss .ss-portError:not(:has(+.ss-portError)) {border-bottom:1px solid var(--ss-edge)}\n.ss .ss-portTarget code>span {color:var(--ss-muted)}\n.ss .ss-portTarget b {font-weight:600}\n.ss .ss-portMeta {display:grid; grid-template-columns:1.15fr 1fr; align-items:center; gap:5px; color:var(--ss-muted)}\n.ss .ss-portPhase,.ss .ss-portTools,.ss .ss-portError div {display:flex; align-items:center; gap:5px}\n.ss .ss-portPhase i {flex:none; width:7px; height:7px; border:1px solid currentColor; border-radius:50%}\n.ss .ss-portPhase[data-phase=listening] i {background:var(--ss-ok); border-color:var(--ss-ok)}\n.ss .ss-portPhase:is([data-phase=starting],[data-phase=stopping],[data-phase=pending]) i {background:var(--ss-warn); border-color:var(--ss-warn)}\n.ss .ss-portTools {justify-content:flex-end; gap:1px}\n.ss .ss-portError,.ss .ss-portError td {display:block}\n.ss .ss-portError div {color:var(--ss-warn); padding:3px; align-items:baseline}\n.ss .ss-portError svg {align-self:flex-start; margin-top:2px}\n\n/* Remote port first: entering just that number uses IPv4 loopback and an assigned port. */\n.ss .ss-portEdit {padding-block:6px; border-bottom:1px solid var(--ss-edge)}\n.ss .ss-portBtns {display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:4px; padding-top:5px}\n.ss .ss-portBtns .ss-btn {min-height:26px; padding-inline:8px; border-radius:5px; white-space:normal; max-width:100%}\n.ss .ss-portFields {display:grid; grid-template-columns:1fr .95fr minmax(108px,1.35fr); align-items:end; gap:6px}\n.ss .ss-ports .ss-field {gap:3px}\n.ss .ss-ports .ss-field>:is(span,label):first-child {font-weight:500; color:var(--ss-muted)}\n.ss .ss-portFields .ss-control {font:12px/1.4 var(--ss-mono); padding:3px 6px; border-radius:5px; min-height:27px; gap:3px}\n.ss .ss-portSaved {display:grid; grid-template-columns:minmax(0,1fr) 28px; align-items:end; gap:6px; padding-block:5px}\n.ss .ss-ports:has(.ss-portOptions small) .ss-portSaved {grid-template-columns:minmax(0,1fr) 78px}\n.ss .ss-portSaved+.ss-portSaved {border-block-start:1px solid var(--ss-edge)}\n.ss .ss-portSaved:last-child {padding-block-end:0}\n.ss .ss-portSaved>small {grid-column:1/-1; color:var(--ss-ink)}\n.ss .ss-portSaved:is(:hover,:focus-within) {background:var(--ss-tint)}\n.ss .ss-portOptions {display:flex; gap:4px; align-items:center; justify-content:flex-end}\n.ss .ss-portOptions .ss-icon {width:28px; height:28px}\n.ss .ss-portOptions .ss-icon:hover:not(:disabled) {color:var(--ss-bad)}\n@container ss-ports (min-width:535px) {\n  .ss .ss-portEdit fieldset {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; column-gap:8px}\n}\n@container ss-ports (max-width:459px) {\n  .ss .ss-portLine {grid-template-columns:1fr 1fr minmax(73px,.6fr) 49px; gap:5px}\n  .ss .ss-portMeta {grid-template-columns:1fr; gap:0}\n  .ss .ss-portTable th.ss-portMeta span+span {display:none}\n}\n@container ss-ports (min-width:390px) {\n  /* Keep the labels available to assistive technology on every editable row. */\n  .ss .ss-portSaved+.ss-portSaved .ss-field>:is(span,label):first-child {\n    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}\n}\n@container ss-ports (max-width:355px) {\n  .ss .ss-ports:has(.ss-portOptions small) .ss-portSaved {grid-template-columns:1fr; gap:2px}\n  .ss .ss-portSaved .ss-portFields {grid-template-columns:1fr 1fr}\n  .ss .ss-portSaved .ss-portFields .ss-field:last-child {grid-column:1/-1}\n}\n@container ss-ports (width < 380px) {\n  .ss .ss-portLine {grid-template-columns:1fr 1fr; gap:0 6px; padding-block:4px}\n  .ss .ss-portTable th:is(.ss-portMeta,.ss-portTools) {display:none}\n  .ss .ss-portMeta {display:flex; gap:0 8px; flex-wrap:wrap}\n}\n@container ss-ports (240px <= width < 380px) {\n  .ss .ss-portLine td.ss-portMeta {grid-area:2/1/3/-1; padding-inline-end:54px}\n  .ss .ss-portLine td.ss-portTools {grid-area:2/2; justify-self:end}\n}\n@container ss-ports (max-width:279px) {\n  .ss .ss-portHead {gap:4px}\n  .ss .ss-portHead button {padding-inline:5px}\n  .ss .ss-portFields {grid-template-columns:1fr 1fr}\n  .ss .ss-portFields .ss-field:last-child {grid-column:1/-1}\n}\n@container ss-ports (width < 240px) {\n  .ss .ss-portHead svg {display:none}\n  .ss .ss-portTable thead {display:none}\n  .ss .ss-portLine {grid-template-columns:1fr auto}\n  .ss .ss-portLine td[data-label] {grid-column:1/-1; display:flex; flex-wrap:wrap; gap:0 8px; justify-content:space-between}\n  .ss .ss-portLine td[data-label]::before {content:attr(data-label); color:var(--ss-muted)}\n}\n@container ss-ports (max-width:168px) {\n  .ss .ss-portFields {grid-template-columns:1fr}\n  .ss .ss-portOptions {flex-wrap:wrap}\n}\n@media (pointer:coarse) {\n  .ss .ss-proxy .ss-check,.ss .ss-portHead button,.ss .ss-portFields .ss-control,\n  .ss .ss-portOptions .ss-icon {min-height:36px}\n  .ss .ss-portOptions .ss-icon {width:32px}\n}\n\n/**\n * Copyright (c) 2014 The xterm.js authors. All rights reserved.\n * Copyright (c) 2012-2013, Christopher Jeffrey (MIT License)\n * https://github.com/chjj/term.js\n * @license MIT\n *\n * Permission is hereby granted, free of charge, to any person obtaining a copy\n * of this software and associated documentation files (the \"Software\"), to deal\n * in the Software without restriction, including without limitation the rights\n * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n * copies of the Software, and to permit persons to whom the Software is\n * furnished to do so, subject to the following conditions:\n *\n * The above copyright notice and this permission notice shall be included in\n * all copies or substantial portions of the Software.\n *\n * THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\n * THE SOFTWARE.\n *\n * Originally forked from (with the author's permission):\n *   Fabrice Bellard's javascript vt100 for jslinux:\n *   http://bellard.org/jslinux/\n *   Copyright (c) 2011 Fabrice Bellard\n *   The original design remains. The terminal itself\n *   has been extended to include xterm CSI codes, among\n *   other features.\n */\n\n/**\n *  Default styles for xterm.js\n */\n\n.lssh-pty .xterm {\n    cursor: text;\n    position: relative;\n    user-select: none;\n    -ms-user-select: none;\n    -webkit-user-select: none;\n}\n\n.lssh-pty .xterm.focus,\n.lssh-pty .xterm:focus {\n    outline: none;\n}\n\n.lssh-pty .xterm .xterm-helpers {\n    position: absolute;\n    top: 0;\n    /**\n     * The z-index of the helpers must be higher than the canvases in order for\n     * IMEs to appear on top.\n     */\n    z-index: 5;\n}\n\n.lssh-pty .xterm .xterm-helper-textarea {\n    padding: 0;\n    border: 0;\n    margin: 0;\n    /* Move textarea out of the screen to the far left, so that the cursor is not visible */\n    position: absolute;\n    opacity: 0;\n    left: -9999em;\n    top: 0;\n    width: 0;\n    height: 0;\n    z-index: -5;\n    /** Prevent wrapping so the IME appears against the textarea at the correct position */\n    white-space: nowrap;\n    overflow: hidden;\n    resize: none;\n}\n\n.lssh-pty .xterm .composition-view {\n    /* TODO: Composition position got messed up somewhere */\n    background: var(--dsw-alias-bg-base);\n    color: var(--dsw-alias-label-primary);\n    display: none;\n    position: absolute;\n    white-space: nowrap;\n    z-index: 1;\n}\n\n.lssh-pty .xterm .composition-view.active {\n    display: block;\n}\n\n.lssh-pty .xterm .xterm-viewport {\n    /* On OS X this is required in order for the scroll bar to appear fully opaque */\n    background-color: var(--dsw-alias-bg-base);\n    overflow-y: scroll;\n    cursor: default;\n    position: absolute;\n    right: 0;\n    left: 0;\n    top: 0;\n    bottom: 0;\n}\n\n.lssh-pty .xterm .xterm-screen {\n    position: relative;\n}\n\n.lssh-pty .xterm .xterm-screen canvas {\n    position: absolute;\n    left: 0;\n    top: 0;\n}\n\n.lssh-pty .xterm-char-measure-element {\n    display: inline-block;\n    visibility: hidden;\n    position: absolute;\n    top: 0;\n    left: -9999em;\n    line-height: normal;\n}\n\n.lssh-pty .xterm.enable-mouse-events {\n    /* When mouse events are enabled (eg. tmux), revert to the standard pointer cursor */\n    cursor: default;\n}\n\n.lssh-pty .xterm.xterm-cursor-pointer,\n.lssh-pty .xterm .xterm-cursor-pointer {\n    cursor: pointer;\n}\n\n.lssh-pty .xterm.column-select.focus {\n    /* Column selection mode */\n    cursor: crosshair;\n}\n\n.lssh-pty .xterm .xterm-accessibility:not(.debug),\n.lssh-pty .xterm .xterm-message {\n    position: absolute;\n    left: 0;\n    top: 0;\n    bottom: 0;\n    right: 0;\n    z-index: 10;\n    color: transparent;\n    pointer-events: none;\n}\n\n.lssh-pty .xterm .xterm-accessibility-tree:not(.debug) *::selection {\n  color: transparent;\n}\n\n.lssh-pty .xterm .xterm-accessibility-tree {\n  font-family: monospace;\n  user-select: text;\n  white-space: pre;\n}\n\n.lssh-pty .xterm .xterm-accessibility-tree > div {\n  transform-origin: left;\n  width: fit-content;\n}\n\n.lssh-pty .xterm .live-region {\n    position: absolute;\n    left: -9999px;\n    width: 1px;\n    height: 1px;\n    overflow: hidden;\n}\n\n.lssh-pty .xterm-dim {\n    /* Dim should not apply to background, so the opacity of the foreground color is applied\n     * explicitly in the generated class and reset to 1 here */\n    opacity: 1 !important;\n}\n\n.lssh-pty .xterm-underline-1 { text-decoration: underline; }\n.lssh-pty .xterm-underline-2 { text-decoration: double underline; }\n.lssh-pty .xterm-underline-3 { text-decoration: wavy underline; }\n.lssh-pty .xterm-underline-4 { text-decoration: dotted underline; }\n.lssh-pty .xterm-underline-5 { text-decoration: dashed underline; }\n\n.lssh-pty .xterm-overline {\n    text-decoration: overline;\n}\n\n.lssh-pty .xterm-overline.xterm-underline-1 { text-decoration: overline underline; }\n.lssh-pty .xterm-overline.xterm-underline-2 { text-decoration: overline double underline; }\n.lssh-pty .xterm-overline.xterm-underline-3 { text-decoration: overline wavy underline; }\n.lssh-pty .xterm-overline.xterm-underline-4 { text-decoration: overline dotted underline; }\n.lssh-pty .xterm-overline.xterm-underline-5 { text-decoration: overline dashed underline; }\n\n.lssh-pty .xterm-strikethrough {\n    text-decoration: line-through;\n}\n\n.lssh-pty .xterm-screen .xterm-decoration-container .xterm-decoration {\n\tz-index: 6;\n\tposition: absolute;\n}\n\n.lssh-pty .xterm-screen .xterm-decoration-container .xterm-decoration.xterm-decoration-top-layer {\n\tz-index: 7;\n}\n\n.lssh-pty .xterm-decoration-overview-ruler {\n    z-index: 8;\n    position: absolute;\n    top: 0;\n    right: 0;\n    pointer-events: none;\n}\n\n.lssh-pty .xterm-decoration-top {\n    z-index: 2;\n    position: relative;\n}\n\n\n\n/* Derived from vs/base/browser/ui/scrollbar/media/scrollbar.css */\n\n/* xterm.js customization: Override xterm's cursor style */\n.lssh-pty .xterm .xterm-scrollable-element > .scrollbar {\n    cursor: default;\n}\n\n/* Arrows */\n.lssh-pty .xterm .xterm-scrollable-element > .scrollbar > .scra {\n\tcursor: pointer;\n\tfont-size: 11px !important;\n}\n\n.lssh-pty .xterm .xterm-scrollable-element > .visible {\n\topacity: 1;\n\n\t/* Background rule added for IE9 - to allow clicks on dom node */\n\tbackground:transparent;\n\n\ttransition: opacity 100ms linear;\n\t/* In front of peek view */\n\tz-index: 11;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .invisible {\n\topacity: 0;\n\tpointer-events: none;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .invisible.fade {\n\ttransition: opacity 800ms linear;\n}\n\n/* Scrollable Content Inset Shadow */\n.lssh-pty .xterm .xterm-scrollable-element > .shadow {\n\tposition: absolute;\n\tdisplay: none;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.top {\n\tdisplay: block;\n\ttop: 0;\n\tleft: 3px;\n\theight: 3px;\n\twidth: 100%;\n\tbox-shadow: var(--dsw-alias-border-l2) 0 6px 6px -6px inset;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.left {\n\tdisplay: block;\n\ttop: 3px;\n\tleft: 0;\n\theight: 100%;\n\twidth: 3px;\n\tbox-shadow: var(--dsw-alias-border-l2) 6px 0 6px -6px inset;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.top-left-corner {\n\tdisplay: block;\n\ttop: 0;\n\tleft: 0;\n\theight: 3px;\n\twidth: 3px;\n}\n.lssh-pty .xterm .xterm-scrollable-element > .shadow.top.left {\n\tbox-shadow: var(--dsw-alias-border-l2) 6px 0 6px -6px inset;\n}\n\n/* Local: contain the viewport and override generic form/editor sizing. */\n.lssh-pty {\n    position: relative;\n    isolation: isolate;\n    min-width: 0;\n    min-height: 0;\n    overflow: hidden;\n    overscroll-behavior: contain;\n    background: var(--dsw-alias-bg-base);\n    color: var(--dsw-alias-label-primary);\n}\n.lssh-pty .xterm { height: 100%; direction: ltr; text-align: left; letter-spacing: normal; }\n.lssh-pty .xterm .xterm-helpers textarea.xterm-helper-textarea {\n    min-width: 0; min-height: 0; max-height: none;\n    padding: 0; margin: 0; border: 0; border-radius: 0;\n    outline: none; resize: none; opacity: 0;\n    background: transparent; color: transparent;\n    white-space: nowrap; overflow: hidden; overflow-wrap: normal;\n}\n.lssh-pty .xterm .xterm-rows { white-space: pre; overflow-wrap: normal; word-break: normal; }\n.lssh-pty .xterm .xterm-char-measure-element { white-space: pre; }\n"
 function terminalClass() {
 /* @xterm/xterm 6.0.0 (local, scoped ESM adaptation; see audit/XTERM.md)
 Copyright (c) 2017-2019, The xterm.js authors (https://github.com/xtermjs/xterm.js)
@@ -102,6 +102,11 @@ const IMPORT_KEY_LIMIT = 16
 function keyFileKind(text) {
   if (typeof text !== 'string' || text.length > 65536) return 'invalid'
   const pem = text.trim()
+  if (pem.startsWith('PuTTY-User-Key-File-')) {
+    const ppk = /^PuTTY-User-Key-File-[23]: (?:ssh-rsa|ssh-ed25519|ecdsa-sha2-nistp(?:256|384|521))\r?\nEncryption: (none|aes256-cbc)\r?\n/.exec(pem)
+    if (!ppk || !/\nPrivate-MAC: (?:[a-f\d]{40}|[a-f\d]{64})$/i.test(pem)) return 'invalid'
+    return ppk[1] === 'none' ? 'plain' : 'encrypted'
+  }
   const header = /^-----BEGIN ((?:OPENSSH |ENCRYPTED |RSA |EC )?PRIVATE KEY)-----\r?\n/.exec(pem)
   if (!header || !pem.endsWith(`-----END ${header[1]}-----`)) return 'invalid'
   if (header[1] === 'ENCRYPTED PRIVATE KEY') return 'encrypted'
@@ -129,6 +134,313 @@ function keyFileKind(text) {
     if (cipher && cipher !== 'none' && kdf === 'bcrypt') return 'encrypted'
   } catch { /* malformed header */ }
   return 'invalid'
+}
+
+// Display hints only. The isolated worker still has to unlock the key and
+// prove that it can sign. All byte strings below are binary strings (atob).
+const sshKeyCurves = [
+  { name: 'nistp256', size: 32, oid: '\x2a\x86\x48\xce\x3d\x03\x01\x07' },
+  { name: 'nistp384', size: 48, oid: '\x2b\x81\x04\x00\x22' },
+  { name: 'nistp521', size: 66, oid: '\x2b\x81\x04\x00\x23' },
+]
+
+function sshKeyType(type) {
+  if (type === 'ssh-ed25519') return 'Ed25519'
+  if (type === 'ssh-rsa') return 'RSA'
+  if (sshKeyCurves.some(c => type === `ecdsa-sha2-${c.name}`)) return 'ECDSA'
+  return null
+}
+
+function keyRequire(ok) {
+  if (!ok) throw new Error('badKey')
+}
+
+// Every nested reader is confined to its parent field. Read unsigned lengths
+// without signed bit shifts; a 64 KiB PEM needs at most two DER length bytes.
+function keyReader(bytes) {
+  let pos = 0
+  function take(size) {
+    keyRequire(size <= bytes.length - pos)
+    const start = pos
+    pos += size
+    return bytes.slice(start, pos)
+  }
+  function uint(size) {
+    let value = 0
+    for (const byte of take(size)) value = value * 256 + byte.charCodeAt(0)
+    return value
+  }
+  function der(tag) {
+    keyRequire(uint(1) === tag)
+    let size = uint(1)
+    if (size >= 128) {
+      keyRequire(size === 129 || size === 130)
+      const width = size - 128
+      size = uint(width)
+      keyRequire(size >= (width === 1 ? 128 : 256))
+    }
+    return take(size)
+  }
+  return {
+    take, der, uint32: () => uint(4), field: () => take(uint(4)),
+    get left() { return bytes.length - pos },
+    get tag() { return bytes.charCodeAt(pos) },
+  }
+}
+
+// DER positive INTEGER and SSH positive mpint share the same sign padding.
+function keyPositive(value, max) {
+  keyRequire(value.length <= max && value.charCodeAt(0) < 128 &&
+    (value[0] !== '\0' || value.charCodeAt(1) >= 128))
+}
+
+function keyRSAPrivate(n, d, p, q, coefficient) {
+  for (const field of [d, p, q, coefficient]) keyPositive(field, n.length)
+  keyRequire(p.length + q.length >= n.length && p.length + q.length <= n.length + 2)
+}
+
+// Only a complete, exactly shaped public blob may reach the output encoder.
+// In a clear OpenSSH file also check the duplicated public fields, private
+// field boundaries, comment and padding. Never use the latter as output.
+function keyBlobInfo(blob, plain) {
+  const pub = keyReader(blob), priv = plain && keyReader(plain)
+  const name = pub.field(), keyType = sshKeyType(name)
+  keyRequire(keyType)
+  if (priv) keyRequire(priv.uint32() === priv.uint32() && priv.field() === name)
+  if (keyType === 'Ed25519') {
+    const point = pub.field()
+    keyRequire(point.length === 32 && /[^\0]/.test(point))
+    if (priv) {
+      keyRequire(priv.field() === point)
+      const pair = priv.field()
+      keyRequire(pair.length === 64 && pair.slice(32) === point)
+    }
+  } else if (keyType === 'RSA') {
+    const e = pub.field(), n = pub.field()
+    keyPositive(e, 9)
+    keyPositive(n, 2049)
+    keyRequire(e !== '\x01' && (e.length < 9 || e[0] === '\0') && e.charCodeAt(e.length - 1) % 2 === 1)
+    keyRequire(n.length >= 65 && (n.length < 2049 || n[0] === '\0') && n.charCodeAt(n.length - 1) % 2 === 1)
+    if (priv) {
+      keyRequire(priv.field() === n && priv.field() === e)
+      const d = priv.field(), coefficient = priv.field()
+      keyRSAPrivate(n, d, priv.field(), priv.field(), coefficient)
+    }
+  } else {
+    const curve = pub.field(), point = pub.field()
+    const size = sshKeyCurves.find(c => curve === c.name)?.size
+    keyRequire(size && name === `ecdsa-sha2-${curve}` && point.length === 1 + 2 * size &&
+      point[0] === '\x04' && /[^\0]/.test(point.slice(1)))
+    if (size === 66) keyRequire(point.charCodeAt(1) <= 1 && point.charCodeAt(67) <= 1)
+    if (priv) {
+      keyRequire(priv.field() === curve && priv.field() === point)
+      const scalar = priv.field()
+      // ssh2 always prepends a zero byte to its fixed-width EC scalar.
+      if (scalar.length === size + 1 && scalar[0] === '\0') keyRequire(/[^\0]/.test(scalar))
+      else keyPositive(scalar, size)
+    }
+  }
+  keyRequire(!pub.left)
+  if (priv) {
+    priv.field() // comment
+    const padding = priv.left
+    keyRequire(padding < 8 && priv.take(padding) === '\x01\x02\x03\x04\x05\x06\x07'.slice(0, padding))
+  }
+  return { keyType, publicKey: `${name} ${btoa(blob)}` }
+}
+
+function publicKeyInfo(line) {
+  if (typeof line !== 'string' || line.length > 4096) return null
+  try {
+    const info = keyBlobInfo(atob(line.slice(line.indexOf(' ') + 1)))
+    // Exact re-encoding checks the prefix, single space, padding and absence
+    // of a comment or additional lines, even where atob tolerates whitespace.
+    return info.publicKey === line ? info : null
+  } catch { return null }
+}
+
+function publicKeyPreview(line) {
+  const info = publicKeyInfo(line)
+  if (!info) return null
+  const [name, body] = info.publicKey.split(' ')
+  return `${name} ${body.slice(0, 12)}…${body.slice(-10)}`
+}
+
+function keyOpenSSHInfo(data) {
+  const file = keyReader(data)
+  keyRequire(file.take(15) === 'openssh-key-v1\0')
+  const cipher = file.field(), kdf = file.field(), options = keyReader(file.field())
+  const plain = cipher === 'none'
+  let block = 8, auth = 0
+  if (plain) keyRequire(kdf === 'none' && !options.left)
+  else {
+    const gcm = /^aes(?:128|256)-gcm(?:@openssh\.com)?$/.test(cipher)
+    keyRequire(kdf === 'bcrypt' && (gcm || /^aes(?:128|192|256)-(?:ctr|cbc)$/.test(cipher) || cipher === '3des-cbc'))
+    const salt = options.field(), rounds = options.uint32()
+    keyRequire(salt.length >= 8 && salt.length <= 128 && rounds >= 1 && rounds <= 1024 && !options.left)
+    if (cipher !== '3des-cbc') block = 16
+    if (gcm) auth = 16
+  }
+  keyRequire(file.uint32() === 1)
+  const blob = file.field(), payload = file.field()
+  keyRequire(file.left === auth && payload.length % block === 0 && payload.length > blob.length + 16)
+  const info = keyBlobInfo(blob, plain ? payload : null)
+  if (info.keyType === 'Ed25519') keyRequire(payload.length >= blob.length + 80)
+  return info
+}
+
+function keyDEROnly(bytes, tag) {
+  const reader = keyReader(bytes), value = reader.der(tag)
+  keyRequire(!reader.left)
+  return value
+}
+
+function keySSHField(value) {
+  // Bounded by the 64 KiB PEM input, including its base64 expansion.
+  return String.fromCharCode(0, 0, value.length >> 8, value.length & 255) + value
+}
+
+function keyDERInfo(label, data) {
+  const curveOf = oid => sshKeyCurves.find(c => oid === c.oid)
+  let file = keyReader(keyDEROnly(data, 0x30)), rsa = label === 'RSA PRIVATE KEY', curve
+  if (label === 'PRIVATE KEY') { // PKCS#8 PrivateKeyInfo
+    keyRequire(file.der(2) === '\0')
+    const algorithm = keyReader(file.der(0x30)), oid = algorithm.der(6)
+    if (oid === '\x2b\x65\x70') {
+      keyRequire(!algorithm.left && keyDEROnly(file.der(4), 4).length === 32 && !file.left)
+      return { keyType: 'Ed25519', publicKey: null }
+    }
+    rsa = oid === '\x2a\x86\x48\x86\xf7\x0d\x01\x01\x01' // rsaEncryption
+    if (rsa) keyRequire(algorithm.der(5) === '')
+    else {
+      keyRequire(oid === '\x2a\x86\x48\xce\x3d\x02\x01') // id-ecPublicKey
+      curve = curveOf(algorithm.der(6))
+      keyRequire(curve)
+    }
+    const inner = file.der(4)
+    keyRequire(!algorithm.left && !file.left)
+    file = keyReader(keyDEROnly(inner, 0x30))
+  }
+  if (rsa) { // PKCS#1, two primes. Only n and e are public.
+    keyRequire(file.der(2) === '\0')
+    const n = file.der(2), e = file.der(2), d = file.der(2), p = file.der(2), q = file.der(2)
+    keyPositive(file.der(2), p.length)
+    keyPositive(file.der(2), q.length)
+    keyRSAPrivate(n, d, p, q, file.der(2))
+    keyRequire(!file.left)
+    return keyBlobInfo(keySSHField('ssh-rsa') + keySSHField(e) + keySSHField(n))
+  }
+  // SEC1 ECPrivateKey. The curve may come from the PKCS#8 wrapper; the
+  // public point is optional. Do not derive it from the private octets.
+  keyRequire(file.der(2) === '\x01')
+  const scalar = file.der(4)
+  if (file.tag === 0xa0) {
+    const inner = curveOf(keyDEROnly(file.der(0xa0), 6))
+    keyRequire(inner && (!curve || inner === curve))
+    curve = inner
+  }
+  keyRequire(curve && scalar.length === curve.size && /[^\0]/.test(scalar))
+  if (!file.left) return { keyType: 'ECDSA', publicKey: null }
+  const bits = keyDEROnly(file.der(0xa1), 3)
+  keyRequire(!file.left && bits[0] === '\0')
+  return keyBlobInfo(keySSHField(`ecdsa-sha2-${curve.name}`) + keySSHField(curve.name) + keySSHField(bits.slice(1)))
+}
+
+function keyFileInfo(text) {
+  try {
+    keyRequire(typeof text === 'string' && text.length <= 65536)
+    if (text.trimStart().startsWith('PuTTY-User-Key-File-')) {
+      const fields = text.trim().split(/\r?\n/)
+      const n = Number(/^Public-Lines: (\d+)$/.exec(fields[3])?.[1])
+      keyRequire(n > 0 && n <= 100 && /^(?:Private-Lines: \d+|Key-Derivation: Argon2(?:id|i|d))$/.test(fields[4 + n]))
+      const info = publicKeyInfo(fields[0].split(': ')[1] + ' ' + fields.slice(4, 4 + n).join(''))
+      keyRequire(info)
+      return info
+    }
+    const lines = text.trim().split(/\r?\n/)
+    const label = /^-----BEGIN ((?:OPENSSH |RSA |EC )?PRIVATE KEY)-----$/.exec(lines.shift())?.[1]
+    keyRequire(label && lines.pop() === `-----END ${label}-----`)
+    const encrypted = lines[0] === 'Proc-Type: 4,ENCRYPTED'
+    let block
+    if (encrypted) {
+      keyRequire(label === 'RSA PRIVATE KEY' || label === 'EC PRIVATE KEY')
+      lines.shift()
+      const [, cipher, iv] = /^DEK-Info: (AES-(?:128|192|256)-(?:CBC|CTR)|DES-EDE3-CBC),([\da-f]+)$/i.exec(lines.shift())
+      block = /^AES/i.test(cipher) ? 16 : 8
+      keyRequire(iv.length === 2 * block && lines.shift() === '')
+      if (/-CTR$/i.test(cipher)) block = 1
+    }
+    const body = lines.join(''), data = atob(body)
+    keyRequire(data.length && btoa(data) === body)
+    if (encrypted) {
+      const rsa = label === 'RSA PRIVATE KEY'
+      keyRequire(data.length >= (rsa ? 256 : 48) && data.length % block === 0)
+      return { keyType: rsa ? 'RSA' : 'ECDSA', publicKey: null }
+    }
+    return label === 'OPENSSH PRIVATE KEY' ? keyOpenSSHInfo(data) : keyDERInfo(label, data)
+  } catch {
+    // Includes encrypted PKCS#8: its algorithm and public key are not visible.
+    return { keyType: null, publicKey: null }
+  }
+}
+
+// Unlike the OpenSSH public blob, a PEM EC point can be ignored by the
+// authentication parser. Check it against the worker before offering a copy.
+function keyDisplayInfo(text) {
+  const info = keyFileInfo(text)
+  return { ...info, verifyPoint: info.keyType === 'ECDSA' && !text.trimStart().startsWith('-----BEGIN OPENSSH ') }
+}
+
+// Normalize only the outer representation. The worker still checks the
+// actual structure, KDF limits, passphrase and a local signature.
+function privateKeyInput(value) {
+  if (typeof value !== 'string' || value.length > 65536) return ''
+  let text = value.trim().replace(/\r\n?/g, '\n')
+  if (text.startsWith('-----BEGIN ') && !text.includes('\n')) text = text.replace(/\\r\\n|\\n/g, '\n')
+  if (text.startsWith('PuTTY-User-Key-File-')) return text
+  const block = /^-----BEGIN ((?:OPENSSH |EC |RSA |ENCRYPTED )?PRIVATE KEY)-----([\s\S]+)-----END \1-----$/.exec(text)
+  if (block) {
+    const body = block[2].trim().split('\n').map(s => s.trim()).join('\n')
+    if (/-----/.test(body)) return ''
+    const content = body.startsWith('Proc-Type:') ? body : body.replace(/\s/g, '').match(/.{1,64}/g)?.join('\n')
+    return content ? `-----BEGIN ${block[1]}-----\n${content}\n-----END ${block[1]}-----` : ''
+  }
+  // A bare Base64 private envelope is accepted only when the binary format
+  // identifies itself. A one-line OpenSSH public key is never a private key.
+  if (!/^[A-Za-z0-9+/=\s]+$/.test(text)) return ''
+  try {
+    const bytes = atob(text)
+    let label = 'OPENSSH '
+    if (!bytes.startsWith('openssh-key-v1\0')) {
+      const der = keyReader(keyDEROnly(bytes, 0x30))
+      if (der.tag === 0x30) {
+        const algorithm = keyReader(der.der(0x30))
+        keyRequire(algorithm.der(6) === '\x2a\x86\x48\x86\xf7\x0d\x01\x05\x0d' && der.tag === 4)
+        label = 'ENCRYPTED '
+      } else {
+        const version = der.der(2)
+        keyRequire(version === '\0' || version === '\x01')
+        label = der.tag === 2 ? 'RSA ' : der.tag === 4 ? 'EC ' : der.tag === 0x30 ? '' : null
+        keyRequire(label !== null)
+      }
+    }
+    const body = btoa(bytes).match(/.{1,64}/g).join('\n')
+    const pem = `-----BEGIN ${label}PRIVATE KEY-----\n${body}\n-----END ${label}PRIVATE KEY-----`
+    return pem.length <= 65536 ? pem : ''
+  } catch { return '' }
+}
+
+async function privateKeyFileText(file) {
+  if (file.size > 65536) throw new Error('tooLarge')
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  try {
+    if (bytes[0] === 0x30 || bytes[0] === 0x6f && bytes[14] === 0) {
+      const pem = privateKeyInput(btoa(String.fromCharCode(...bytes)))
+      if (pem) return pem
+    }
+    const encoding = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : 'utf-8'
+    return new TextDecoder(encoding, { fatal: true }).decode(bytes)
+  } finally { bytes.fill(0) }
 }
 
 // Tag names are local to a profile. Use the same case-insensitive identity
@@ -257,6 +569,17 @@ function ssTagOptions(known, tags, query, preview = false) {
 // Pure view model. A folder's count includes descendants, not just direct
 // children. Map keys are exact paths; similar prefixes and names are distinct.
 const compareFolderNames = new Intl.Collator(undefined, { numeric: true }).compare
+const profileGraphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+
+// Limit only the visible label, never the searchable name or tooltip.
+function profileListName(name) {
+  if (name.length <= 60) return name
+  let count = 0
+  for (const { index } of profileGraphemes.segment(name)) {
+    if (count++ === 60) return name.slice(0, index) + '…'
+  }
+  return name
+}
 
 function libraryTree(profiles, folders, section, query, tag = '') {
   const q = query.trim().normalize('NFC').toLowerCase()
@@ -268,7 +591,7 @@ function libraryTree(profiles, folders, section, query, tag = '') {
     if (section === 'ungrouped' && p.folder) return false
     if (!q) return true
     const host = p.host.includes(':') ? `[${p.host}]` : p.host
-    return matches(`${p.name} ${p.folder} ${p.username}@${host}:${p.port}`) || p.tags?.some(item => matches(item.name))
+    return matches(`${p.name} ${p.folder} ${p.username}@${host}:${p.port} ${p.keyName || ''} ${p.keyType || ''}`) || p.tags?.some(item => matches(item.name))
   })
   const root = { path: '', items: [], folders: [], count: 0 }
   // Recent is a chronological list; all other grouped results keep context.
@@ -526,7 +849,7 @@ function feedStep(current, revision, data, source) {
     } else if (source === 'action' || (data.unlocked && !data.profiles)) return 'list'
   }
   if (source !== 'list' && data.unlocked && !data.profiles &&
-      (!current.unlocked || data.catalogVersion !== current.catalogVersion)) return 'list'
+      (!current.unlocked || data.catalogVersion !== current.catalogVersion || data.publicVersion !== current.publicVersion)) return 'list'
   return 'accept'
 }
 
@@ -542,7 +865,7 @@ function sameFeedData(a, b) {
   return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b, k) && sameFeedData(a[k], b[k]))
 }
 
-const feedStatusFields = ['version', 'uiProtocol', 'configured', 'unlocked', 'protection', 'catalogVersion',
+const feedStatusFields = ['version', 'uiProtocol', 'configured', 'unlocked', 'protection', 'catalogVersion', 'publicVersion',
   'loadError', 'elsewhere', 'legacy', 'canResume', 'connected', 'migrationWarning', 'cleanupWarning']
 
 // Project status only. Action feedback stays in the RPC result, the global
@@ -566,8 +889,8 @@ function feedStatus(current, data, defaultTimeout) {
 // Layout, PTY input, port and interruption details belong to the sidebar only.
 function feedLibrary(previous, state) {
   const { board, views, renderer, closed, terminals, ...next } = state
-  next.terminals = terminals.map(({ terminalId, name, target, number, state, busy, focused, generation, profileId, profileRevision }) =>
-    ({ terminalId, name, target, number, state, busy, focused, generation, profileId, profileRevision }))
+  next.terminals = terminals.map(({ terminalId, name, target, number, state, busy, focused, generation, profileId, profileRevision, keyType }) =>
+    ({ terminalId, name, target, number, state, busy, focused, generation, profileId, profileRevision, ...(keyType && { keyType }) }))
   if (sameFeedData(previous?.terminals, next.terminals)) next.terminals = previous.terminals
   return previous && Object.keys(next).every(k => previous[k] === next[k]) ? previous : next
 }
@@ -1213,7 +1536,9 @@ function tableHeader(first) {
 function normalized(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) format()
   checkProtocol(input.protocol)
-  const { password, privateKey, passphrase, xshellPassword, xshellPhrase } = input
+  const { password, passphrase, xshellPassword, xshellPhrase } = input
+  const privateKey = input.privateKey && privateKeyInput(input.privateKey)
+  if (input.privateKey && !privateKey) throw new Error('badKeyFile')
   for (const field of [password, passphrase, xshellPassword, xshellPhrase, privateKey]) {
     if (field != null && typeof field !== 'string') format()
   }
@@ -1244,6 +1569,7 @@ function normalized(input) {
   if (name.length > 64 || unsafeLabel(name)) throw new Error('importName')
   const folder = cleanFolder(input.folder || '')
   const meta = { name, host, port: +port, username, folder, auth, keyHint, keyKind,
+    ...(privateKey && keyDisplayInfo(privateKey)),
     protectedLogin: input.protectedLogin === true, login: xshellPassword ? 'xshell' : password ? 'plain' : '',
     phrase: xshellPhrase ? 'xshell' : passphrase ? 'plain' : '' }
   return { meta, password, privateKey, passphrase, xshellPassword, xshellPhrase }
@@ -1321,7 +1647,15 @@ function parseImportSources(inputs) {
       }
       continue
     }
-    if (/\.(?:ppk|pem|key|pri|xkey|pub)$/i.test(name) ||
+    if (inputs.length === 1 && text.length <= 65536) {
+      const privateKey = privateKeyInput(text)
+      const keyKind = keyFileKind(privateKey)
+      if (keyKind !== 'invalid' && (keyKind === 'encrypted' || keyDisplayInfo(privateKey).keyType)) {
+        return { key: { ...keyDisplayInfo(privateKey), keyKind, name: file.slice(0, 64).toWellFormed() }, privateKey }
+      }
+    }
+    if (/^(?:ecdsa-sha2-|ssh-(?:rsa|ed25519|dss)\s|sk-ssh-|-----BEGIN (?:RSA )?PUBLIC KEY-----)/i.test(first)) throw new Error('publicNotLogin')
+    if (/\.(?:ppk|pem|key|pri|xkey|pub|der)$/i.test(name) ||
         /-----BEGIN [^\r\n]{0,64}PRIVATE KEY-----|PuTTY-User-Key-File-|---- BEGIN SSH2 |^Private-Lines:/im.test(text)) throw new Error('importKeyOnly')
     const records = text.split(/\r\n?|\n/)
     const start = records.findIndex(s => s.trim() && !/^\s*[#;]/.test(s))
@@ -1492,14 +1826,26 @@ const words = {
   resetTimeout: ['恢复默认值', 'Reset to default'],
   name: ['会话名称', 'Profile name'], nameHint: ['例如：测试数据库', 'e.g. Test database'], host: ['主机地址', 'Host'], port: ['端口', 'Port'],
   username: ['用户名', 'Username'], auth: ['认证方式', 'Authentication'], password: ['密码', 'Password'], key: ['私钥', 'Private key'],
-  keyLabel: ['本机私钥文件', 'Local private key'], keyHint: ['OpenSSH / RSA / EC PEM · ≤ 64 KiB', 'OpenSSH / RSA / EC PEM · ≤ 64 KiB'],
+  keyLabel: ['本机私钥文件', 'Local private key'], keyHint: ['单把私钥：Ed25519、RSA、ECDSA P-256 / 384 / 521 · OpenSSH、PEM、DER、PPK v2 / v3 · ≤ 64 KiB', 'One private key: Ed25519, RSA, ECDSA P-256 / 384 / 521 · OpenSSH, PEM, DER, PPK v2 / v3 · ≤ 64 KiB'],
+  publicNotLogin: ['这是 SSH 公钥。请提供对应的私钥，不能用公钥登录。', 'This is a public key. Supply the corresponding private key to sign in.'],
   passphrase: ['私钥密码', 'Private key passphrase'], chooseKey: ['请先选择私钥文件。', 'Choose a private key file first.'],
   storedKey: ['使用已加密保存的私钥', 'Use saved private key'],
   remember: ['记住密码', 'Remember password'], rememberPhrase: ['记住私钥密码', 'Remember the private key passphrase'],
   sshKeys: ['SSH 凭证', 'SSH keys'], keyNew: ['新增凭证', 'Add SSH key'], keyEdit: ['编辑凭证', 'Edit SSH key'],
   keyRemove: ['删除 SSH 凭证？', 'Delete this SSH key?'], keyRemoveHint: ['将从加密库中删除此私钥和已记住的私钥密码。原文件不受影响。', 'Deletes this key and its saved passphrase from the vault. The original file stays on disk.'],
   keyIntro: ['私钥加密保存在本机，可供多个会话共用。登录密码仍由各会话单独保存。', 'SSH keys are encrypted on this device and can be shared by profiles. Login passwords stay with each profile.'],
-  keySearch: ['搜索凭证、关联会话或主机', 'Search keys, profiles or hosts'], keyEmpty: ['还没有 SSH 凭证。可在这里添加，也可在保存会话时选择私钥文件。', 'No SSH keys yet. Add one here or choose a private key file when saving a profile.'],
+  keySearch: ['搜索凭证、类型、关联会话或主机', 'Search keys, algorithms, profiles or hosts'], keyEmpty: ['还没有 SSH 凭证。可在这里添加，也可在保存会话时选择私钥文件。', 'No SSH keys yet. Add one here or choose a private key file when saving a profile.'],
+  keyAlgorithm: ['私钥类型', 'Key type'], keyTypeLocked: ['解锁后识别', 'Unlock to identify'], keyTypeUnknown: ['类型未知', 'Unknown type'],
+  publicKey: ['公钥', 'Public key'], showPublicKey: ['查看公钥', 'View public key'], hidePublicKey: ['收起公钥', 'Collapse public key'],
+  copyPublicKey: ['复制完整公钥', 'Copy full public key'], copiedPublicKey: ['公钥已复制', 'Public key copied'],
+  unlockPublicKey: ['解锁并查看公钥', 'Unlock and view public key'], publicKeyOnce: ['仅用于查看公钥，不记住密码', 'Only for this preview, not saved'],
+  publicKeyAfterImport: ['完成导入后可在「SSH 凭证」查看公钥。', 'View the public key under SSH keys after importing.'],
+  publicKeySelect: ['选用来源私钥后可验证并查看公钥。', 'Select the source key to verify and view its public key.'],
+  keySource: ['来源私钥', 'Source key'], keyCurrent: ['当前私钥', 'Current key'], keyNewMaterial: ['新私钥', 'New key'],
+  keyDefault: ['会话默认凭证', 'Profile default key'],
+  keySourceUnused: ['未选用来源私钥', 'Source key not selected'],
+  publicKeyDraft: ['使用这把私钥的密码在本机验证，查看不会保存密码。', 'Verify locally with the key passphrase. Viewing does not save it.'],
+  publicKeyUnavailable: ['暂时无法读取公钥', 'Public key unavailable'], keySourceName: ['来源私钥名', 'Source key name'],
   keyNoMatch: ['没有匹配的凭证', 'No matching keys'], keyLinks: ['关联会话', 'Linked profiles'], keyUses: ['关联会话 · {n}', 'Profiles · {n}'],
   keyHasPhrase: ['已记住私钥密码', 'Key passphrase saved'], keyNeedsPhrase: ['连接时输入私钥密码', 'Prompt for key passphrase'], keyNoPhrase: ['该私钥无需密码', 'No passphrase required for this key'],
   keyInUse: ['请先在所有关联会话中更换或解除此凭证，再删除。', 'Unlink or change this key in all linked profiles before deleting it.'],
@@ -1713,6 +2059,7 @@ async function rpc(session, action, data = {}, signal) {
   const headers = { 'content-type': 'application/json', 'x-local-ssh': '1' }
   if (action === 'import' || action === 'importProfiles') headers['x-local-ssh-import'] = '1'
   if (action === 'revealPassword') headers['x-local-ssh-reveal'] = '1'
+  if (action === 'viewPublicKey' || action === 'previewPublicKey') headers['x-local-ssh-public-key'] = '1'
   const response = await fetch(RPC_PATH, { method: 'POST', mode: 'same-origin', redirect: 'error',
     cache: 'no-store', headers, signal, body: JSON.stringify({ ...data, session, action }) })
   if ([401, 403].includes(response.status)) fail('forbidden')
@@ -1841,7 +2188,7 @@ function createFeed(session) {
         throw e
       }
       // Reveals are single-use UI responses, never input to a shared feed.
-      if (action !== 'revealPassword') acceptAction(data)
+      if (!['revealPassword', 'viewPublicKey', 'previewPublicKey'].includes(action)) acceptAction(data)
       return data
     },
   }
@@ -2477,13 +2824,129 @@ function QuickTags({ t, profile, profiles, busy, save }) {
       h('div', { className: 'ss-row ss-submitTools' }, submit(t('save'), busy))))
 }
 
+// An owner-only view. The library holds short previews; a full saved public
+// line is fetched on demand, never sent through the shared status feed.
+const KeyFeed = React.createContext(null)
+const keyTypeText = (t, key) => key.keyType || t(key.encrypted || key.keyKind === 'encrypted' ? 'keyTypeLocked' : 'keyTypeUnknown')
+const keyBadge = (t, key) => h('span', { className: 'ss-keyType', dir: 'ltr', title: t('keyAlgorithm') }, keyTypeText(t, key))
+const profileKeyInfo = p => p?.keyId && ({ id: p.keyId, revision: p.keyRevision, name: p.keyName,
+  keyType: p.keyType, publicPreview: p.publicPreview, hasPassphrase: p.hasPassphrase,
+  encrypted: p.hasPassphrase || p.needsPassphrase })
+
+function PublicKey({ t, item, readDraft, label, showType = false, afterImport = false, busy = false }) {
+  const feed = React.useContext(KeyFeed)
+  const [opened, setOpened] = useState(null), [asking, setAsking] = useState(false)
+  const [feedback, setFeedback] = useState(''), [loading, setLoading] = useState(false)
+  const request = useRef(null), phrase = useRef(null), id = React.useId()
+  const saved = !!(item.id && item.revision)
+  const token = saved ? keyToken(item) : item
+  const details = opened?.token === token ? opened : null
+  const current = details?.publicKey
+  const preview = item.publicPreview || details?.preview || publicKeyPreview(item.publicKey)
+  const available = !!(saved || readDraft || (item.publicKey && !item.verifyPoint))
+  const needsUnlock = saved && !preview && item.encrypted && !item.hasPassphrase
+  const disabled = busy || loading
+  const caption = [label, item.name].filter(Boolean).map(s => ` · ${s}`).join('')
+  useLayoutEffect(() => {
+    setOpened(null); setAsking(false); setFeedback(''); setLoading(false)
+    return () => { request.current?.abort(); request.current = null }
+  }, [token])
+  useEffect(() => {
+    if (asking && !loading) phrase.current?.focus()
+  }, [asking, loading])
+  useEffect(() => {
+    if (feedback !== 'copiedPublicKey') return
+    const timer = setTimeout(() => setFeedback(''), 1800)
+    return () => clearTimeout(timer)
+  }, [feedback])
+  function close() {
+    request.current?.abort(); request.current = null
+    setOpened(old => old && { ...old, publicKey: null }); setAsking(false); setLoading(false); setFeedback('')
+  }
+  async function view() {
+    if (disabled || request.current) return
+    if (current) return close()
+    if (needsUnlock && !asking) return setAsking(true)
+    const controller = request.current = new AbortController()
+    const { signal } = controller
+    setLoading(true); setFeedback('')
+    try {
+      let info = item
+      if (!item.publicKey || item.verifyPoint) {
+        const state = feed.get()
+        const expectedProtection = state.protection
+        if (saved) {
+          if (!state.unlocked || !keyByRef(state.keys, item)) fail('stale')
+          const passphrase = phrase.current?.value
+          if (asking && !passphrase) fail('keyEnterPhrase')
+          if (phrase.current) phrase.current.value = ''
+          info = await feed.act('viewPublicKey', { ...refOf(item), passphrase, expectedProtection, version: state.catalogVersion }, signal)
+          if (signal.aborted) return
+          const latest = feed.get()
+          if (!latest.unlocked || latest.catalogVersion !== state.catalogVersion || !keyByRef(latest.keys, item)) fail('stale')
+        } else {
+          const secret = await readDraft()
+          if (signal.aborted) return
+          info = await feed.act('previewPublicKey', { secret, expectedProtection }, signal)
+        }
+      }
+      if (signal.aborted) return
+      const checked = publicKeyInfo(info.publicKey)
+      if (!checked || (item.publicKey && item.publicKey !== checked.publicKey) ||
+          (item.publicPreview && publicKeyPreview(checked.publicKey) !== item.publicPreview)) fail('publicKeyUnavailable')
+      setOpened({ token, ...checked, preview: publicKeyPreview(checked.publicKey) }); setAsking(false)
+    } catch (error) {
+      if (!signal.aborted) {
+        const code = errCode(error)
+        if (saved && ['keyEnterPhrase', 'badKey'].includes(code) && item.encrypted) setAsking(true)
+        setFeedback(code)
+      }
+    } finally {
+      if (request.current === controller) { request.current = null; setLoading(false) }
+    }
+  }
+  async function copy() {
+    const line = current
+    if (!line || !publicKeyInfo(line)) return
+    try { await navigator.clipboard.writeText(line); setFeedback('copiedPublicKey') }
+    catch { setFeedback('copyFailed') }
+  }
+  const action = t(asking || loading ? 'cancel' : current ? 'hidePublicKey' : needsUnlock ? 'unlockPublicKey' : 'showPublicKey')
+  return h('div', { className: 'ss-publicKey' },
+    h('div', { className: 'ss-publicBar' },
+      label && h('small', null, label),
+      showType && keyBadge(t, details || item),
+      !current && preview ? h('code', { dir: 'ltr', 'aria-label': `${t('publicKey')}: ${preview}` }, preview) :
+        available && h('small', null, t('publicKey')),
+      !available && h('small', null, t(afterImport ? 'publicKeyAfterImport' : 'publicKeySelect')),
+      available && h('button', { type: 'button', className: 'ss-btn ss-text ss-accent', disabled: busy,
+        'aria-controls': id, 'aria-expanded': !!current || asking || loading, 'aria-label': action + caption,
+        onClick: asking || loading ? close : view }, action),
+      current && ib(feedback === 'copiedPublicKey' ? 'check' : 'copy', t('copyPublicKey') + caption, copy, disabled)),
+    h('div', { id, hidden: !asking && !current && !loading },
+      asking && h('div', { className: 'ss-row' },
+        password({ ref: phrase, placeholder: t('publicKeyOnce'), 'aria-label': t('passphrase') + caption,
+          disabled, onKeyDown(e) {
+            if (e.nativeEvent.isComposing) return
+            if (e.key === 'Enter' || e.key === 'Escape') {
+              e.preventDefault(); e.stopPropagation()
+              if (e.key === 'Enter') view(); else close()
+            }
+          } }), button(t('unlockPublicKey'), view, 'ss-small', disabled)),
+      loading && progress(t('keyReading')),
+      current && h('code', { className: 'ss-publicFull', dir: 'ltr', tabIndex: 0 }, current)),
+    !preview && readDraft && (item.encrypted || item.keyKind === 'encrypted') && hint(t('publicKeyDraft')),
+    feedback && (feedback === 'copiedPublicKey' ? h('small', { role: 'status' }, t(feedback)) : alertBox(t(feedback))))
+}
+
 // Only public key metadata and revision-bound selections belong in React.
 // File contents and passwords never enter component state. Check the format
 // locally on selection; only an explicit submit passes the key to the Host.
 const boundKeyRef = p => p?.keyId && p.keyRevision ? { id: p.keyId, revision: p.keyRevision } : null
 const keyByRef = (keys, ref) => ref && keys.find(k => k.id === ref.id && k.revision === ref.revision)
 const keyStatus = (t, item) => t(item.hasPassphrase ? 'keyHasPhrase' : item.encrypted ? 'keyNeedsPhrase' : 'keyNoPhrase')
-const keyCaption = (t, item) => `${item.name} · ${keyStatus(t, item)}`
+const keyCaption = (t, item) => `${keyTypeText(t, item)} · ${item.name} · ${keyStatus(t, item)}`
+const keyHeading = (t, item) => row(h('strong', { dir: 'auto' }, item.name), keyBadge(t, item))
 const keyNameUnsafe = /[\\/\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u
 function readKeyName(controls) {
   const name = controls.keyName.value.trim()
@@ -2606,7 +3069,7 @@ async function readKeyFile(controls, { suppliedPhrase = false, keepDraft = false
   if (file?.size > 65536) fail('tooLarge')
   const passphrase = controls.credential ? (keepDraft ? controls.credential.value : takeCredential(controls)) : ''
   let privateKey
-  try { privateKey = file ? await file.text() : controls.keyText.value.trim() } catch { fail('keyReadFailed') }
+  try { privateKey = privateKeyInput(file ? await privateKeyFileText(file) : controls.keyText.value) } catch { fail('keyReadFailed') }
   if (new TextEncoder().encode(privateKey).length > 65536) fail('tooLarge')
   const kind = keyFileKind(privateKey)
   if (kind === 'invalid') fail('badKeyFile')
@@ -2618,24 +3081,26 @@ async function readKeyFile(controls, { suppliedPhrase = false, keepDraft = false
 // never silently replace the key a user chose (even one with the same name).
 const keyToken = ref => `${ref.id}:${ref.revision}`
 const keyMarker = value => icon(value === 'replace' ? 'folderOpen' : value === 'clear' ? 'ssh' : 'key', 14)
-const KeyPicker = React.memo(function KeyPicker({ t, keys, choice, original, onChange, login = false, unlink = false, locale }) {
+const KeyPicker = React.memo(function KeyPicker({ t, keys, choice, original, onChange, login = false, temporary = false, unlink = false, locale }) {
   const { current, items, options } = React.useMemo(() => {
-    const current = keyByRef(keys, boundKeyRef(original))
+    const current = keyByRef(keys, boundKeyRef(original)) || (temporary && profileKeyInfo(original))
     const items = new Map(keys.filter(k => k !== current).map(k => [keyToken(k), k]))
     const options = [...(original ? ['keep'] : []), 'replace', ...items.keys(), ...(!login ? ['clear'] : [])]
     return { current, items, options }
-  }, [keys, original, login])
+  }, [keys, original, login, temporary])
   const selected = choice.mode === 'useKey' ? keyToken(choice.keyRef) : choice.mode
   const label = React.useCallback(value => {
     if (items.has(value)) return keyCaption(t, items.get(value))
-    if (value === 'keep') return current ? keyCaption(t, current) : original?.keyName || t('storedKey')
+    if (value === 'keep') return current ? keyCaption(t, current) : t('storedKey')
     if (value === 'replace') return t('keyImportFile')
     if (value === 'clear') return t(unlink ? 'keyUnlink' : 'unsaved')
     return t('keyChoose')
   }, [items, current, original, login, unlink, t, locale])
-  return h(Choice, { label: locale, keys: options, t: label, value: options.includes(selected) ? selected : 'choose',
+  const item = selected === 'keep' ? current : items.get(selected)
+  return h(Fragment, null, h(Choice, { label: locale, keys: options, t: label, value: options.includes(selected) ? selected : 'choose',
     leading: keyMarker,
-    onChange: value => onChange(items.has(value) ? { mode: 'useKey', keyRef: refOf(items.get(value)) } : { mode: value }) })
+    onChange: value => onChange(items.has(value) ? { mode: 'useKey', keyRef: refOf(items.get(value)) } : { mode: value }) }),
+    item && h(PublicKey, { t, item, key: keyToken(item), showType: !item.keyType, label: temporary ? t('keyDefault') : null }))
 })
 
 // A linked key is a concrete credential, not a menu of save operations. Keep
@@ -2657,8 +3122,9 @@ const ProfileKey = React.memo(function ProfileKey(props) {
   })
   if (current && !choosing) return h('div', { ref: root, className: 'ss-field' }, h('span', null, t('loginKey')),
     h('div', { className: 'ss-keyLine ss-boundKey' }, icon('key', 16),
-      h('div', { className: 'ss-keyMeta' }, h('strong', { dir: 'auto' }, current.name), h('small', null, keyStatus(t, current))),
-      button(t('switchKey'), () => changePicker(true), 'ss-small ss-ghost ss-accent', busy)))
+      h('div', { className: 'ss-keyMeta' }, keyHeading(t, current), h('small', null, keyStatus(t, current))),
+      button(t('switchKey'), () => changePicker(true), 'ss-small ss-ghost ss-accent', busy)),
+    h(PublicKey, { t, item: current, key: keyToken(current), busy }))
   return h('div', { ref: root, className: 'ss-field' },
     h(KeyPicker, { ...props, locale: t('loginKey'), onChange(next) { changePicker(false); onChange(next) } }),
     current && button(t('cancel'), () => changePicker(false), 'ss-text', busy))
@@ -2670,6 +3136,8 @@ function KeyFileFields({ t, job, replacing = false, login = false, temporary = f
   const [customName, setCustomName] = useState(null)
   const [remember, setRemember] = useState(!temporary)
   const [kind, setKind] = useState('')
+  const [info, setInfo] = useState(null)
+  const source = useRef(null)
   const [problem, setProblem] = useState('')
   function resetKey(control) {
     job.setError('')
@@ -2678,18 +3146,18 @@ function KeyFileFields({ t, job, replacing = false, login = false, temporary = f
     if (controls.credential) controls.credential.value = ''
     if (controls.confirmKey) controls.confirmKey.checked = false
     if (controls.rememberPassphrase) controls.rememberPassphrase.checked = false
-    setKind(''); setProblem('')
+    setKind(''); setProblem(''); setInfo(null)
     control.setCustomValidity('')
   }
   function typeKey(e) {
     const control = e.currentTarget
     resetKey(control)
-    const text = control.value.trim()
+    const text = privateKeyInput(control.value)
     const detected = keyFileKind(text)
-    const error = text.length > 65536 || new TextEncoder().encode(text).length > 65536 ? 'tooLarge' : detected === 'invalid' ? 'badKeyFile' : ''
-    control.setCustomValidity(text && error ? t(error) : '')
-    if (!error) setKind(detected)
-    else if (text && (error === 'tooLarge' || e.nativeEvent.inputType === 'insertFromPaste')) setProblem(error)
+    const error = control.value.length > 65536 || new TextEncoder().encode(text).length > 65536 ? 'tooLarge' : detected === 'invalid' ? 'badKeyFile' : ''
+    control.setCustomValidity(control.value && error ? t(error) : '')
+    if (!error) { setKind(detected); setInfo({ ...keyDisplayInfo(text), keyKind: detected }) }
+    else if (control.value && (error === 'tooLarge' || e.nativeEvent.inputType === 'insertFromPaste')) setProblem(error)
   }
   async function choose(e) {
     const control = e.currentTarget, file = control.files[0]
@@ -2700,35 +3168,42 @@ function KeyFileFields({ t, job, replacing = false, login = false, temporary = f
     if (!file) return
     control.setCustomValidity(t('keyReading'))
     setKind('reading')
-    let detected, error
+    let detected, error, details
     if (file.size > 65536) error = 'tooLarge'
     else {
-      try { detected = keyFileKind(await file.text()) } catch { error = 'keyReadFailed' }
+      try {
+        const text = privateKeyInput(await privateKeyFileText(file))
+        detected = keyFileKind(text)
+        details = { ...keyDisplayInfo(text), keyKind: detected }
+      } catch { error = 'keyReadFailed' }
       if (detected === 'invalid') error = 'badKeyFile'
     }
     if (!control.isConnected || control.files[0] !== file) return
     control.setCustomValidity(error ? t(error) : '')
     setProblem(error || '')
     setKind(error ? '' : detected)
+    if (!error) setInfo(details)
   }
   return h(Fragment, null,
     h('div', { className: 'ss-field' },
-      bar(h('span', null, t('keyMaterial')), row(...[true, false].map(text => h('button', { key: String(text), type: 'button',
+      bar(h('span', null, t(replacing ? 'keyNewMaterial' : 'keyMaterial')), row(...[true, false].map(text => h('button', { key: String(text), type: 'button',
         className: 'ss-btn ss-small ss-filter', 'aria-pressed': typing === text, onClick(e) {
           if (typing === text) return
           resetKey(e.currentTarget); setFilename(''); setTyping(text)
         } }, t(text ? 'keyTypeText' : 'keyFromFile'))))),
-      typing ? h('textarea', { className: 'ss-control ss-keyText', name: 'keyText', rows: 4, dir: 'ltr', required: true,
+      typing ? h('textarea', { ref: source, className: 'ss-control ss-keyText', name: 'keyText', rows: 4, dir: 'ltr', required: true,
         spellCheck: false, autoComplete: 'off', autoCapitalize: 'none', autoCorrect: 'off', 'aria-label': t('keyMaterial'),
         placeholder: t('keyTextHint'), 'data-first': !replacing ? '' : undefined, onInput: typeKey,
         onBlur: e => { if (e.target.value && !e.target.validity.valid) setProblem(problem || 'badKeyFile') } }) :
-        input({ type: 'file', name: 'keyFile', required: true, onChange: choose, 'aria-label': t('keyLabel'),
+        input({ ref: source, type: 'file', name: 'keyFile', required: true, onChange: choose, 'aria-label': t('keyLabel'),
           'aria-invalid': !!problem, 'data-first': !replacing ? '' : undefined })),
     problem ? alertBox(t(problem)) : kind === 'reading' ? progress(t('keyReading')) :
       kind === 'plain' ? h('small', { role: 'status' }, t('keyNoPhrase')) : !kind && hint(t('keyHint')),
+    info && h(PublicKey, { t, key: phraseChoice?.enabled ? 'xshell' : 'manual', item: info, showType: true, afterImport: !!phraseChoice?.enabled,
+      readDraft: !phraseChoice?.enabled && (() => readKeyFile(source.current.closest('fieldset').elements, { keepDraft: true })) }),
     login && !temporary && checkbox(t('keyRememberFile'), { name: 'remember', checked: remember,
       onChange: e => setRemember(e.currentTarget.checked) }),
-    !replacing && remember && field(t('keyName'), input({ name: 'keyName', value: customName ?? (filename || nameHint),
+    !replacing && remember && field(t('keyName'), input({ name: 'keyName', value: customName ?? (filename || nameHint || info?.keyType || ''),
       required: true, maxLength: 64, placeholder: t(typing ? 'keyName' : 'keyNameHint'), onChange: e => setCustomName(e.currentTarget.value) })),
     kind === 'encrypted' && h(Fragment, null,
       phraseChoice && checkbox(t('importXshellPhrase'), { checked: phraseChoice.enabled, onChange: e => phraseChoice.change(e.currentTarget.checked) }),
@@ -2749,12 +3224,13 @@ const KeyRow = React.memo(function KeyRow({ t, item, profiles, busy, edit, remov
   const removeHint = t(used ? 'keyInUse' : 'keyRemove')
   return h('li', { className: 'ss-keyRow' },
     h('div', { className: 'ss-keyLine' }, icon('key'),
-      h('div', { className: 'ss-keyMeta' }, h('strong', { dir: 'auto' }, item.name), h('small', null, keyStatus(t, item))),
+      h('div', { className: 'ss-keyMeta' }, keyHeading(t, item), h('small', null, keyStatus(t, item))),
       used ? h('button', { className: 'ss-btn ss-text ss-accent ss-keyCount', type: 'button', 'aria-expanded': open,
         'aria-label': `${item.name} · ${count}`, onClick: () => setOpen(!open), disabled: busy }, count, icon(open ? 'down' : 'step', 13)) :
         h('small', { className: 'ss-keyCount' }, count),
       ib('edit', `${t('keyEdit')} · ${item.name}`, () => edit(item), busy),
       h('span', { title: removeHint }, ib('bin', `${removeHint} · ${item.name}`, () => remove(item), used || busy))),
+    h(PublicKey, { t, item, key: keyToken(item), busy }),
     used && open && h(Fragment, null, h(KeyLinks, { t, profiles }), hint(t('keyInUse'))))
 })
 
@@ -2770,7 +3246,7 @@ function KeyList({ t, keys, profiles, query, setQuery, busy, edit, remove, openD
     const normalize = value => value.normalize('NFC').toLowerCase()
     return keys.map(item => {
       const linked = links.get(item.id) || []
-      return { item, linked, terms: [normalize(item.name), ...linked.map(p => normalize(`${p.folder} ${p.name} ${endpoint(p)}`))] }
+      return { item, linked, terms: [normalize(item.name), normalize(item.keyType || ''), ...linked.map(p => normalize(`${p.folder} ${p.name} ${endpoint(p)}`))] }
     })
   }, [profiles, keys])
   const needle = query.trim().normalize('NFC').toLowerCase()
@@ -2782,7 +3258,7 @@ function KeyList({ t, keys, profiles, query, setQuery, busy, edit, remove, openD
       input({ type: 'search', 'aria-label': t('keySearch'), placeholder: t('keySearch'), value: query, disabled: busy,
         'data-first': '', onChange: e => setQuery(e.currentTarget.value) })),
     visible.length ? h('ul', { className: 'ss-keyList', 'aria-label': locale },
-      visible.map(({ item, linked }) => h(KeyRow, { key: item.id, t, locale, item, profiles: linked, busy,
+      visible.map(({ item, linked }) => h(KeyRow, { key: keyToken(item), t, locale, item, profiles: linked, busy,
         edit: editKey, remove: removeKey }))) :
       h('div', { className: 'ss-noMatch' }, icon('key', 25), hint(t(keys.length ? 'keyNoMatch' : 'keyEmpty'))))
 }
@@ -2827,12 +3303,13 @@ function KeyManager({ t, state, feed, job, dialog, show, setNotice, openDataDir 
       // The first save may remount the modal as protection switches to device.
       // Navigate and report the returned name through the parent, not this draft.
       show('sshKeys', null, { query: remove ? query : '' })
-      setNotice([t(remove ? 'keyRemoved' : result.reusedKey ? 'keyReused' : 'keySaved'), saved?.name].filter(Boolean).join(' · '))
+      setNotice([t(remove ? 'keyRemoved' : result.reusedKey ? 'keyReused' : 'keySaved'), saved?.name, saved?.keyType].filter(Boolean).join(' · '))
     })
   }
   return h('form', { className: 'ss-keyManager', onSubmit: submitKey, autoComplete: 'off' },
     h('fieldset', { className: 'ss-stack', disabled: busy },
       stale && alertBox(t('stale')),
+      item && !stale && h(PublicKey, { t, item: keyByRef(keys, item), showType: true, busy, label: t('keyCurrent') }),
       remove ? stack(title(item.name), hint(t(shared ? 'keyInUse' : 'keyRemoveHint'))) : h(Fragment, null,
         item && field(t('keyName'), input({ name: 'keyName', defaultValue: item.name, maxLength: 64, required: true, 'data-first': '' })),
         item && field(`${t('key')} · ${keyStatus(t, item)}`, select(['keyKeep', ...(item.encrypted ? ['passOnly'] : []),
@@ -2890,13 +3367,14 @@ function OrganizeProfile({ t, state, busy, source, folder, copy, save }) {
   const unfiled = t('ungrouped')
   const folderLabel = React.useCallback(key => key || unfiled, [unfiled])
   const name = editedName ?? profileCopyName(state.profiles, source, to, t('copySuffix'))
-  const current = referencedProfile(state.profiles, source) && (!to || state.folders.includes(to))
+  const current = (!to || state.folders.includes(to)) && referencedProfile(state.profiles, source)
   return h('form', { className: 'ss-stack', onSubmit(e) {
     e.preventDefault()
     if (!current || busy || (!copy && source.folder === to)) return
     save({ ...refOf(source), to, ...(copy ? { name, includeCredentials: login } : {}) })
   } },
   row(icon('server'), title(source.name), code(endpoint(source))),
+  current?.keyId && h(PublicKey, { t, item: profileKeyInfo(current), showType: true, busy, label: t('keySource') }),
   copy && field(t('name'), input({ value: name, maxLength: 64, required: true, 'data-first': '', disabled: busy,
     onChange: e => setEditedName(e.currentTarget.value) })),
   h('fieldset', { disabled: busy }, field(t('destination'), select(destinations, folderLabel, to, setTo))),
@@ -3011,7 +3489,7 @@ Object.assign(glyphs, {
 
 Object.assign(words, {
   importProfiles: ['导入会话', 'Import profiles'], importPaste: ['粘贴导入', 'Paste'], importFiles: ['从文件导入', 'Import files'],
-  importText: ['粘贴连接信息或加密备份', 'Paste connections or an encrypted backup'],
+  importText: ['粘贴连接信息、单把私钥或加密备份', 'Paste connections, one private key or an encrypted backup'],
   importPasteHint: ['每行一条 SSH 连接，也可以粘贴客户端配置、表格或 DSH 备份 JSON。', 'One SSH connection per line, a client configuration, spreadsheet rows or a DSH backup JSON.'],
   importFilesHint: ['支持多选。Xshell (.xsh / .xts)、OpenSSH config、PuTTY (.reg)、WinSCP / SecureCRT (.ini)、MobaXterm、FinalShell、CSV、TSV、JSON 或 DSH 加密备份。', 'Select one or more files: Xshell (.xsh / .xts), OpenSSH config, PuTTY (.reg), WinSCP / SecureCRT (.ini), MobaXterm, FinalShell, CSV, TSV, JSON or a DSH encrypted backup.'],
   importExamples: ['ssh -p 2222 dev@web.example.com\nops@db.example.com:22\nssh://dev@[2001:db8::1]:22', 'ssh -p 2222 dev@web.example.com\nops@db.example.com:22\nssh://dev@[2001:db8::1]:22'],
@@ -3019,7 +3497,7 @@ Object.assign(words, {
   importHelpFormats: ['SSH 命令支持 -p、-l、-i；表格可带中英文表头，无表头用 主机,端口,用户名[,密码]。JSON 支持单个对象或数组。', 'SSH commands accept -p, -l and -i. Tables accept English or Chinese headers, or host,port,username[,password]. JSON accepts one object or an array.'],
   importHelpXshell: ['Xshell：选择 .xsh 或「文件 → 导出」的 .xts。迁移受保护的密码需原 Xshell 主密码；私钥文件须另选或粘贴。', 'Xshell: choose .xsh or export .xts via File → Export. Protected passwords require the original Xshell master password. Select or paste private keys separately.'],
   importLocal: ['只在本机预览，不会自动连接。粘贴内容可见，请勿把凭据发到聊天。', 'Local preview only. No automatic connections. Pasted text is visible; keep secrets out of chat.'],
-  importReview: ['预览会话', 'Preview profiles'], importBack: ['重新选择', 'Back to source'],
+  importReview: ['预览导入', 'Preview import'], importBack: ['重新选择', 'Back to source'],
   importFolder: ['导入到文件夹', 'Destination folder'], importKeepFolder: ['保留原分组', 'Keep original folders'],
   importFallback: ['补全缺失的用户名', 'Fill missing usernames'], importMissingUser: ['请在上方补全用户名。', 'Enter a missing username above.'],
   importInclude: ['同时导入来源中的登录密码和内嵌私钥', 'Include login passwords and embedded keys from the source'],
@@ -3061,6 +3539,11 @@ Object.assign(words, {
 async function readImportForm(controls) {
   if (controls.pasted) return parseImportSources([{ text: controls.pasted.value }])
   const files = controls.sources.files
+  if (files.length === 1 && files[0].size <= 65536 && !/\.(?:xts|zip)$/i.test(files[0].name)) {
+    let text
+    try { text = await privateKeyFileText(files[0]) } catch { /* legacy text encodings use the normal reader */ }
+    if (text && privateKeyInput(text)) return parseImportSources([{ text, name: files[0].name }])
+  }
   // Preserve the larger 12 MiB limit of portable DSH backups.
   if (files.length === 1 && /\.json$/i.test(files[0].name) && files[0].size > 8 * 1024 * 1024) {
     if (files[0].size > 12 * 1024 * 1024) fail('vaultTooLarge')
@@ -3080,6 +3563,7 @@ function ImportLogin({ t, job, item, choice, change, saved, include, mode, label
   return h('fieldset', { className: 'ss-stack ss-importLogin', name: `login${item.index}`, 'aria-labelledby': labelledBy },
     field(t('auth'), select([...choices, ...saved.keys()], label, mode, id =>
       change({ mode: id, ...(saved.has(id) && { keyRef: refOf(saved.get(id)) }) }))),
+    saved.has(mode) && h(PublicKey, { t, item: saved.get(mode), key: mode, showType: !saved.get(mode).keyType }),
     mode === 'importEnterPassword' && field(t('loginPassword'), password({ name: 'loginPassword', required: true })),
     mode === 'importAttachKey' && h(KeyFileFields, { t, job, nameHint,
       phraseChoice: item.phrase === 'xshell' && { enabled: !!choice?.usePhrase, change: usePhrase => change({ mode, usePhrase }) } }),
@@ -3091,7 +3575,7 @@ function ImportLogin({ t, job, item, choice, change, saved, include, mode, label
         checkbox(t('rememberPhrase'), { name: 'rememberPassphrase' }))))
 }
 
-function ImportList({ t, state, job, rows, chosen, include, choices, setChoices, excluded, setExcluded, setPreferred, failed }) {
+function ImportList({ t, state, job, rows, chosen, include, choices, setChoices, excluded, setExcluded, setPreferred, failed, readSourceKey }) {
   const baseId = React.useId()
   const problem = useRef(null)
   useLayoutEffect(() => {
@@ -3113,14 +3597,15 @@ function ImportList({ t, state, job, rows, chosen, include, choices, setChoices,
       const { index, error, profile, source, file, line, keyHint } = item
       const active = selected.has(index), labelId = `${baseId}-${index}`
       const choice = choices[index], mode = importMode(item, choice, include)
+      const useSource = active && mode === 'importFromKey'
       const origin = [source, file, line && t('importLine', { n: line })].filter(Boolean).join(' · ')
       const target = profile ? endpoint(profile) : item.host
-      const credentials = [keyHint && `${t('key')}: ${keyHint}`, item.protectedLogin && t('importProtected'),
+      const credentials = [keyHint && `${t('keySourceName')}: ${keyHint}`, item.protectedLogin && t('importProtected'),
         (item.login === 'xshell' || item.phrase === 'xshell') && t('importXshellProtected'),
         item.login === 'plain' && t('importHasPassword'), item.keyKind && t('importHasKey')].filter(Boolean)
       const rejected = active && job.error && failed === index
       return h('li', { key: index, className: 'ss-importRow', 'data-selected': active, ref: rejected ? problem : null },
-        h('label', { className: 'ss-check' }, h('input', { type: 'checkbox', checked: active, disabled: !!error, onChange() {
+        h('div', { className: 'ss-importSource' }, h('label', { className: 'ss-check' }, h('input', { type: 'checkbox', checked: active, disabled: !!error, onChange() {
           const next = new Set(excluded)
           if (active) next.add(index); else next.delete(index)
           setExcluded(next)
@@ -3134,6 +3619,8 @@ function ImportList({ t, state, job, rows, chosen, include, choices, setChoices,
           error ? h('small', { className: 'ss-warn' }, t(error)) : !!credentials.length && h('small', null, credentials.join(' · ')),
           active && item.phrase === 'xshell' && mode !== 'importAttachKey' && h('small', null, t('importPhraseHint')),
           !error && !active && repeated.has(item.id) && h('small', null, t('importRepeated')))),
+          item.keyKind && h(PublicKey, { t, key: useSource ? 'selected-source' : 'unused-source', item, showType: true,
+            readDraft: useSource && (() => readSourceKey(item)), label: t(useSource ? 'keySource' : 'keySourceUnused') })),
         active && h(ImportLogin, { key: profile.username, labelledBy: labelId, t, job, item, saved, include, choice, mode,
           change(next) { job.setError(''); setChoices(old => ({ ...old, [index]: next })) } }))
     })))
@@ -3157,7 +3644,7 @@ function ImportProfiles({ t, state, feed, job, notice, paste }) {
   const manyKeys = newKeys > IMPORT_KEY_LIMIT
   const full = chosen.length + state.profiles.length > 200
   const stale = preview && preview.version !== state.catalogVersion
-  const blocked = stale || (!preview?.backup && (manyKeys || full || !chosen.length))
+  const blocked = stale || (!preview?.backup && !preview?.key && (manyKeys || full || !chosen.length))
   function back() {
     setPreview(null); setChoices({}); setInclude(false); setExcluded(new Set()); setPreferred(new Map()); job.setError('')
   }
@@ -3166,17 +3653,42 @@ function ImportProfiles({ t, state, feed, job, notice, paste }) {
     node.querySelector(preview ? '[data-review]' : '[data-first]')?.focus({ preventScroll: true })
     node.closest('dialog')?.scrollTo(0, 0)
   }, [preview])
+  async function readSourceKey(item) {
+    const controls = form.current.elements
+    const { entries } = await readImportForm(controls)
+    const entry = entries?.[item.index]
+    if (!entry?.privateKey || JSON.stringify(entry.meta) !== JSON.stringify(preview.rows[item.index])) fail('stale')
+    const passphrase = controls.namedItem(`login${item.index}`)?.elements.credential?.value || entry.passphrase
+    if (item.keyKind === 'encrypted' && !passphrase) fail('keyEnterPhrase')
+    return { privateKey: entry.privateKey, passphrase }
+  }
+  async function readStandalone() {
+    const controls = form.current.elements
+    const { key, privateKey } = await readImportForm(controls)
+    if (!key || JSON.stringify(key) !== JSON.stringify(preview.key)) fail('stale')
+    const passphrase = controls.credential?.value
+    if (key.keyKind === 'encrypted' && !passphrase) fail('keyEnterPhrase')
+    return { privateKey, passphrase }
+  }
   function submitImport(e) {
     e.preventDefault()
     if (preview && blocked) return
     const controls = e.currentTarget.elements
     job.run('working', async signal => {
       setFailed(null)
-      const { entries, backup } = await readImportForm(controls)
+      if (preview?.key) {
+        const secret = await readStandalone()
+        if (signal.aborted) return
+        const result = await feed.act('keySave', { name: readKeyName(controls), secret,
+          rememberPassphrase: controls.rememberPassphrase?.checked === true, expectedProtection: state.protection }, signal)
+        if (!signal.aborted) notice(t(result.reusedKey ? 'keyReused' : 'keySaved'))
+        return
+      }
+      const { entries, backup, key } = await readImportForm(controls)
       if (signal.aborted) return
       const metadata = entries?.map(e => e.meta)
       if (!preview) {
-        setPreview({ version: state.catalogVersion, rows: metadata, backup: !!backup })
+        setPreview({ version: state.catalogVersion, rows: metadata, backup: !!backup, key })
         return
       }
       if (!!backup !== preview.backup || JSON.stringify(metadata) !== JSON.stringify(preview.rows)) fail('stale')
@@ -3228,10 +3740,17 @@ function ImportProfiles({ t, state, feed, job, notice, paste }) {
           field(t('importFiles'), input({ name: 'sources', type: 'file', multiple: true, required: true, 'data-first': '' })),
         h('details', { className: 'ss-settings' }, h('summary', null, icon('step', 12), t('importHelp')),
           stack(hint(t('importHelpFormats')), code('host,port,username,name,folder\nweb.example.com,22,dev,Web,Demo'), hint(t('importHelpXshell')))),
-        hint(t('importLocal')), submit(t('importReview'), job.busy))),
+        hint(t('keyHint')), hint(t('importLocal')), submit(t('importReview'), job.busy))),
       preview && h(Fragment, null,
-        bar(h('h3', { tabIndex: -1, 'data-review': '' }, t(preview.backup ? 'import' : 'importReview')),
+        bar(h('h3', { tabIndex: -1, 'data-review': '' }, t(preview.key ? 'keyNew' : preview.backup ? 'import' : 'importReview')),
           button(withIcon('back', t('importBack')), back, 'ss-text ss-accent')),
+        preview.key ? h(Fragment, null,
+          h(PublicKey, { t, item: preview.key, showType: true, readDraft: readStandalone }),
+          field(t('keyName'), input({ name: 'keyName', required: true, maxLength: 64,
+            defaultValue: preview.key.name || preview.key.keyType || '', placeholder: t('keyName') })),
+          preview.key.keyKind === 'encrypted' && h(Fragment, null,
+            field(t('passphrase'), password({ name: 'credential', required: true, placeholder: t('keyEnterPhrase') })),
+            checkbox(t('rememberPhrase'), { name: 'rememberPassphrase' }))) :
         preview.backup ? h(Fragment, null, hint(t('backupHint')),
           field(t('backupPass'), password({ name: 'master', maxLength: 1024, required: true }))) :
           h(Fragment, null,
@@ -3247,14 +3766,14 @@ function ImportProfiles({ t, state, feed, job, notice, paste }) {
               setChoices(old => Object.fromEntries(Object.entries(old).filter(([, c]) => !c?.mode.startsWith('importFrom'))))
             } }),
             hint(t('importVerify'), 'ss-warn'),
-            h(ImportList, { t, state, job, rows, chosen, include, choices, setChoices, excluded, setExcluded, setPreferred, failed }),
+            h(ImportList, { t, state, job, rows, chosen, include, choices, setChoices, excluded, setExcluded, setPreferred, failed, readSourceKey }),
             useMaster && h(Fragment, null, field(t('importXshellMaster'), password({ name: 'xshellMaster', maxLength: 1024, required: true })),
               hint(t('importMasterHint'))),
             (passwords > 0 || newKeys > 0) && hint(t('importSecrets', { passwords, keys: newKeys })),
             manyKeys && alertBox(t('importKeyLimit')), full && alertBox(t('full'))),
         protectionHint(t, state.protection),
         stale && alertBox(t('importStale')),
-        submit(preview.backup ? t('import') : t('importConfirm', { n: chosen.length }), job.busy || blocked))))
+        submit(preview.key ? t('keyNew') : preview.backup ? t('import') : t('importConfirm', { n: chosen.length }), job.busy || blocked))))
 }
 
 function protectionHint(t, mode) {
@@ -3506,7 +4025,7 @@ function Reconnect({ t, entry, feed, state }) {
     entry.state === 'reconnecting' || job.busy ? progress(t('reconnecting')) : reason === 'changed' || !p ? null :
       reusable ? button(t('reconnect'), () => job.run('reconnecting', signal => connect(p, {}, signal))) :
         h('details', { className: 'ss-settings' }, h('summary', null, t('retryLogin')),
-          h(Login, { t, key: p.revision + p.pin, profile: p, connect, job, reconnect: true })))
+          h(KeyFeed.Provider, { value: feed }, h(Login, { t, key: p.revision + p.pin, profile: p, connect, job, reconnect: true }))))
 }
 
 const ProfileNetwork = React.memo(NetworkSettings)
@@ -3692,7 +4211,7 @@ function Login({ t, profile: p, job, connect, keys = [], version, reconnect = fa
     row(icon('server'), title(p.name), code(endpoint(p))),
     h('details', { className: 'ss-settings' }, h('summary', null, t('pin')), code(p.pin)),
     key && (p.saved || (!temporary && (keys.length > 0 || !file))) && h(KeyPicker, { t, locale: t('sshKeys'), busy: !!job.busy, choice, original: p.saved ? p : null,
-      keys: temporary ? [] : keys, onChange: choose, login: true }),
+      keys: temporary ? [] : keys, onChange: choose, login: true, temporary }),
     stale && alertBox(t('stale')),
     !key ? h(Fragment, null,
       h('div', { className: 'ss-field' }, h('label', { htmlFor: passwordId }, t('loginPassword')),
@@ -3824,7 +4343,7 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
       panel = h(ProfileEditor, { t, initial: p, state, folder, job, feed, async finish(saved, launch, signal, importedFile, once) {
         dismiss(); onSaved?.(saved)
         if (launch) await connect(saved, once ? { passphrase: once } : {}, signal, dialog.origin)
-        else setNotice(importedFile && saved.keyName ? `${t('updated')} · ${t('sshKeys')}: ${saved.keyName}` : t('updated'))
+        else setNotice(importedFile && saved.keyName ? [t('updated'), saved.keyType, saved.keyName].filter(Boolean).join(' · ') : t('updated'))
       } })
     } else if (type === 'tgEdit') panel = h(QuickTags, { t, profile: p, profiles: state.profiles, busy: !!job.busy,
       save: draft => job.run('working', async signal => {
@@ -3853,7 +4372,9 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
         row(button(withIcon('tag', t('tgEdit')), () => show('tgEdit', p), 'ss-small ss-ghost ss-accent', !!job.busy),
           ...p.tags.map(tag => h(TagBadges, { t, key: tag.name, tags: [tag] }))),
         meta('folder', p.folder || t('ungrouped')), meta('auth', t(p.auth) + ' · ' + t(p.saved ? 'saved' : 'unsaved')),
-        p.keyName && h(Fragment, null, meta('sshKeys', linked ? keyCaption(t, linked) : p.keyName), hint(t('keyIndependent'))),
+        p.keyName && h(Fragment, null, meta('sshKeys', linked ? keyCaption(t, linked) : p.keyName),
+          linked ? h(PublicKey, { t, item: linked, key: keyToken(linked), busy: !!job.busy, showType: !linked.keyType }) : alertBox(t('stale')),
+          hint(t('keyIndependent'))),
         meta('proxy', t(p.network?.proxy.type || 'direct')),
         p.pin && stack(bar(hint(t('pin')), button(t('forget'), () => show('forgetTitle', p), 'ss-text', active || !!job.busy)), code(p.pin)),
         organization && row(button(withIcon('copy', t('copyProfile')), () => organization.copy(p), 'ss-small', !!job.busy),
@@ -3893,7 +4414,8 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
     return h(Modal, { t, key: type + ':' + state.protection, label: t(type), close: dismiss, busy: job.busy,
       ...(keyDialog ? { glyph: 'key' } : {}),
       ...(type === 'backup' ? { glyph: 'transfer' } : {}),
-      ...(type === 'tgEdit' ? { anchor: dialog.anchor, glyph: 'tag' } : {}) }, message, panel)
+      ...(type === 'tgEdit' ? { anchor: dialog.anchor, glyph: 'tag' } : {}) }, message,
+      h(KeyFeed.Provider, { value: feed, key: state.catalogVersion?.split(':', 2).join(':') }, panel))
   }
   return { show, pick, start, lock, organize, dialog, dismiss, message, renderDialog, busy: !!job.busy }
 }
@@ -3903,14 +4425,17 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
 const ProfileContents = React.memo(function ProfileContents({ t, p, active, online, status, section, compact,
   canConnect, movable, busy, show, start, copy }) {
     const proxy = p.network?.proxy.type || 'direct'
-    const auth = [t(p.auth), p.keyName, t(p.needsPassphrase ? 'keyNeedsPhrase' : p.saved ? 'saved' : 'unsaved')].filter(Boolean).join(' · ')
+    const auth = [t(p.auth), p.keyType, p.keyName, p.publicPreview,
+      t(p.needsPassphrase ? 'keyNeedsPhrase' : p.saved ? 'saved' : 'unsaved')].filter(Boolean).join(' · ')
     const address = endpoint(p)
     const note = [p.name, address, status, p.tags?.map(tag => tag.name).join(', '), p.folder, auth, t(proxy)].filter(Boolean).join(' · ')
     const summary = h(Fragment, null,
       h('span', { className: 'ss-alias' }, h('span', { className: 'ss-hostIcon' }, icon('server', 15),
         active && h('i', { className: 'ss-dot' + (online ? '' : ' ss-busy') })),
-        h('strong', { dir: 'auto', title: busy ? undefined : note }, p.name)),
+        h('strong', { dir: 'auto', title: note }, profileListName(p.name))),
       h('span', { className: 'ss-address', dir: 'ltr', title: busy ? undefined : address }, address),
+      p.keyId && h('span', { className: 'ss-keyType', 'data-compact': compact, dir: 'ltr',
+        title: keyTypeText(t, profileKeyInfo(p)) }, p.keyType || icon('key', 12)),
       compact && h(TagBadges, { t, tags: p.tags, compact }),
       compact && h('span', { className: 'ss-itemEnd', 'aria-hidden': true },
         !active && proxy !== 'direct' && h('small', { title: t(proxy) }, icon('network', 13)),
@@ -3931,8 +4456,8 @@ const ProfileContents = React.memo(function ProfileContents({ t, p, active, onli
       !compact && h(Fragment, null, tagButton, h('span', { className: 'ss-profileMeta' },
           section === 'recent' && p.folder && h('small', { className: 'ss-path', title: p.folder }, p.folder),
           proxy !== 'direct' && h('span', { title: t(proxy), 'aria-label': t(proxy) }, icon('network', 14)),
-          h('span', { className: p.saved ? 'ss-auth' : 'ss-auth ss-unsaved', title: auth, 'aria-label': auth },
-            icon(p.auth === 'key' ? 'key' : 'lock', 13), t(p.saved ? p.auth : 'unsaved'))),
+          h('span', { className: !p.saved ? 'ss-auth ss-unsaved' : p.keyType ? 'ss-auth ss-authKey' : 'ss-auth', title: auth, 'aria-label': auth },
+            icon(p.auth === 'key' ? 'key' : 'lock', 13), p.keyType || t(p.saved ? p.auth : 'unsaved'))),
         h('div', { className: 'ss-itemTools' },
           ib('copy', `${t('copyProfile')} · ${p.name}`, () => copy(p), busy),
           ib('edit', `${t('edit')} · ${p.name}`, () => show('editTitle', p), busy),
@@ -4045,10 +4570,14 @@ function useLibraryView(state, quick = false, visible = true) {
 function Connections({ t, terminals, a }) {
   if (!terminals.length) return null
   return h('div', { className: 'ss-connections', 'aria-label': t('terminals') },
-    terminals.map(e => h('button', { key: e.terminalId, className: 'ss-btn ss-live', type: 'button', disabled: a.busy,
-      onClick: () => a.pick(e), title: `${t('switchTab')} · ${e.target} · ${e.terminalId} · ${t(e.state)}` },
-    h('i', { className: 'ss-dot' + (e.state === 'online' && !e.busy ? '' : ' ss-busy') }),
-    h('span', null, terminalName(e)), e.state !== 'online' && h('small', null, t(e.state)), icon('arrow', 13))))
+    terminals.map(e => {
+      const label = `${t('switchTab')} · ${terminalName(e)} · ${e.target} · ${e.terminalId} · ${t(e.state)}`
+      return h('button', { key: e.terminalId, className: 'ss-btn ss-live', type: 'button', disabled: a.busy,
+        onClick: () => a.pick(e), title: label, 'aria-label': label },
+      h('i', { className: 'ss-dot' + (e.state === 'online' && !e.busy ? '' : ' ss-busy') }),
+      h('span', null, terminalName({ number: e.number, name: profileListName(e.name) })), e.keyType && h('small', null, e.keyType),
+      e.state !== 'online' && h('small', null, t(e.state)), icon('arrow', 13))
+    }))
 }
 
 function Manager({ t, session, pool, Portal, goChat, openBoard }) {
@@ -4381,7 +4910,7 @@ function ConsoleTab({ t, entry, state, feed, theme, onDisconnect, zoom, closePan
     return h('button', { type: 'button', 'aria-pressed': !!active, onClick: action, disabled: !!job.busy && !entry.busy,
       className: 'ss-btn ss-filter', title: t(name === 'ports' ? 'forward' : name) }, t(name), extra)
   }
-  const meta = [terminalName(entry), entry.target, terminalId, t(entry.state), t('generation', { n: generation }), t(entry.route || 'direct')].join(' · ')
+  const meta = [terminalName(entry), entry.target, entry.keyType, terminalId, t(entry.state), t('generation', { n: generation }), t(entry.route || 'direct')].filter(Boolean).join(' · ')
   return h('div', { className: 'ss-tabBody' },
     h('div', { className: 'ss-paneHead' },
       h('span', { className: 'ss-target', title: meta }, h('i', { className: usable && !entry.busy ? 'ss-dot' : 'ss-dot ss-busy' }),
@@ -4406,7 +4935,9 @@ function ConsoleTab({ t, entry, state, feed, theme, onDisconnect, zoom, closePan
         h(Activity, { session: state.session, t, locale: t('activity'), id: terminalId, displayError: job.setError }),
         usable && h(CommandBox, { t, entry, feed, job })),
     h('div', { className: 'ss-statusLine' }, h('span', { title: terminalId }, terminalId),
-      h('span', null, t(entry.route || 'direct')), h('span', null, t('generation', { n: generation }))))
+      h('span', null, t(entry.route || 'direct')),
+      entry.keyType && h('span', { title: t('loginKey') }, entry.keyType),
+      h('span', null, t('generation', { n: generation }))))
 }
 
 // Only one live renderer per chat. A second DSH pane may open the same page

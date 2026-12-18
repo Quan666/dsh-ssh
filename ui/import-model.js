@@ -1,5 +1,5 @@
 import { importIdentity } from '../lib/protocol.js'
-import { keyFileKind } from '../lib/key-kind.js'
+import { keyDisplayInfo, keyFileKind, privateKeyInput } from '../lib/key-kind.js'
 import { parseClientConfig } from './import-config.js'
 
 // The import form holds only the public projection. Read the original native
@@ -164,7 +164,9 @@ function tableHeader(first) {
 function normalized(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) format()
   checkProtocol(input.protocol)
-  const { password, privateKey, passphrase, xshellPassword, xshellPhrase } = input
+  const { password, passphrase, xshellPassword, xshellPhrase } = input
+  const privateKey = input.privateKey && privateKeyInput(input.privateKey)
+  if (input.privateKey && !privateKey) throw new Error('badKeyFile')
   for (const field of [password, passphrase, xshellPassword, xshellPhrase, privateKey]) {
     if (field != null && typeof field !== 'string') format()
   }
@@ -195,6 +197,7 @@ function normalized(input) {
   if (name.length > 64 || unsafeLabel(name)) throw new Error('importName')
   const folder = cleanFolder(input.folder || '')
   const meta = { name, host, port: +port, username, folder, auth, keyHint, keyKind,
+    ...(privateKey && keyDisplayInfo(privateKey)),
     protectedLogin: input.protectedLogin === true, login: xshellPassword ? 'xshell' : password ? 'plain' : '',
     phrase: xshellPhrase ? 'xshell' : passphrase ? 'plain' : '' }
   return { meta, password, privateKey, passphrase, xshellPassword, xshellPhrase }
@@ -272,7 +275,15 @@ export function parseImportSources(inputs) {
       }
       continue
     }
-    if (/\.(?:ppk|pem|key|pri|xkey|pub)$/i.test(name) ||
+    if (inputs.length === 1 && text.length <= 65536) {
+      const privateKey = privateKeyInput(text)
+      const keyKind = keyFileKind(privateKey)
+      if (keyKind !== 'invalid' && (keyKind === 'encrypted' || keyDisplayInfo(privateKey).keyType)) {
+        return { key: { ...keyDisplayInfo(privateKey), keyKind, name: file.slice(0, 64).toWellFormed() }, privateKey }
+      }
+    }
+    if (/^(?:ecdsa-sha2-|ssh-(?:rsa|ed25519|dss)\s|sk-ssh-|-----BEGIN (?:RSA )?PUBLIC KEY-----)/i.test(first)) throw new Error('publicNotLogin')
+    if (/\.(?:ppk|pem|key|pri|xkey|pub|der)$/i.test(name) ||
         /-----BEGIN [^\r\n]{0,64}PRIVATE KEY-----|PuTTY-User-Key-File-|---- BEGIN SSH2 |^Private-Lines:/im.test(text)) throw new Error('importKeyOnly')
     const records = text.split(/\r\n?|\n/)
     const start = records.findIndex(s => s.trim() && !/^\s*[#;]/.test(s))

@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { libraryTree, profileCopyName, referencedProfile, profilePasswordMode, editedForward, duplicateForwardPorts } from '../ui/tree.js'
+import { libraryTree, profileListName, profileCopyName, referencedProfile, profilePasswordMode, editedForward, duplicateForwardPorts } from '../ui/tree.js'
+
+test('list names keep 60 whole graphemes and only elide additional characters', () => {
+  for (const last of ['A', '界', '𠀀', '😀', 'e\u0301', '👩‍💻']) {
+    const prefix = '云A'.repeat(29) + 'B'
+    const name = prefix + last
+    assert.equal(profileListName(prefix), prefix)
+    assert.equal(profileListName(name), name)
+    assert.equal(profileListName(name + '尾'), name + '…')
+  }
+})
 
 test('configured rules start by default, undo restores a manual rule and only repeated fixed ports conflict', () => {
   const manual = { remoteHost: '127.0.0.1', localPort: 0, remotePort: 80, auto: false }
@@ -31,6 +41,13 @@ const items = [profile('主库', '生产/节点2', 'DB', 20), profile('临近', 
   profile('备库', '生产/节点10', 'DB-test', 40), profile('Local', '', '', 15), profile('Nested', 'a/b/c/d/e/f', 'Db')]
 const folders = ['生产/节点10', '生产/节点2', '生产区', '空目录', 'a/b/c/d/e/f']
 
+test('search and details keep the hidden part of a list name', () => {
+  const name = '中'.repeat(60) + 'Tail'
+  const item = profile(name, '')
+  assert.equal(profileListName(item.name), '中'.repeat(60) + '…')
+  assert.equal(libraryTree([item], [], 'all', 'tail').items[0].name, name)
+})
+
 test('library tree preserves empty folders, separates prefixes and includes each profile only once', () => {
   const root = libraryTree(items, folders, 'all', '')
   assert.equal(root.count, items.length)
@@ -54,6 +71,12 @@ test('filtered tree keeps matching ancestors; recent is chronological and leaves
   assert.deepEqual(libraryTree(items, folders, 'recent', '').items.map(p => p.lastUsed), [40, 20, 15])
   assert.equal(items[0].lastUsed, 20)
   assert.deepEqual(libraryTree(items, folders, 'ungrouped', '').items, [items[3]])
+})
+
+test('key name and short algorithm are searchable without using the public key preview', () => {
+  const keyed = [{ ...items[3], keyName: 'Deploy', keyType: 'Ed25519', publicPreview: 'hidden-preview' }]
+  for (const query of ['deploy', 'ED25519']) assert.equal(libraryTree(keyed, [], 'all', query).count, 1)
+  assert.equal(libraryTree(keyed, [], 'all', 'hidden-preview').count, 0)
 })
 
 test('tag search allows substrings, while the selector matches one tag exactly in every section', () => {

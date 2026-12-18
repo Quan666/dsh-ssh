@@ -1,6 +1,6 @@
 Object.assign(words, {
   importProfiles: ['导入会话', 'Import profiles'], importPaste: ['粘贴导入', 'Paste'], importFiles: ['从文件导入', 'Import files'],
-  importText: ['粘贴连接信息或加密备份', 'Paste connections or an encrypted backup'],
+  importText: ['粘贴连接信息、单把私钥或加密备份', 'Paste connections, one private key or an encrypted backup'],
   importPasteHint: ['每行一条 SSH 连接，也可以粘贴客户端配置、表格或 DSH 备份 JSON。', 'One SSH connection per line, a client configuration, spreadsheet rows or a DSH backup JSON.'],
   importFilesHint: ['支持多选。Xshell (.xsh / .xts)、OpenSSH config、PuTTY (.reg)、WinSCP / SecureCRT (.ini)、MobaXterm、FinalShell、CSV、TSV、JSON 或 DSH 加密备份。', 'Select one or more files: Xshell (.xsh / .xts), OpenSSH config, PuTTY (.reg), WinSCP / SecureCRT (.ini), MobaXterm, FinalShell, CSV, TSV, JSON or a DSH encrypted backup.'],
   importExamples: ['ssh -p 2222 dev@web.example.com\nops@db.example.com:22\nssh://dev@[2001:db8::1]:22', 'ssh -p 2222 dev@web.example.com\nops@db.example.com:22\nssh://dev@[2001:db8::1]:22'],
@@ -8,7 +8,7 @@ Object.assign(words, {
   importHelpFormats: ['SSH 命令支持 -p、-l、-i；表格可带中英文表头，无表头用 主机,端口,用户名[,密码]。JSON 支持单个对象或数组。', 'SSH commands accept -p, -l and -i. Tables accept English or Chinese headers, or host,port,username[,password]. JSON accepts one object or an array.'],
   importHelpXshell: ['Xshell：选择 .xsh 或「文件 → 导出」的 .xts。迁移受保护的密码需原 Xshell 主密码；私钥文件须另选或粘贴。', 'Xshell: choose .xsh or export .xts via File → Export. Protected passwords require the original Xshell master password. Select or paste private keys separately.'],
   importLocal: ['只在本机预览，不会自动连接。粘贴内容可见，请勿把凭据发到聊天。', 'Local preview only. No automatic connections. Pasted text is visible; keep secrets out of chat.'],
-  importReview: ['预览会话', 'Preview profiles'], importBack: ['重新选择', 'Back to source'],
+  importReview: ['预览导入', 'Preview import'], importBack: ['重新选择', 'Back to source'],
   importFolder: ['导入到文件夹', 'Destination folder'], importKeepFolder: ['保留原分组', 'Keep original folders'],
   importFallback: ['补全缺失的用户名', 'Fill missing usernames'], importMissingUser: ['请在上方补全用户名。', 'Enter a missing username above.'],
   importInclude: ['同时导入来源中的登录密码和内嵌私钥', 'Include login passwords and embedded keys from the source'],

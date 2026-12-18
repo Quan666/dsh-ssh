@@ -9,6 +9,13 @@ Thumbs.db
 *.tgz
 .env*
 *.pem
+*.pub
+*.der
+*.p12
+*.pfx
+authorized_keys*
+id_ecdsa*
+id_dsa*
 *.key
 *.ppk
 *.xsh

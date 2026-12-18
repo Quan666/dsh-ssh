@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { generateKeyPairSync } from 'node:crypto'
 import { parseImportSources, importRows, selectedImportRows, importMode, needsXshellMaster, importPayload } from '../ui/import-model.js'
 import { readImportFiles } from '../ui/import-files.js'
 
@@ -110,6 +111,20 @@ test('JSON: whitelist fields; never accept supplied refs, pins, network options 
   const keyRef = { id: 'a', revision: 'b' }
   assert.deepEqual(importPayload(r, rows[0], 'a:b', { keyRef }), { profile: { ...r.profile, auth: 'key' }, keyRef })
   secretFree(meta(rows))
+})
+
+test('embedded keys: public-only preview, explicit point verification, no source-controlled algorithm or public key', () => {
+  const privateKey = generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey.export({ type: 'sec1', format: 'pem' })
+  const [item] = projected(JSON.stringify({ name: 'id_rsa', username: 'tester', host: 'demo', privateKey,
+    publicKey: 'not-for-preview', keyType: 'RSA', verifyPoint: false, publicPreview: 'test-only' }))
+  assert.equal(item.keyType, 'ECDSA')
+  assert.equal(item.verifyPoint, true)
+  assert.match(item.publicKey, /^ecdsa-sha2-nistp256 [A-Za-z0-9+/]+=*$/)
+  assert.equal(item.publicPreview, undefined)
+  secretFree(item)
+  const [hint] = projected('ssh -i ~/.ssh/id_ed25519 ops@web.example')
+  assert.equal(hint.keyType, undefined)
+  assert.equal(hint.publicKey, undefined)
 })
 
 test('FinalShell: only SSH connection metadata, never re-interpret its opaque password or key id as a portable login', () => {

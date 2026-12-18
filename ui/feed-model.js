@@ -27,7 +27,7 @@ export function feedStep(current, revision, data, source) {
     } else if (source === 'action' || (data.unlocked && !data.profiles)) return 'list'
   }
   if (source !== 'list' && data.unlocked && !data.profiles &&
-      (!current.unlocked || data.catalogVersion !== current.catalogVersion)) return 'list'
+      (!current.unlocked || data.catalogVersion !== current.catalogVersion || data.publicVersion !== current.publicVersion)) return 'list'
   return 'accept'
 }
 
@@ -43,7 +43,7 @@ function sameFeedData(a, b) {
   return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b, k) && sameFeedData(a[k], b[k]))
 }
 
-const feedStatusFields = ['version', 'uiProtocol', 'configured', 'unlocked', 'protection', 'catalogVersion',
+const feedStatusFields = ['version', 'uiProtocol', 'configured', 'unlocked', 'protection', 'catalogVersion', 'publicVersion',
   'loadError', 'elsewhere', 'legacy', 'canResume', 'connected', 'migrationWarning', 'cleanupWarning']
 
 // Project status only. Action feedback stays in the RPC result, the global
@@ -67,8 +67,8 @@ export function feedStatus(current, data, defaultTimeout) {
 // Layout, PTY input, port and interruption details belong to the sidebar only.
 export function feedLibrary(previous, state) {
   const { board, views, renderer, closed, terminals, ...next } = state
-  next.terminals = terminals.map(({ terminalId, name, target, number, state, busy, focused, generation, profileId, profileRevision }) =>
-    ({ terminalId, name, target, number, state, busy, focused, generation, profileId, profileRevision }))
+  next.terminals = terminals.map(({ terminalId, name, target, number, state, busy, focused, generation, profileId, profileRevision, keyType }) =>
+    ({ terminalId, name, target, number, state, busy, focused, generation, profileId, profileRevision, ...(keyType && { keyType }) }))
   if (sameFeedData(previous?.terminals, next.terminals)) next.terminals = previous.terminals
   return previous && Object.keys(next).every(k => previous[k] === next[k]) ? previous : next
 }

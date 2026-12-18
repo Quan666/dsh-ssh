@@ -160,15 +160,15 @@
 .ss .ss-connections {flex-wrap:wrap; gap:5px; max-height:106px; overflow:auto; scrollbar-width:thin}
 .ss .ss-live {font-size:12px; min-height:27px; max-width:100%; padding:0 8px; border-radius:7px; gap:6px; border-color:var(--ss-edge)}
 .ss .ss-live>svg {color:var(--ss-muted); transform:rotate(-45deg)}
-.ss .ss-live span {max-width:185px}
-.ss :is(.ss-live span,.ss-alias strong,.ss-address,.ss-folder>span,.ss-path,.ss-tab span),.ss-trigger .ss-current {overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.ss .ss-live span,.ss .ss-alias strong {white-space:pre-wrap; overflow-wrap:anywhere; text-align:start}
+.ss :is(.ss-address,.ss-folder>span,.ss-path,.ss-tab span),.ss-trigger .ss-current {overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
 /* A single aligned tree, not two competing folder and card panes. */
 .ss .ss-library {--ss-indent:19px; --ss-line:color-mix(in srgb,var(--ss-accent) 14%,var(--ss-edge)); margin:0; padding:0; display:block}
 .ss .ss-children {position:relative}
 .ss .ss-children::before {content:''; position:absolute; left:calc(13px + var(--ss-depth) * var(--ss-indent)); top:0; bottom:5px; width:1px; background:var(--ss-line); pointer-events:none}
 .ss .ss-profile,.ss .ss-folderRow {display:flex; align-items:center; gap:6px; border-radius:7px; padding:0 5px 0 calc(5px + var(--ss-depth) * var(--ss-indent)); position:relative; transition:background .12s}
 .ss .ss-folderRow {min-height:32px; margin-top:2px}
-.ss .ss-profile {height:32px; flex-wrap:nowrap; padding-block:0}
+.ss .ss-profile {min-height:32px; flex-wrap:nowrap; padding-block:0}
 .ss :is(.ss-folderRow,.ss-profile):is(:hover,:focus-within) {background:var(--ss-tint)}
 .ss .ss-profile[draggable=true] .ss-entry {cursor:grab}
 .ss .ss-profile[draggable=true] .ss-entry:active,.ss .ss-grip:active {cursor:grabbing}
@@ -180,9 +180,9 @@
 .ss .ss-folder>svg:first-child,.ss .ss-folder>small {color:var(--ss-muted)}
 .ss .ss-folder>svg:nth-child(2) {color:color-mix(in srgb,var(--ss-ok) 76%,var(--ss-text)); fill:var(--ss-active)}
 .ss .ss-folder small {margin-inline-start:1px}
-.ss .ss-entry {height:32px; flex-flow:row nowrap; gap:9px; overflow:hidden}
+.ss .ss-entry {min-height:32px; flex-wrap:wrap; gap:0 9px; padding-block:4px}
 .ss .ss-entry:hover:not(:disabled),.ss .ss-folder:hover:not(:disabled) {background:transparent}
-.ss .ss-alias {flex:none; max-width:min(45%,315px); text-align:start; gap:7px; white-space:nowrap}
+.ss .ss-alias {max-width:100%; text-align:start; gap:7px}
 .ss .ss-alias strong {font-size:13px; font-weight:600; line-height:18px}
 .ss .ss-hostIcon {position:relative; flex:none; color:var(--ss-muted)}
 .ss .ss-entry:hover .ss-hostIcon {color:var(--ss-ink)}
@@ -231,7 +231,12 @@
 .ss-popover .ss-emptyFolder {padding:0}
 .ss-popover .ss-filter {padding:0 7px; min-height:26px}
 .ss-popover .ss-connections {max-height:64px}
-.ss-popover .ss-entry {gap:8px}
+.ss-popover .ss-entry {column-gap:8px}
+/* In narrow pickers, let the name wrap above the key and tag columns. */
+.ss-popover .ss-profile {container-type:inline-size}
+@container (max-width:265px) {
+  .ss-popover .ss-profile .ss-entry>.ss-alias {grid-column:1 / -1}
+}
 .ss-popover .ss-address {font-size:11px}
 .ss-popover .ss-quickList+.ss-quickFoot {border-top:1px solid var(--ss-edge); padding-top:8px}
 .ss-popover .ss-quickFoot .ss-ghost {color:var(--ss-muted); padding-inline:4px}
@@ -243,7 +248,7 @@
   .ss .ss-toolbar .ss-tools {flex:1; min-width:184px}
 }
 @container (max-width:660px) {
-  .ss .ss-entry {gap:7px}
+  .ss .ss-entry {column-gap:7px}
   .ss .ss-address {font-size:11px}
   .ss .ss-pageHead {margin-bottom:10px; gap:4px}
   .ss .ss-pageHead h2 {font-size:17px}
@@ -264,7 +269,7 @@
 @container (max-width:390px) {
   .ss .ss-profile {gap:3px}
   .ss .ss-grip {display:none}
-  .ss .ss-profile .ss-entry {gap:5px}
+  .ss .ss-profile .ss-entry {column-gap:5px}
   .ss .ss-library {--ss-indent:7px}
   .ss .ss-folderTools .ss-icon {width:23px}
 }

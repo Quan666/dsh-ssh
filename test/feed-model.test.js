@@ -34,6 +34,7 @@ test('idle and stale watches cannot replay an older status over an action, lock 
 test('only a changed or unavailable catalog needs a list; repeated full snapshots keep collection identities', () => {
   const next = { ...status, revision: 'boot:11', catalogVersion: 'boot:1:2' }
   assert.equal(feedStep(current, status.revision, next, 'watch'), 'list')
+  assert.equal(feedStep(current, status.revision, { ...status, publicVersion: 1 }, 'watch'), 'list')
   assert.equal(feedStep(current, status.revision, { ...full, ...next }, 'action'), 'accept')
   assert.equal(feedStep({ ...current, unlocked: false }, 'boot:9', status, 'watch'), 'list')
   assert.equal(feedStatus(current, structuredClone(full), 60), null)
@@ -65,7 +66,7 @@ test('streaming output does not publish snapshots, but the sidebar retains input
     assert.equal(updated.profiles, current.profiles)
     assert.equal(feedLibrary(library, updated), library)
   }
-  for (const diff of [{ state: 'offline' }, { focused: false }, { generation: 2 }, { busy: true }, { profileRevision: 'new' }]) {
+  for (const diff of [{ state: 'offline' }, { focused: false }, { generation: 2 }, { busy: true }, { profileRevision: 'new' }, { keyType: 'RSA' }]) {
     assert.notEqual(feedLibrary(library, { ...current, terminals: [{ ...entry, ...diff }] }), library)
   }
   assert.notEqual(feedLibrary(library, { ...current, connected: 2 }), library)

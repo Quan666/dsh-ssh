@@ -1,6 +1,17 @@
 // Pure view model. A folder's count includes descendants, not just direct
 // children. Map keys are exact paths; similar prefixes and names are distinct.
 const compareFolderNames = new Intl.Collator(undefined, { numeric: true }).compare
+const profileGraphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+
+// Limit only the visible label, never the searchable name or tooltip.
+export function profileListName(name) {
+  if (name.length <= 60) return name
+  let count = 0
+  for (const { index } of profileGraphemes.segment(name)) {
+    if (count++ === 60) return name.slice(0, index) + '…'
+  }
+  return name
+}
 
 export function libraryTree(profiles, folders, section, query, tag = '') {
   const q = query.trim().normalize('NFC').toLowerCase()
@@ -12,7 +23,7 @@ export function libraryTree(profiles, folders, section, query, tag = '') {
     if (section === 'ungrouped' && p.folder) return false
     if (!q) return true
     const host = p.host.includes(':') ? `[${p.host}]` : p.host
-    return matches(`${p.name} ${p.folder} ${p.username}@${host}:${p.port}`) || p.tags?.some(item => matches(item.name))
+    return matches(`${p.name} ${p.folder} ${p.username}@${host}:${p.port} ${p.keyName || ''} ${p.keyType || ''}`) || p.tags?.some(item => matches(item.name))
   })
   const root = { path: '', items: [], folders: [], count: 0 }
   // Recent is a chronological list; all other grouped results keep context.
