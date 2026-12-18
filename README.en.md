@@ -41,6 +41,8 @@ Use DSH Desktop on this machine or sign in as the owner through a local loopback
 
 | Task | Where to start |
 | --- | --- |
+| Paste or bulk import | Open **SSH sessions → Import / export**. Paste SSH commands, `user@host:port`, SSH URLs, spreadsheet rows or a DSH encrypted backup. Or select Xshell, OpenSSH, PuTTY, WinSCP, SecureCRT, MobaXterm or FinalShell files. Preview and choose rows first. External credentials are opt-in. [Formats and examples (中文)](docs/guide.md#导入会话) |
+| Migrate Xshell logins | Choose `.xsh` files or an `.xts` archive. Opt in to importing passwords, then enter the **original Xshell master password** for compatible fields. Supply private keys separately or select a saved key. Re-enter device-bound or incompatible passwords. [Migration steps (中文)](docs/guide.md#从-xshell-迁移) |
 | Share an SSH key | Type or paste a private key or choose a file in **SSH keys** or the profile editor. Encrypted keys require their existing passphrase. Remembering the passphrase is a separate choice. Reuse the key in other profiles. Server passwords stay per profile. |
 | Find the encrypted data | Use **SSH settings → Open data folder** in Windows Explorer or macOS Finder. Use **Import / export** to migrate; do not share files from the data folder. |
 | Organize profiles | Drag a profile to a folder or **Unfiled**. Use the copy icon and **Paste profile** to duplicate it. Focus a row to use `Ctrl+C` / `Ctrl+V` (`⌘` on macOS). |

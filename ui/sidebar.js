@@ -65,7 +65,7 @@ function TerminalPicker({ t, state, a, manage, pick }) {
       h(Connections, { t, terminals: others, a: { ...a, pick } }), bar(view.tabs(t, a.busy), view.collapse(t)),
       h(ProfileList, { t, state, a, compact: true, controls: view })),
     state.profiles.length === 0 && h('div', { className: 'ss-noMatch' }, icon('server', 26), hint(t('empty')),
-      button(withIcon('transfer', t('import')), () => a.show('backup'), 'ss-ghost', a.busy)))
+      button(withIcon('transfer', t('importProfiles')), () => a.show('backup'), 'ss-ghost', a.busy)))
 }
 
 function TerminalWorkspace({ t, theme, state, feed, manage, Portal, requested }) {

@@ -94,13 +94,16 @@ const fail = key => { throw new Error(key) }
 
 async function rpc(session, action, data = {}, signal) {
   const headers = { 'content-type': 'application/json', 'x-local-ssh': '1' }
-  if (action === 'import') headers['x-local-ssh-import'] = '1'
+  if (action === 'import' || action === 'importProfiles') headers['x-local-ssh-import'] = '1'
   if (action === 'revealPassword') headers['x-local-ssh-reveal'] = '1'
   const response = await fetch(RPC_PATH, { method: 'POST', mode: 'same-origin', redirect: 'error',
     cache: 'no-store', headers, signal, body: JSON.stringify({ ...data, session, action }) })
   if ([401, 403].includes(response.status)) fail('forbidden')
   if (!response.ok) fail('internal')
   const result = await response.json()
+  if (result.error && action === 'importProfiles' && Number.isInteger(result.importIndex)) {
+    throw Object.assign(new Error(result.error), { importIndex: result.importIndex })
+  }
   if (result.error) fail(result.error)
   return result.value
 }

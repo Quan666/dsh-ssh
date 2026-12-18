@@ -592,6 +592,24 @@ test('locking while checking a new device key still cleans up the definitely unc
   assert.equal(v.cleanupWarning, false)
 })
 
+test('cancelled import during device verification or before provider acceptance cannot commit', async t => {
+  const store = new MemoryCredentials(), device = new FakeDevice()
+  const v = new Vault(store, validate, device)
+  t.after(() => v.dispose())
+  const first = new AbortController()
+  device.beforeRead = signal => { first.abort(); assert.equal(signal.aborted, true) }
+  await assert.rejects(v.createDevice(sample, first.signal), expect('cancelled'))
+  assert.equal(store.writes, 0)
+  assert.equal(device.items.size, 0)
+  device.beforeRead = undefined
+  await v.createDevice(sample)
+  const second = new AbortController()
+  store.before = () => second.abort()
+  await assert.rejects(v.write({ profiles: [], pins: [] }, second.signal), expect('cancelled'))
+  assert.equal(store.writes, 1)
+  assert.deepEqual(v.read(), sample)
+})
+
 test('two device creators use different slots and clean only the losing staged slot', async t => {
   const store = new MemoryCredentials(), device = new FakeDevice()
   const first = new Vault(store, validate, device), second = new Vault(store, validate, device)

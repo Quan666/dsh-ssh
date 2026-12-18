@@ -27,7 +27,14 @@
 | macOS | 固定 `/usr/bin/security`，通过 [`login-keychain`](https://github.com/apple-oss-distributions/Security/blob/main/SecurityTool/macOS/keychain_list.c) 获取当前登录钥匙串的绝对路径。仅接受标准 `…/Library/Keychains/login.keychain` 或 `login.keychain-db`，拒绝危险引号、反斜杠、换行、控制字符、父级目录等。使用 [Apple security 的 `-i` 模式](https://github.com/apple-oss-distributions/Security/blob/main/SecurityTool/macOS/security.c) 从管道读取单行命令，随机密钥只用十六进制，行长有界。使用[通用密码](https://github.com/apple-oss-distributions/Security/blob/main/SecurityTool/macOS/keychain_add.c)，设置 `-T ""` 移除创建程序的默认免询问信任；不用 `-A` 或 `-U`，可能弹出系统授权。读取、删除都精确限定服务名、随机账号和登录钥匙串。 |
 | Linux | 固定 `/usr/bin/secret-tool`，需要可用的 Secret Service 和当前用户的标准 `/run/user/<uid>/bus` 会话总线。通过 [`store` / `lookup` / `clear`](https://manpages.debian.org/testing/libsecret-tools/secret-tool.1.en.html) 按固定服务名及随机账号操作；密钥经管道输入，不附加换行，不传入参数。不支持只有远程或命令式总线地址的布局；没有可用密钥环时不自动安装任何程序。 |
 
-macOS 和 Linux 的服务命名空间为 `local.dsh.ssh.vault`，账号是每次生成的 24 字节随机值的 48 位小写十六进制字符串，不使用服务器名称、用户名或主机地址。没有枚举钥匙串或读取用户其他服务项的接口。导入文件不会触发任何系统保护项读取。
+macOS 和 Linux 的服务命名空间为 `local.dsh.ssh.vault`，账号是每次生成的 24 字节随机值的 48 位小写十六进制字符串，不使用服务器名称、用户名或主机地址。没有枚举钥匙串或读取用户其他服务项的接口。外部文件不能指定系统保护项；首次确认导入时若尚无库，会创建并校验新的设备保护项。
+
+## 外部会话导入边界
+
+- [本机预览](../ui/import-model.js) 和 [文件读取](../ui/import-files.js) 只解析用户粘贴或显式选取的内容。ZIP 限制条目数量、路径、解压大小、压缩方式和 CRC；不解包附件、不执行脚本。文件名、地址、用户名及分组为公开字段。不要在公开字段中放入秘密。文本框和原文件可能含明文，关闭对话框不会清除系统剪贴板或删除文件。
+- 字段兼容性参考：[OpenSSH 配置语义](https://man.openbsd.org/ssh_config)、[常用客户端迁移说明](https://raw.githubusercontent.com/hivepaas/shellwing/main/docs/design/import.md)、[WinSCP 协议枚举](https://raw.githubusercontent.com/winscp/winscp/master/source/core/SessionData.h)、[MobaXterm 书签格式](https://gist.github.com/Ruzgfpegk/ab597838e4abbe8de30d7224afd062ea)、[FinalShell 合成配置字段](https://github.com/kexue-aihao/openfinalshell/blob/master/test/unit/finalshellImport.test.ts)。只解析支持的子集，不加载外部客户端和脚本。
+- [批量写入](../lib/profile-import.js) 只接收本机所有者确认的字段；外部数据不能指定会话 ID、修订号、信任、网络选项或全局设置。已有凭证由用户在本机预览逐项选择，按 ID 和修订号校验。新私钥使用与单独导入相同的隔离验证流程。写入前校验目录版本，整批提交一次；在存储提供方接受变更前检查取消信号。提供方已接受的写入无法撤销。
+- Xshell 兼容读取仅面向具有用户提供的原主密码及完整校验值的导出字段。依据[公开互操作样例的主密码分支](https://github.com/HyperSine/how-does-Xmanager-encrypt-password/blob/master/doc/how-does-Xmanager-encrypt-password.md#64-for-the-case-where-user-has-set-a-master-password)做兼容测试；不代表所有版本均已实测。不使用固定密钥、不查询设备标识、不搜索源会话目录。原主密码、源密文不写入库或返回客户端；兼容读取算法不用于新加密。来源校验**不能认证主机或绑定目标账号**，必须核对预览与指纹。保护模式、密文格式及 `ssh_remote` 的凭据边界不变。
 
 ## 存储与加密格式
 

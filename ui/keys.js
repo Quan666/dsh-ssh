@@ -121,17 +121,17 @@ function LoginPassword({ t, id, saved, feed, version, busy, ...props }) {
     error && alertBox(t(error)))
 }
 
-async function readKeyFile(controls) {
+async function readKeyFile(controls, { suppliedPhrase = false, keepDraft = false } = {}) {
   const file = controls.keyFile?.files[0]
   if (!file && !controls.keyText?.value.trim()) fail('chooseKey')
   if (file?.size > 65536) fail('tooLarge')
-  const passphrase = controls.credential ? takeCredential(controls) : ''
+  const passphrase = controls.credential ? (keepDraft ? controls.credential.value : takeCredential(controls)) : ''
   let privateKey
   try { privateKey = file ? await file.text() : controls.keyText.value.trim() } catch { fail('keyReadFailed') }
   if (new TextEncoder().encode(privateKey).length > 65536) fail('tooLarge')
   const kind = keyFileKind(privateKey)
   if (kind === 'invalid') fail('badKeyFile')
-  if (kind === 'encrypted' && !passphrase) fail('keyEnterPhrase')
+  if (kind === 'encrypted' && !passphrase && !suppliedPhrase) fail('keyEnterPhrase')
   return kind === 'encrypted' ? { privateKey, passphrase } : { privateKey }
 }
 
@@ -185,7 +185,7 @@ const ProfileKey = React.memo(function ProfileKey(props) {
     current && button(t('cancel'), () => changePicker(false), 'ss-text', busy))
 })
 
-function KeyFileFields({ t, job, replacing = false, login = false, temporary = false }) {
+function KeyFileFields({ t, job, replacing = false, login = false, temporary = false, phraseChoice, nameHint = '' }) {
   const [typing, setTyping] = useState(true)
   const [filename, setFilename] = useState('')
   const [customName, setCustomName] = useState(null)
@@ -194,7 +194,8 @@ function KeyFileFields({ t, job, replacing = false, login = false, temporary = f
   const [problem, setProblem] = useState('')
   function resetKey(control) {
     job.setError('')
-    const controls = control.form.elements
+    const controls = control.closest('fieldset')?.elements || control.form.elements
+    if (phraseChoice?.enabled) phraseChoice.change(false)
     if (controls.credential) controls.credential.value = ''
     if (controls.confirmKey) controls.confirmKey.checked = false
     if (controls.rememberPassphrase) controls.rememberPassphrase.checked = false
@@ -248,10 +249,11 @@ function KeyFileFields({ t, job, replacing = false, login = false, temporary = f
       kind === 'plain' ? h('small', { role: 'status' }, t('keyNoPhrase')) : !kind && hint(t('keyHint')),
     login && !temporary && checkbox(t('keyRememberFile'), { name: 'remember', checked: remember,
       onChange: e => setRemember(e.currentTarget.checked) }),
-    !replacing && remember && field(t('keyName'), input({ name: 'keyName', value: customName ?? filename,
+    !replacing && remember && field(t('keyName'), input({ name: 'keyName', value: customName ?? (filename || nameHint),
       required: true, maxLength: 64, placeholder: t(typing ? 'keyName' : 'keyNameHint'), onChange: e => setCustomName(e.currentTarget.value) })),
     kind === 'encrypted' && h(Fragment, null,
-      field(t('passphrase'), password({ name: 'credential', autoComplete: 'off', required: true, placeholder: t('keyEnterPhrase'),
+      phraseChoice && checkbox(t('importXshellPhrase'), { checked: phraseChoice.enabled, onChange: e => phraseChoice.change(e.currentTarget.checked) }),
+      !phraseChoice?.enabled && field(t('passphrase'), password({ name: 'credential', autoComplete: 'off', required: true, placeholder: t('keyEnterPhrase'),
         onInput: () => { if (job.error === 'badKey') job.setError('') } })),
       remember && checkbox(t('rememberPhrase'), { name: 'rememberPassphrase', defaultChecked: false })))
 }

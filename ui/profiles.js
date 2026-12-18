@@ -200,8 +200,9 @@ function Login({ t, profile: p, job, connect, keys = [], version, reconnect = fa
     submit(t('connect'), disabled)))
 }
 
-function Backup({ t, feed, job, notice, protection }) {
-  const [restoreMode, setRestore] = useState(protection === 'none')
+function Backup({ t, feed, job, notice, state }) {
+  const { protection } = state
+  const [mode, setMode] = useState('importPaste')
   const portable = protection !== 'master'
   const passwordRef = useRef(null), confirmRef = useRef(null)
   async function saveBackup(signal, copy) {
@@ -227,33 +228,17 @@ function Backup({ t, feed, job, notice, protection }) {
       notice(t('downloading'))
     } finally { setTimeout(() => URL.revokeObjectURL(url), 3000) }
   }
-  function restore(e) {
-    e.preventDefault()
-    const form = e.currentTarget
-    job.run('working', async signal => {
-      const file = form.elements.backup.files[0]
-      if (!file) fail('missingFile')
-      if (file.size > 12 * 1024 * 1024) fail('vaultTooLarge')
-      let backup
-      try { backup = JSON.parse(await file.text()) } catch { fail('vaultFormat') }
-      const master = form.elements.master.value
-      form.elements.master.value = ''
-      const { imported, skipped, importedKeys = 0 } = await feed.act('import', { backup, master, expectedProtection: protection }, signal)
-      form.reset()
-      notice(`${t('imported')} ${imported} · ${t('skipped')} ${skipped} · ${t('keyImported')} ${importedKeys}`)
-    })
-  }
-  return stack(protection !== 'none' && row(
-    button(t('export'), () => setRestore(false), restoreMode ? 'ss-ghost' : 'ss-selected', !!job.busy),
-    button(t('import'), () => setRestore(true), restoreMode ? 'ss-selected' : 'ss-ghost', !!job.busy)),
-    !restoreMode ? h(Fragment, null, hint(t('keyBackupHint')), portable && h(Fragment, null, hint(t('portable')),
+  const modes = ['importPaste', 'importFiles', ...(protection === 'none' ? [] : ['export'])]
+  return h('div', { className: 'ss-stack ss-import' },
+    h('div', { className: 'ss-filters', role: 'group', 'aria-label': t('backup') }, modes.map(id =>
+      h('button', { key: id, type: 'button', className: 'ss-btn ss-filter', disabled: !!job.busy, 'aria-pressed': mode === id,
+        onClick() { job.setError(''); setMode(id) } }, t(id)))),
+    mode === 'export' ? h(Fragment, null, hint(t('keyBackupHint')), portable && h(Fragment, null, hint(t('portable')),
       field(t('portablePass'), password({ ref: passwordRef, maxLength: 1024 })),
       field(t('confirmBackup'), password({ ref: confirmRef, maxLength: 1024 }))),
     row(button(withIcon('transfer', t('download')), () => job.run('working', signal => saveBackup(signal, false)), 'ss-primary', !!job.busy),
       button(withIcon('copy', t('backupCopy')), () => job.run('working', signal => saveBackup(signal, true)), 'ss-ghost', !!job.busy))) :
-    h('form', { className: 'ss-stack', onSubmit: restore, autoComplete: 'off' }, hint(t('backupHint')),
-      field(t('backupFile'), input({ type: 'file', name: 'backup', accept: '.json,application/json', required: true })),
-      field(t('backupPass'), password({ name: 'master', required: true })), submit(t('import'), job.busy)))
+    h(ImportProfiles, { key: mode, t, state, feed, job, notice, paste: mode === 'importPaste' }))
 }
 
 function useActions({ t, feed, state, onConnected, onSaved }) {
@@ -381,7 +366,7 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
       } }, code(endpoint(p)), code(p.pin), hint(t('confirmHost')), field(t('host'), input({ name: 'host', required: true })), submit(t('forget'), job.busy))
     } else if (type === 'deleteTitle') panel = stack(title(p.name), code(endpoint(p)), hint(t('deleteInfo')),
       button(t('delete'), () => handle('remove', refOf(p)), 'ss-danger', !!job.busy))
-    else if (type === 'backup') panel = h(Backup, { t, feed, job, notice: msg => { dismiss(); setNotice(msg) }, protection: state.protection })
+    else if (type === 'backup') panel = h(Backup, { t, feed, job, state, notice: msg => { dismiss(); onSaved?.(); setNotice(msg) } })
     else if (type === 'protect') panel = h(Master, { t, state, feed, changing: true, done() { dismiss(); setNotice(t('protectionChanged')) } })
     else if (type === 'lockTitle') panel = stack(hint(t('lockHint')),
       button(t('lock'), () => handle('lock'), 'ss-danger', !!job.busy))
@@ -396,6 +381,7 @@ function useActions({ t, feed, state, onConnected, onSaved }) {
       defaultValue: type === 'addFolder' && folder ? folder + '/' : folder, placeholder: t('folderHint') })), submit(t('save'), job.busy))
     return h(Modal, { t, key: type + ':' + state.protection, label: t(type), close: dismiss, busy: job.busy,
       ...(keyDialog ? { glyph: 'key' } : {}),
+      ...(type === 'backup' ? { glyph: 'transfer' } : {}),
       ...(type === 'tgEdit' ? { anchor: dialog.anchor, glyph: 'tag' } : {}) }, message, panel)
   }
   return { show, pick, start, lock, organize, dialog, dismiss, message, renderDialog, busy: !!job.busy }
@@ -576,7 +562,7 @@ function Manager({ t, session, pool, Portal, goChat, openBoard }) {
           !gate && h('button', { type: 'button', className: 'ss-btn ss-keyLaunch', 'aria-haspopup': 'dialog',
             onClick: () => a.show('sshKeys'), disabled: a.busy }, withIcon('key', t('sshKeys')))),
         !gate && h('div', { className: 'ss-tools' }, ib('settings', t('settings'), () => a.show('settings'), a.busy),
-          ib('transfer', t('backup'), backup, a.busy),
+          button(withIcon('transfer', t('backup')), backup, 'ss-ghost ss-small', a.busy),
           ib('shield', t('protect'), () => a.show('protect'), a.busy),
           state.unlocked && ib('lock', t('lock'), a.lock, a.busy),
           !empty && h(Fragment, null, h('span', { className: 'ss-divider' }), folderButton(), newButton()))),
@@ -586,7 +572,7 @@ function Manager({ t, session, pool, Portal, goChat, openBoard }) {
           state.cleanupWarning && alertBox(t('cleanupWarning')), state.migrationWarning && alertBox(t('migrationWarning')),
           !a.dialog && a.message,
           empty ? h('div', { className: 'ss-empty' }, h('div', { className: 'ss-emptyArt', 'aria-hidden': true }, icon('server', 52), icon('ssh', 31)),
-            heading(t('empty')), row(newButton(), folderButton()), button(withIcon('transfer', t('import')), backup, 'ss-ghost ss-small', a.busy)) :
+            heading(t('empty')), row(newButton(), folderButton()), button(withIcon('transfer', t('importProfiles')), backup, 'ss-ghost ss-small', a.busy)) :
             h(Fragment, null,
               h(Connections, { t, a, terminals: state.terminals }),
               h('div', { className: 'ss-toolbar' }, view.tabs(t, a.busy, organization),

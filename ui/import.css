@@ -1,0 +1,19 @@
+.ss.ss-dialog:has(>.ss-import) {width:min(620px,calc(100vw - 24px))}
+.ss .ss-import {container:ss-import / inline-size}
+.ss .ss-import fieldset {min-inline-size:0}
+.ss .ss-importText {resize:vertical; min-height:96px; max-height:35dvh}
+.ss .ss-importRows {overflow:auto; max-height:min(44dvh,420px); scrollbar-width:thin; overscroll-behavior:contain; border-block:1px solid var(--ss-edge)}
+.ss .ss-importRow {padding:10px 3px; display:grid; grid-template-columns:1fr; gap:8px}
+.ss .ss-importRow+.ss-importRow {border-top:1px solid var(--ss-edge)}
+.ss .ss-importRow[data-selected=true] {grid-template-columns:minmax(0,1fr) minmax(190px,43%)}
+.ss .ss-importRow>.ss-check {align-items:start; flex-wrap:nowrap; gap:9px; align-self:start}
+.ss .ss-importRow>.ss-check input {flex:none; margin-top:3px}
+.ss .ss-importDetail {display:grid; gap:1px; overflow-wrap:anywhere}
+.ss .ss-importLogin {gap:6px}
+.ss .ss-importLogin .ss-row {flex-wrap:wrap}
+.ss .ss-importLogin .ss-choiceButton {font-size:12px}
+.ss .ss-importLogin .ss-choiceButton>span {overflow:hidden; text-overflow:ellipsis}
+@container ss-import (max-width:465px) {
+  .ss .ss-importRow[data-selected=true] {grid-template-columns:1fr}
+  .ss .ss-importLogin {margin-inline-start:22px}
+}

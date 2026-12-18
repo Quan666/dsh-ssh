@@ -5,6 +5,7 @@ import { once } from 'node:events'
 import { createServer } from 'node:http'
 import { connect as tcpConnect, createServer as tcpServer } from 'node:net'
 import { fixture } from './fixture.js'
+import { parseImportSources, importRows, importMode, importPayload } from '../ui/import-model.js'
 import { SshConsole } from '../lib/console.js'
 import { Vault } from '../lib/vault.js'
 import { sshTool } from '../lib/tool.js'
@@ -719,7 +720,7 @@ test('no tool path can authorize connections, read secrets or bypass approval; s
   const s = await setup(t)
   const p = await s.save(basic)
   const previous = structuredClone(s.store.record)
-  for (const action of ['probe', 'trust', 'forget', 'connect', 'share', 'events', 'shellInput', 'readKey', 'create', 'unlock', 'export', 'import', 'change']) {
+  for (const action of ['probe', 'trust', 'forget', 'connect', 'share', 'events', 'shellInput', 'readKey', 'create', 'unlock', 'export', 'import', 'importProfiles', 'change']) {
     await assert.rejects(s.invoke({ action }), /SSH: invalid/)
   }
   await assert.rejects(s.invoke({ action: 'save', profile: basic, secret: { password: 'no' } }), /invalid/)
@@ -1831,6 +1832,8 @@ test('HTTP: owner-only, same-origin, strict JSON and size gates, sealed persiste
   const importing = { headers: { 'x-local-ssh-import': '1' } }
   assert.equal((await post('list', {}, importing)).error, 'invalid')
   assert.equal((await post('import', { backup: {}, master })).error, 'invalid')
+  assert.equal((await post('importProfiles', { items: [] })).error, 'invalid')
+  assert.equal((await post('importProfiles', { items: [] }, importing)).error, 'vaultLocked')
   assert.equal((await post('export')).error, 'vaultLocked')
   assert.equal(s.store.record, undefined)
   assert.equal((await post('create', { master })).value.unlocked, true)
@@ -1862,6 +1865,12 @@ test('HTTP: owner-only, same-origin, strict JSON and size gates, sealed persiste
   assert.equal((await post('disconnect', { terminalId })).value.connected, 0)
   const { value: { backup } } = await post('export')
   assert.equal((await post('import', { backup, master }, importing)).value.skipped, 1)
+  const batch = { expectedProtection: 'master', version: (await post('list')).value.catalogVersion,
+    items: [{ profile: { ...basic, auth: 'password' }, secret: { password: f.password } }] }
+  assert.equal((await post('importProfiles', batch, { headers: { ...importing.headers, origin: 'https://example.org' } })).error, 'forbidden')
+  assert.deepEqual(await post('importProfiles', { ...batch, items: [...batch.items, { profile: basic, secret: { privateKey: 'test-only' },
+    keyName: 'new', rememberPassphrase: false }] }, importing), { error: 'badKey', importIndex: 1 })
+  assert.equal((await post('importProfiles', batch, importing)).value.imported, 1)
   assert.equal((await post('lock')).value.unlocked, false)
   assert.equal((await post('list')).value.profiles, undefined)
   assert.equal((await post('unlock', { master })).value.profiles[0].saved, true)
@@ -2191,6 +2200,115 @@ test('real SSH probe, authentication and recovery use the selected proxy; proxy 
   publicOnly(rotated, next, s.service.links.get(id).profile)
   await s.ui('disconnect', { terminalId: id, generation: 2 })
   for (const sock of sockets) sock.destroy()
+})
+
+// Published interoperability vector (master-password case, not a user file):
+// https://github.com/HyperSine/how-does-Xmanager-encrypt-password/blob/master/doc/how-does-Xmanager-encrypt-password.md#64-for-the-case-where-user-has-set-a-master-password
+const xshellField = 'Rrm3P3AL0iDV7nBbS2bHvh7ZAvuN1NSJl8ZFL11+UJ+82+KAixa89O3OTAfRTg=='
+
+test('profile import: known Xshell master, explicit passwords, unbound key, no trust and no credential projection', timeout, async t => {
+  const s = await setup(t, { create: false, options: { device: mockDevice() } })
+  const { entries } = parseImportSources([
+    { name: 'Sessions/demo/hop.xsh', text: `[CONNECTION]\nHost=demo.example\nPort=2222\nProtocol=SSH\n[CONNECTION:AUTHENTICATION]\nMethod=0\nUserName=dev\nPassword=${xshellField}` },
+    { text: 'host,username,password\nsecond.example,ops,test-only:very-private' },
+    { text: 'Host example\n  HostName target.example\n  User dev\n  IdentityFile ~/.ssh/not-retrieved\n  ProxyCommand ignored' },
+  ])
+  const rows = importRows(entries.map(e => e.meta), [], '', 'lab')
+  const items = rows.map((r, i) => importPayload(r, entries[i], importMode(r, null, true)))
+  const body = { expectedProtection: 'none', version: null, items, xshellMaster: '123123' }
+  for (const xshellMaster of [undefined, '', 'test-only:wrong', 'x'.repeat(1025)]) {
+    await assert.rejects(s.ui('importProfiles', { ...body, xshellMaster }), { code: 'importUnlock' })
+  }
+  for (const xshell of ['bad', 'x'.repeat(22001), 'B' + xshellField.slice(1), xshellField + ' ', xshellField.slice(0, -4) + 'AA==']) {
+    await assert.rejects(s.ui('importProfiles', { ...body, items: [items[1], { ...items[0], xshell }] }), { code: 'importUnlock', importIndex: 1 })
+  }
+  assert.equal(s.store.record, undefined)
+  const view = await s.ui('importProfiles', body)
+  assert.equal(view.imported, 3); assert.equal(view.importedKeys, 0); assert.equal(view.skipped, 0)
+  assert.equal(view.protection, 'device'); assert.equal(s.store.commits.length, 1)
+  assert.ok(view.profiles.every(p => !p.network && p.pin === null))
+  assert.equal(view.profiles.find(p => p.name === 'example').saved, false)
+  assert.equal(s.service.links.size, 0)
+  const data = s.service.vault.read()
+  assert.equal(data.profiles[0].secret.password, 'This is a test')
+  assert.equal(data.profiles[0].folder, 'lab/demo'); assert.equal(data.profiles[1].secret.password, 'test-only:very-private')
+  assert.doesNotMatch(JSON.stringify(data), /123123|Rrm3P3AL|not-retrieved/)
+  const again = await s.ui('importProfiles', { expectedProtection: 'device', version: view.catalogVersion,
+    items: [{ profile: items[0].profile, secret: { password: 'test-only:replacement' } }, items[2]] })
+  assert.equal(again.skipped, 2); assert.equal(again.imported, 0)
+  assert.deepEqual(s.service.vault.read(), data)
+  const publicData = [view, again, await s.invoke({ action: 'list' }), s.store.commits, s.requests]
+  publicOnly(...publicData)
+  assert.doesNotMatch(JSON.stringify(publicData), /This is a test|Rrm3P3AL|not-retrieved|xshellMaster/)
+})
+
+test('profile import: Xshell-encrypted passphrase verifies a separately supplied key; remembering remains opt-in', timeout, async t => {
+  const s = await setup(t)
+  const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1',
+    privateKeyEncoding: { format: 'pem', type: 'sec1', cipher: 'aes-256-cbc', passphrase: 'This is a test' } })
+  const make = (name, rememberPassphrase) => ({ profile: { ...basic, name }, keyName: 'deployment', secret: { privateKey },
+    rememberPassphrase, xshell: xshellField })
+  const a = make('verify once', false), b = make('remember', true)
+  const payload = { items: [a, b], expectedProtection: 'master', version: s.service.catalogStamp, xshellMaster: '123123' }
+  const initial = s.store.commits.length
+  await assert.rejects(s.ui('importProfiles', { ...payload, items: [a, { ...b, secret: { privateKey, passphrase: 'ambiguous' } }] }), { code: 'invalid' })
+  await assert.rejects(s.ui('importProfiles', { ...payload, items: [a, { ...b, xshell: undefined, secret: { privateKey, passphrase: 'wrong' } }] }), { code: 'badKey' })
+  assert.equal(s.store.commits.length, initial)
+  const view = await s.ui('importProfiles', payload)
+  assert.equal(view.importedKeys, 2); assert.equal(view.imported, 2)
+  assert.equal(view.profiles.find(p => p.name === 'verify once').needsPassphrase, true)
+  const linked = view.profiles.find(p => p.name === 'remember')
+  assert.equal(linked.hasPassphrase, true)
+  const keyRef = ref(view.keys.find(k => k.id === linked.keyId))
+  const reuse = await s.ui('importProfiles', { expectedProtection: 'master', version: view.catalogVersion,
+    items: [{ profile: basic, keyRef }, { profile: basic }] })
+  assert.equal(reuse.imported, 1); assert.equal(reuse.skipped, 1); assert.equal(reuse.importedKeys, 0)
+  assert.equal(reuse.profiles.find(p => p.name === basic.name).keyId, linked.keyId)
+  assert.equal(s.service.vault.read().keys.filter(k => k.secret.passphrase).length, 1)
+  publicOnly(view, reuse); sealed(s.store)
+})
+
+test('profile import: real loopback password and JSON private key logins require a separate host trust decision', timeout, async t => {
+  const s = await setup(t), f = await fixture(t)
+  const { entries } = parseImportSources([{ text: JSON.stringify([{ ...f.profile, password: f.password },
+    { ...f.profile, name: 'use key', auth: 'key', ...f.secret }]) }])
+  const items = importRows(entries.map(e => e.meta), [], '', '').map((row, i) =>
+    importPayload(row, entries[i], importMode(row, null, true), null, { keyName: 'login', rememberPassphrase: true }))
+  const view = await s.ui('importProfiles', { items, expectedProtection: 'master', version: s.service.catalogStamp })
+  assert.equal(view.imported, 2); assert.equal(view.importedKeys, 1)
+  assert.ok(view.profiles.every(p => p.saved && !p.pin)); assert.deepEqual(f.attempts, [])
+  await s.connect(await s.trust(view.profiles.find(p => p.auth === 'password')))
+  await s.connect((await s.ui('list')).profiles.find(p => p.auth === 'key'))
+  assert.ok(f.attempts.includes('password') && f.attempts.includes('publickey'))
+  publicOnly(view, await s.ui('list')); sealed(s.store)
+})
+
+test('profile import: reject revisions, extra fields, oversized selections, stale keys, lock and interrupted writes atomically', timeout, async t => {
+  const s = await setup(t)
+  const body = { version: s.service.catalogStamp, expectedProtection: 'master', items: [{ profile: basic }] }
+  const previous = structuredClone(s.store.record)
+  for (const bad of [{ revision: randomUUID() }, { keyId: randomUUID() }, { network: {} }, { pin: 'bad' }, { id: randomUUID() }]) {
+    await assert.rejects(s.ui('importProfiles', { ...body, items: [...body.items, { profile: { ...basic, ...bad } }] }), { code: 'invalid' })
+  }
+  await assert.rejects(s.ui('importProfiles', body, { scope: { ...s.scope, peer: 'other' } }), { code: 'vaultLocked' })
+  await assert.rejects(s.ui('importProfiles', { ...body, expectedProtection: undefined }), { code: 'vaultMode' })
+  await assert.rejects(s.ui('importProfiles', { ...body, version: null }), { code: 'stale' })
+  await assert.rejects(s.ui('importProfiles', { ...body, items: new Array(201).fill(body.items[0]) }), { code: 'importLimit' })
+  await assert.rejects(s.ui('importProfiles', { ...body, items: new Array(17).fill({ profile: basic, secret: {} }) }), { code: 'importKeyLimit' })
+  await assert.rejects(s.ui('importProfiles', { ...body, items: [...body.items,
+    { profile: { ...basic, name: 'missing key' }, keyRef: { id: randomUUID(), revision: randomUUID() } }] }), { code: 'stale' })
+  const controller = new AbortController(), pending = s.ui('importProfiles', body, { signal: controller.signal })
+  controller.abort()
+  await assert.rejects(pending, { code: 'cancelled' })
+  s.store.beforeCommit = () => { throw Error('test-only: storage failure') }
+  await assert.rejects(s.ui('importProfiles', body), { code: 'vaultStorage' })
+  assert.deepEqual(previous, s.store.record); assert.equal((await s.ui('list')).profiles.length, 0)
+  s.store.beforeCommit = undefined
+  const first = s.save({ ...basic, name: 'concurrent' })
+  const stale = s.ui('importProfiles', body)
+  await first; await assert.rejects(stale, { code: 'stale' })
+  assert.equal((await s.ui('list')).profiles.length, 1)
+  await s.ui('lock'); await assert.rejects(s.ui('importProfiles', body), { code: 'vaultLocked' })
 })
 
 function mockDevice() {
