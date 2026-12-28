@@ -158,7 +158,6 @@ const words = {
   bigger: ['最大化窗格', 'Maximize pane'], smaller: ['还原窗格', 'Restore panes'], activity: ['命令记录', 'Activity'], interactive: ['交互终端', 'Interactive shell'],
   switchTab: ['切换', 'Switch'], openNew: ['新开', 'Open'],
   closeShell: ['结束 Shell', 'End shell'],
-  pasteDenied: ['为防止意外执行，只允许粘贴无控制符的单行文本，最多 8 KiB。', 'Paste only one line up to 8 KiB without control characters.'],
   command: ['手动命令', 'Manual command'], runHint: ['输入命令 · 每次独立执行 · Ctrl+Enter', 'New shell per command · Ctrl+Enter'], run: ['执行', 'Run'], stop: ['停止并断开', 'Stop and disconnect'],
   user: ['手动', 'Manual'], ai: ['AI', 'AI'], exit: ['退出码', 'Exit'], unknown: ['未返回', 'Unknown'], truncated: ['输出已截断', 'Output truncated'],
   historyLost: ['较早的记录已截断', 'Earlier history truncated'], copy: ['复制', 'Copy'], copyId: ['复制终端 ID', 'Copy terminal ID'], copied: ['已复制', 'Copied'],

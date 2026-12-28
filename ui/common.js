@@ -116,6 +116,7 @@ function createFeed(session) {
   let controller, retry, revision, turn = 0
   let settling, wanted
   const drafts = new Map()
+  const inputs = createShellInputs((frame, signal) => rpc(session, 'shellInput', frame, signal))
   let value = { loading: true, terminals: [], profiles: [], folders: [], keys: [], session,
     board: terminalLayout(), views: {}, closed: null, renderer: null }
   let library = feedLibrary(null, value)
@@ -136,8 +137,10 @@ function createFeed(session) {
     if (!updated.unlocked || boundary) {
       wanted = undefined
       drafts.clear()
+      inputs.retain([])
       Object.assign(updated, { views: {}, board: reconcileTerminals(terminalLayout(), active), closed: null })
     } else if (active !== previous) {
+      inputs.retain(active)
       for (const key of drafts.keys()) if (!active.some(e => e.state === 'online' && terminalKey(e) === key)) drafts.delete(key)
       updated.views = reconcileViews(value.views, active)
       updated.board = reconcileTerminals(value.board, active)
@@ -153,7 +156,8 @@ function createFeed(session) {
     if (step === 'list') refresh()
     else if (step === 'accept') accept(data)
   }
-  function stop() { ++turn; clearTimeout(retry); controller?.abort() }
+  function stopWatch() { ++turn; clearTimeout(retry); controller?.abort() }
+  function stop() { stopWatch(); inputs.retain([]) }
   // Only update the host's focus hint. Never redirect a request (including
   // pending keystrokes) when a pointer and focus event arrive together.
   async function settleFocus() {
@@ -170,7 +174,7 @@ function createFeed(session) {
     }
   }
   async function refresh() {
-    stop()
+    stopWatch()
     if (!listeners.size) return
     const generation = turn
     const c = controller = new AbortController()
@@ -189,6 +193,7 @@ function createFeed(session) {
       if (generation !== turn || c.signal.aborted) return
       wanted = undefined
       drafts.clear()
+      inputs.retain([])
       patch({ error: errCode(error), loading: false, profiles: [], folders: [], keys: [], terminals: [], closed: null,
         views: {}, board: terminalLayout(), unlocked: false, catalogVersion: null, timeoutSec: DEFAULT_TIMEOUT_SEC, autoReconnect: true })
       retry = setTimeout(refresh, 4000)
@@ -199,7 +204,7 @@ function createFeed(session) {
     if (listeners.size === 1) refresh()
     return () => { listeners.delete(listener); if (!listeners.size) stop() }
   }
-  return { get: () => value, getLibrary: () => library, get used() { return listeners.size > 0 }, subscribe, refresh, patch, stop, drafts,
+  return { get: () => value, getLibrary: () => library, get used() { return listeners.size > 0 }, subscribe, refresh, patch, stop, drafts, inputs,
     focus(id) {
       if (!value.terminals.some(e => e.terminalId === id)) return Promise.resolve()
       wanted = id

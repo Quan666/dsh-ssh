@@ -49,6 +49,7 @@ Use DSH Desktop on this machine or sign in as the owner through a local loopback
 | Organize profiles | Drag a profile to a folder or **Unfiled**. Use the copy icon and **Paste profile** to duplicate it. Focus a row to use `Ctrl+C` / `Ctrl+V` (`⌘` on macOS). |
 | Tag a profile | Click **＋ Add tag** to open a compact picker. Search, select or create a tag. Click a selected tag to edit it, or × to remove it. |
 | Work on the same server twice | **Split right** or **Split down** opens a second connection to the current host. Sign in if the login cannot be reused. Use **＋** or a tab to switch hosts. |
+| Paste into a shell | Click inside the **Interactive shell** and press `Ctrl+V`, `Ctrl+Shift+V` or `Shift+Insert` (`⌘V` on macOS). Long and multiline pastes are supported. Newlines may run commands immediately. |
 | Edit a command | Drag the top edge of the command box upward. Set the default timeout (60 seconds) under **SSH sessions → SSH settings**. Use **Interactive shell** to keep the working directory between commands. |
 | Forward a port | New rules saved in the profile start at the next connection. For temporary use, open **Ports → Forward a port** and map remote port `8080` to local port `18080`. |
 | Change a login | Type over the mask to replace the password, or click the eye to reveal and edit it. Clear the field and save to remove the password. For key authentication, use **Change key**. |

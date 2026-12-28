@@ -24,6 +24,7 @@ const result = [
   read('tag-model.js').replace(/^export (function|const) /gm, '$1 '),
   read('tree.js').replace(/^export function /gm, 'function '),
   read('workbench.js').replace(/^export function /gm, 'function '),
+  read('shell-input.js').replace(/^import .*$/gm, '').replace(/^export /gm, ''),
   read('feed-model.js').replace(/^export (function|const) /gm, '$1 '),
   parser('files', 'readImportFiles'), parser('config', 'parseClientConfig'),
   parser('model', 'parseImportSources, importRows, selectedImportRows, importMode, needsXshellMaster, importPayload'),

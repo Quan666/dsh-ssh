@@ -49,7 +49,7 @@ bcrypt-pbkdf@1.0.2 sha512-qeFIXtP4MSoi6NLqO12WfqARWWuCKi2Rn/9hJLEmtB5yTNr9DqFWkJ
 - 仍锁定原来的三个包、原始压缩包摘要和提交，未增加依赖。恢复上游 [Protocol.shell](https://github.com/mscdex/ssh2/blob/844f1edfc41589737671f96a4f4e76afdf46abd4/lib/protocol/Protocol.js#L1242-L1263)、[reqShell](https://github.com/mscdex/ssh2/blob/844f1edfc41589737671f96a4f4e76afdf46abd4/lib/client.js#L1826-L1843) 和[仅供测试端的 shell 分支](https://github.com/mscdex/ssh2/blob/844f1edfc41589737671f96a4f4e76afdf46abd4/lib/server.js#L916-L939)。已保留的 `reqPty`、`windowChange` 和 `Channel.setWindow` 无需改写。
 - 与[上游多重载入口](https://github.com/mscdex/ssh2/blob/844f1edfc41589737671f96a4f4e76afdf46abd4/lib/client.js#L1249-L1309) 不同，本地 `Client.shell` 只请求 `xterm-256color`、行列和 SSH `shell`；支持中止 PTY 协商，不提供环境、代理、转发或预置命令选项。`Client.exec` 固定使用另外的非 PTY 会话，不传环境。移除了 `reqEnv` 与 `Protocol.env`。对端声明单包上限为零或传输量超过剩余 SSH 通道窗口时，客户端中断连接，以免零步长写循环或窗口计数下溢。上述改动都已纳入复现脚本。
 - [Link](../lib/link.js) 只有显式调用 `openShell` 才会请求终端；同一连接至多一个用户 PTY 和一个独立 `exec`。终端使用独立一次性 `MessageChannel` 传递输入与原始 UTF-8/ANSI 输出，和 `exec` 的消息处理分开，不向工具返回终端字节。程序不启动本机解释器，不向远端发送初始化命令。服务器的登录脚本、提示符和 shell 历史由服务器自身决定。
-- [工作线程](../lib/ssh-worker.cjs) 按需读取输出，每 25 毫秒最多从标准输出和标准错误各取 16 KiB，消费当前批次后才能发送下一批；SSH 窗口和流背压限制积压。每次输入上限 16 KiB，未完成写入合计上限 64 KiB 或 128 笔，窗口尺寸合并更新。终端创建超时 10 秒；单独关闭、拒绝或取消创建不会强制关闭 SSH，原有 `exec` 超时/取消或断开 SSH 则一并关闭终端。错误不回传对端原始异常。终端内容不可信，显示端仍须限制缓冲、禁用剪贴板控制和未授权操作。双通道只分离传输，不是同一远端帐号下的进程或文件权限隔离。
+- [工作线程](../lib/ssh-worker.cjs) 按需读取输出，每 25 毫秒最多从标准输出和标准错误各取 16 KiB，消费当前批次后才能发送下一批；SSH 窗口和流背压限制积压。每帧输入上限 16 KiB，客户端等待工作线程确认写入后再发送下一帧，不限制粘贴总长度。未完成写入合计上限 64 KiB 或 128 笔，窗口尺寸合并更新。终端创建超时 10 秒；单独关闭、拒绝或取消创建不会强制关闭 SSH，原有 `exec` 超时/取消或断开 SSH 则一并关闭终端。错误不回传对端原始异常。终端内容不可信，显示端仍须限制缓冲、禁用剪贴板控制和未授权操作。双通道只分离传输，不是同一远端帐号下的进程或文件权限隔离。
 
 ### 受限本机 TCP 转发增量审查
 

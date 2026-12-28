@@ -33,7 +33,7 @@
 
 - 直接按原始字节把 JS 片段拼入 DSH 静态 `factory(require)` 的函数体，并将 CSS 序列化成字符串、随组件挂载。不要以字符串替换函数的普通 replacement 参数拼入源码，否则 `$` 组合可能被解释。使用自己的 `.lssh-pty` 宿主，仅在可见且有可测尺寸时 `term.open(host)`，卸载时 `term.dispose()` 并移除监听器、观察器和连接。公开 API 见 [Terminal](https://github.com/xtermjs/xterm.js/blob/f447274f430fd22513f6adbf9862d19524471c04/src/browser/public/Terminal.ts) 与 [ParserApi](https://github.com/xtermjs/xterm.js/blob/f447274f430fd22513f6adbf9862d19524471c04/src/common/public/ParserApi.ts)。
 - 将 `logLevel` 设为 `off`，`allowProposedApi` 为 `false`，`windowOptions` 为空，`linkHandler.activate` 为空操作，适当限制 `scrollback`。可在接收远端字节前显式注册返回 `true` 的拒绝 handler，包括 OSC 8、52、标题及调色板指令。不要解析终端输出为 HTML、设置 DSH 标题、调用宿主导航或把其当成新的授权/指令。仅将可信样式传给字体或主题配置；从本机容器读取主题时传实际 CSS 色值而非未解析的 `var(...)`。
-- **剪贴板与命令**：不使用系统剪贴板 API 自动同步。建议在终端宿主的原生 `paste` 捕获阶段阻止默认处理，检查文本中的 ESC、C0/C1 控制符、双向字符和多行，必要时由用户确认后调用 `term.paste(text)`。不要向远端发送两次。括号粘贴只在远端启用对应模式时生效，不是防止意外执行的保证。PTY 含交互式输入和可能由远端回显的敏感内容，不得录入聊天、日志或持久缓存。不能保证 JavaScript 及渲染层内存立即清零。
+- **剪贴板与命令**：不自动同步剪贴板。聚焦的终端拦截粘贴快捷键，优先使用原生 `paste` 事件。仅当用户按下并释放快捷键而系统未触发粘贴时，尝试用 `clipboard.readText()` 读取纯文本。焦点移走或收到其他输入后丢弃迟到的读取结果。文本只交给 `term.paste(text)` 一次，再对 `onData` 产生的输入分帧。多行、控制符和双向字符不经过滤或确认。括号粘贴只在远端启用对应模式时生效，不是防止意外执行的保证。PTY 含交互式输入和可能由远端回显的敏感内容，不得录入聊天、日志或持久缓存。不能保证 JavaScript 及渲染层内存立即清零。
 - **上行不全是按键**：`onData` 还会产生终端协议回复（终端类型、光标坐标、模式以及按远端启用的焦点、鼠标等事件），此类回复不是遥测。`onBinary` 的字节需按二进制而非再经 UTF-8 编码。只向本次明确授权的同一条 PTY 通道发送；禁用输入时不得转发。限制单帧大小、队列和输出速率，利用 `term.write(data, callback)` 做背压。远端可以用光标移动及颜色伪造可见提示；始终将当前主机、连接状态、关闭和审批控件放在终端画面外。
 
 ## 4. 独立复查

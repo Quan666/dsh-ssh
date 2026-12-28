@@ -6,12 +6,13 @@ import { createServer } from 'node:http'
 import { connect as tcpConnect, createServer as tcpServer } from 'node:net'
 import { fixture } from './fixture.js'
 import { parseImportSources, importRows, importMode, importPayload } from '../ui/import-model.js'
+import { createShellInputs } from '../ui/shell-input.js'
 import { SshConsole } from '../lib/console.js'
 import { Vault } from '../lib/vault.js'
 import { keyFileInfo, publicKeyPreview } from '../lib/key-kind.js'
 import { sshTool } from '../lib/tool.js'
 import { route } from '../lib/route.js'
-import { compatibleHost, RPC_PATH, UI_PROTOCOL } from '../lib/protocol.js'
+import { compatibleHost, RPC_PATH, SHELL_INPUT_BYTES, UI_PROTOCOL } from '../lib/protocol.js'
 import manifest from '../package.json' with { type: 'json' }
 import { folderPath, validateCatalog, mergeBackup } from '../lib/catalog.js'
 import { command, credentials, domainSpec, pinKey, profile, target } from '../lib/validation.js'
@@ -1990,6 +1991,39 @@ test('HTTP: owner-only, same-origin, strict JSON and size gates, sealed persiste
   assert.equal((await post('list')).value.profiles, undefined)
   assert.equal((await post('unlock', { master })).value.profiles[0].saved, true)
   sealed(s.store)
+})
+
+test('PTY paste: one bracketed block crosses the UTF-8 frame and write queue boundaries intact', timeout, async t => {
+  const s = await setup(t)
+  const f = await fixture(t)
+  const terminalId = await s.connect(await s.prepare(f))
+  const { shellId } = await s.ui('shellOpen', { terminalId, cols: 80, rows: 18 })
+  const ids = { terminalId, shellId }
+  const start = '\x1b[200~', end = '\x1b[201~'
+  const paste = start + 'a'.repeat(SHELL_INPUT_BYTES - start.length - 1) + '🧪' +
+    '多行\r\t测试\u200d\u2028\u2029\x00\x1b[D'.repeat(4000) + end
+  await assert.rejects(s.ui('shellInput', { ...ids, inputSeq: 0, text: paste }), { code: 'tooLarge' })
+  const inputs = createShellInputs(async (frame, signal) => {
+    assert.ok(frame.text && Buffer.byteLength(frame.text) <= SHELL_INPUT_BYTES)
+    const written = s.ui('shellInput', frame, { signal })
+    if (!frame.inputSeq) {
+      assert.equal(frame.text.length, SHELL_INPUT_BYTES - 1)
+      await assert.rejects(s.ui('shellInput', frame), { code: 'staleInput' })
+    }
+    await written
+  })
+  const next = await inputs.send({ ...ids, generation: 1 }, 0, paste)
+  assert.ok(next > 4)
+  let after = 0, output = ''
+  while (!output.endsWith(end)) {
+    const batch = await s.ui('events', { ...ids, after })
+    assert.ok(!batch.closed && !batch.lost)
+    output += batch.events.map(event => event.text).join('')
+    after = batch.cursor
+  }
+  assert.equal(Buffer.concat(f.pty.received).toString(), paste)
+  assert.equal((await s.ui('events', { ...ids, initial: true })).inputSeq, next)
+  assert.deepEqual(f.commands, [])
 })
 
 test('private PTY routing rejects replays, wrong scope and old shell generations; AI never gets its stream', timeout, async t => {

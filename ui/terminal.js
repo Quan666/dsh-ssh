@@ -1,6 +1,9 @@
 Object.assign(words, {
   resizeCommand: ['拖动或按 ↑ ↓ 调整命令框高度，双击还原', 'Drag or press ↑ / ↓ to resize the command box. Double-click to reset.'],
   commandHeight: ['{n} 像素', '{n} pixels'],
+  sendingInput: ['正在发送终端输入…', 'Sending terminal input…'],
+  pasteHelp: ['粘贴：Ctrl+V、Ctrl+Shift+V 或 Shift+Insert，macOS 用 ⌘V', 'Paste: Ctrl+V, Ctrl+Shift+V or Shift+Insert. On macOS use ⌘V.'],
+  pasteFailed: ['无法读取剪贴板，请使用系统菜单中的「粘贴」。', 'Could not read the clipboard. Use Paste from the system menu.'],
 })
 
 // Consume only one terminal's cursor. The active selection never redirects an
@@ -69,10 +72,13 @@ const Activity = React.memo(function Activity({ t, session, id, displayError, lo
 })
 
 let TerminalClass
-function Shell({ t, session, entry, displayError, theme }) {
+function Shell({ t, session, entry, theme, inputs }) {
+  const mac = /Mac|iPad|iPhone|iPod/.test(navigator.platform)
   const host = useRef(null)
   const paintTheme = useRef(null)
   const [paused, setPaused] = useState('')
+  const [sending, setSending] = useState(false)
+  const [pasteFailed, setPasteFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const { terminalId, shellId, generation } = entry
   useLayoutEffect(() => { paintTheme.current?.() }, [theme])
@@ -80,7 +86,15 @@ function Shell({ t, session, entry, displayError, theme }) {
     const el = host.current
     const c = new AbortController()
     const signal = c.signal
-    let term, frame, timer, observer, pending = '', inflight = false, sequence = entry.inputSeq, armed = false
+    let term, frame, timer, observer, inflight, sequence, armed = false
+    const ready = () => !signal.aborted && armed && el.contains(el.ownerDocument.activeElement)
+    const view = el.ownerDocument.defaultView
+    const clipboard = shellPasteHandlers({
+      mac, ready,
+      readText: () => view.navigator.clipboard.readText(),
+      insert(text) { setPasteFailed(false); term.paste(text) },
+      unavailable: () => setPasteFailed(true),
+    })
     const mount = () => {
       if (signal.aborted || !el.clientWidth || !el.clientHeight) return
       if (term) { fit(); return }
@@ -110,10 +124,10 @@ function Shell({ t, session, entry, displayError, theme }) {
         term.open(el)
         fit()
         term.onData(text => {
-          if (signal.aborted || !armed || !text || !el.contains(el.ownerDocument.activeElement)) return
-          if (pending.length + text.length > 12000) { stop(new Error('busy')); return }
-          pending += text
-          if (!inflight && !timer) timer = setTimeout(send, 8)
+          if (!text || !ready()) return
+          clipboard.cancel()
+          const task = inputs.send({ terminalId, generation, shellId }, sequence, text)
+          if (task !== inflight) track(task).catch(stop)
         })
         replay().catch(stop)
       } catch (e) { stop(e) }
@@ -123,6 +137,9 @@ function Shell({ t, session, entry, displayError, theme }) {
         if (batch.lost) { term.reset(); term.writeln(t('historyLost')) }
         if (batch.events.length) await new Promise(resolve => term.write(batch.events.map(x => x.text).join(''), resolve))
       }
+      const previous = inputs.current(shellId)
+      if (previous) await track(previous)
+      if (signal.aborted) return
       const first = await rpc(session, 'events', { terminalId, shellId, initial: true }, signal)
       if (signal.aborted) return
       if (first.closed) return stop(new Error('shellClosed'))
@@ -150,45 +167,43 @@ function Shell({ t, session, entry, displayError, theme }) {
     function stop(e) {
       if (signal.aborted) return
       setPaused(errCode(e))
+      setSending(false)
       c.abort()
+      inputs.cancel(shellId)
       if (term) term.options.disableStdin = true
-      pending = ''
     }
-    async function send() {
-      timer = undefined
-      if (!pending || signal.aborted || inflight) return
-      inflight = true
-      const text = pending
-      pending = ''
-      try {
-        await rpc(session, 'shellInput', { terminalId, generation, shellId, inputSeq: sequence, text }, signal)
-        sequence++
-      } catch (e) { stop(e) }
-      finally { inflight = false; if (pending && !signal.aborted) timer = setTimeout(send, 8) }
-    }
-    function paste(e) {
-      e.preventDefault(); e.stopImmediatePropagation()
-      const text = e.clipboardData?.getData('text/plain')
-      if (!text || signal.aborted || !term || !armed) return
-      if (/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(text) || new TextEncoder().encode(text).length > 8192) {
-        displayError('pasteDenied'); return
+    async function track(task) {
+      inflight = task
+      timer = setTimeout(() => setSending(true), 180)
+      try { sequence = await task }
+      finally {
+        clearTimeout(timer)
+        inflight = undefined
+        if (!signal.aborted) setSending(false)
       }
-      term.paste(text)
     }
-    el.addEventListener('paste', paste, true)
+    const capture = { capture: true, signal }
+    el.addEventListener('keydown', clipboard.keydown, capture)
+    el.addEventListener('keyup', clipboard.keyup, capture)
+    el.addEventListener('paste', clipboard.paste, capture)
+    el.addEventListener('focusout', clipboard.cancel, capture)
+    view.addEventListener('blur', clipboard.cancel, { signal })
     observer = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(mount) })
     observer.observe(el)
     mount()
     return () => {
       paintTheme.current = null; armed = false; c.abort(); observer.disconnect(); cancelAnimationFrame(frame); clearTimeout(timer)
-      el.removeEventListener('paste', paste, true); pending = ''; term?.dispose()
+      term?.dispose()
     }
-  }, [session, terminalId, generation, shellId, attempt])
+  }, [session, terminalId, generation, shellId, attempt, inputs, mac])
   return h(Fragment, null,
+    sending && progress(t('sendingInput')),
+    pasteFailed && alertBox(t('pasteFailed'), ib('close', t('close'), () => setPasteFailed(false))),
     paused && alertBox(`${t('pausedInput')} · ${t(paused)}`, button(withIcon('refresh', t('reloadShell')), () => {
       setPaused(''); setAttempt(n => n + 1)
     }, 'ss-small')),
-    h('div', { className: 'lssh-pty', ref: host, role: 'group', 'aria-label': t('interactive'), dir: 'ltr' }))
+    h('div', { className: 'lssh-pty', ref: host, role: 'group', 'aria-label': t('interactive'), dir: 'ltr',
+      'aria-keyshortcuts': mac ? 'Meta+V Meta+Shift+V Shift+Insert' : 'Control+V Control+Shift+V Shift+Insert' }))
 }
 
 function CommandBox({ t, entry, feed, job }) {
@@ -283,7 +298,7 @@ function ConsoleTab({ t, entry, state, feed, theme, onDisconnect, zoom, closePan
   }
   function switchMode(name, active, action, extra) {
     return h('button', { type: 'button', 'aria-pressed': !!active, onClick: action, disabled: !!job.busy && !entry.busy,
-      className: 'ss-btn ss-filter', title: t(name === 'ports' ? 'forward' : name) }, t(name), extra)
+      className: 'ss-btn ss-filter', title: name === 'interactive' ? t('pasteHelp') : t(name === 'ports' ? 'forward' : name) }, t(name), extra)
   }
   const meta = [terminalName(entry), entry.target, entry.keyType, terminalId, t(entry.state), t('generation', { n: generation }), t(entry.route || 'direct')].filter(Boolean).join(' · ')
   return h('div', { className: 'ss-tabBody' },
@@ -305,7 +320,7 @@ function ConsoleTab({ t, entry, state, feed, theme, onDisconnect, zoom, closePan
     !usable && h(Reconnect, { t, entry, feed, state }),
     entry.interruption?.outcomeUnknown && hint(t('outcomeUnknown'), 'ss-warn'),
     ports ? h('div', { className: 'ss-portView' }, h(ForwardPanel, { key: tabKey, t, entry, feed })) :
-      shell ? h(Shell, { key: shellId, session: state.session, t, entry, theme, displayError: job.setError }) :
+      shell ? h(Shell, { key: shellId, session: state.session, t, entry, theme, inputs: feed.inputs }) :
       h('div', { className: 'ss-logArea' + (usable ? ' ss-withCommand' : '') },
         h(Activity, { session: state.session, t, locale: t('activity'), id: terminalId, displayError: job.setError }),
         usable && h(CommandBox, { t, entry, feed, job })),

@@ -51,7 +51,7 @@ test('user-only PTY: no automatic input, UTF-8, ANSI, Ctrl keys, resize, exec is
     link.shellResize({ cols: 80, rows: 31 })
     link.shellResize({ cols: 140, rows: 45 })
     assert.deepEqual((await resize)[0], { cols: 140, rows: 45, width: 0, height: 0 })
-    link.shellInput(echo)
+    await link.shellInput(echo)
     const result = await run(link, 'private-exec')
     await echoed.promise
     assert.equal(result.stdout, '回显：private-exec')
@@ -113,9 +113,10 @@ test('PTY errors, validation, opening cancellation and callback failure never te
     assert.throws(() => link.shellInput('你'.repeat(6000)), { code: 'tooLarge' })
     assert.throws(() => link.shellInput(null), { code: 'invalid' })
     assert.throws(() => link.shellResize({ ...size, rows: -1 }), { code: 'invalid' })
-    for (let n = 0; n < 4; ++n) link.shellInput('a'.repeat(16384))
+    const writes = Array.from({ length: 4 }, () => link.shellInput('a'.repeat(16384)))
     assert.throws(() => link.shellInput('z'), { code: 'busy' })
     link.closeShell()
+    await Promise.all(writes.map(write => assert.rejects(write, { code: 'shellClosed' })))
     assert.equal((await run(link)).exitCode, 0)
   } finally { await link.close() }
 })
